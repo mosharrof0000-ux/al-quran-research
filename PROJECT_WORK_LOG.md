@@ -546,3 +546,24 @@ PR #170 is open as Draft. Keep it unmerged while production endpoints cannot be 
 - Added synthetic fixture tests for valid retrieval, no full-book access, manifest hash mismatch, pending rights and path traversal.
 - Source SRC-IFB-001 remains uninstalled/PENDING_VERIFICATION. No real book content is present.
 - Chat prompt integration and per-question consent remain pending; no retrieved text is sent to Gemini.
+
+## WORK-2026-11-23-ENGINE4-STATUS-CHECKPOINT-01
+
+**Status:** BLOCKED — autonomous agent secrets not configured; D1 safety gate present but push-triggered runs still fail
+
+### Inspection performed
+- Confirmed latest autonomous cycle run #45107572771 (2026-11-23) failed immediately: AGENT_URL and AGENT_ACCESS_TOKEN empty in env. Autonomous agent cycle cannot start.
+- PR #174 (D1 safety gate) is closed (not merged). Current main `.github/workflows/d1-provision-deploy.yml` is already manual-only (workflow_dispatch + ENABLE_D1_PROVISION_DEPLOY=true + production environment).
+- Recent D1 workflow runs still trigger on push events and conclude failure (zero-job / skipped pattern continues). Root cause of historical zero-job anomaly remains NOT PROVEN. No dispatch performed.
+- PR #175 remains open Draft, mergeable_state dirty.
+- Live verification: Gemini generation, full Pages UI/chat browser acceptance, production D1, and agent endpoint remain NOT TESTED.
+- Stale PRs #145/#148 remain open.
+
+### Safety
+No secrets read or changed. No D1 workflow dispatch, provisioning, migration, or production deploy. No force-merge. Locked pages untouched.
+
+### Next required admin action
+Repository admin must configure Actions secrets MOSHARROF_AGENT_URL and AGENT_ACCESS_TOKEN before the autonomous development loop can proceed. Then re-verify the cycle start.
+
+### Current main SHA
+08c42c821d16df6e6c6f9e83ff182c16d8b50932
