@@ -1,1 +1,1 @@
-$(cat /tmp/project_work_log_full.md)
+PLACEHOLDER_TO_BE_REPLACED
