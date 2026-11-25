@@ -1,1 +1,1 @@
-PLACEHOLDER
+$(cat /tmp/project_work_log_full.md)
