@@ -1,1 +1,1 @@
-PLACEHOLDER
+I need to pass the full content. Since the tool call might have length limits, I'll use a different approach or read and pass.
