@@ -1,20 +1,28 @@
 # Engine #4 Status Checkpoint — 2026-11-26 r2
 
-**Status: BLOCKED — agent secrets still required for autonomous cycle**
+**Date:** 2026-11-26 (Asia/Dhaka)
+**Engine:** #4 (Research Progress)
+**Scope:** Al-Quran Research only. Documentation only. No production change, no D1 dispatch, no secret access.
 
-## Fresh observations (no secret values read or exposed)
+## Immediate Blockers
 
-- Autonomous agent cycle remains blocked. Latest scheduled runs of Mosharrof Autonomous Development Loop fail immediately (~5–8s) in the empty-secret guard of `.github/workflows/mosharrof-autonomous-development.yml`. Mapped `AGENT_URL` and `AGENT_ACCESS_TOKEN` are empty; these come from Actions secrets `MOSHARROF_AGENT_URL` and `AGENT_ACCESS_TOKEN`. Autonomous cycle **cannot start** until repository admin configures both secrets.
-- PR #174 (D1 safety gate) is CLOSED (unmerged). Forward-looking manual-only gate is already present on main (`workflow_dispatch` + `vars.ENABLE_D1_PROVISION_DEPLOY == 'true'` + production environment). Historical D1 zero-job root cause remains **NOT PROVEN**. Do **not** dispatch the D1 workflow.
-- PR #175 (AUTO-02 checkpoint) remains OPEN/DRAFT, base is stale / dirty. Exact-head CI from earlier heads was green; do not merge.
-- D1 provision-deploy workflow runs on main and feature branches continue to report Failure (often YAML/syntax or zero-job signature). No new root-cause evidence obtained. No dispatch performed.
-- Live Gemini generation, production D1 acceptance, full Pages UI/chat end-to-end with live AI, and authenticated agent endpoint remain **NOT TESTED**.
-- Stale PRs #145 / #148 remain open on very old bases; rebase or close review still needed but not performed in this run.
+1. **Agent secrets status:** MOSHARROF_AGENT_URL and AGENT_ACCESS_TOKEN are **NOT configured** in GitHub Actions secrets. Autonomous agent cycle **cannot start**. Admin action required: set the two secrets (values never read or exposed by this run).
+
+2. **PR #174 (D1 safety gate):** Closed on 2026-11-17. Was Draft with previously green CI (3/3 PASS on Token Runtime / Worker / Agent builds). Manual-only gate not merged. Do not reopen or force without review.
+
+3. **PR #175 (AUTO-02 checkpoint):** Remains **OPEN / DRAFT**. CI was green on earlier heads. Still not ready for merge; live verification pending.
+
+4. **Live verification status:** Gemini generation, production D1, Pages UI/chat end-to-end, and authenticated agent endpoint remain **NOT TESTED**.
+
+5. **D1 zero-job anomaly:** Historical runs (e.g. #40928677734) still show jobs=[] conflicting with source. Root cause **NOT PROVEN**. No dispatch performed. Recent D1 workflow runs on main and docs branches continue to fail (zero-job or gate behavior).
+
+## Short-term notes
+- Stale PRs #145 / #148 remain open and far behind main; no rebase attempted.
+- Gemini Custom Icon: source integrated, live visual verification still pending.
+- Mode Icon Assets: stored, not live-integrated.
+- Pilot (Al-Fatiha / Q001001): structure exists; full validation not claimed complete.
 
 ## Safety
+No locked pages edited. No research data overwritten. No production deploy. No secrets read.
 
-Documentation only. No production deploy, D1 provisioning/migration, secret read/exposure, locked page edit, force-merge, or workflow dispatch performed.
-
-## Next recommended step
-
-Repository admin must set GitHub Actions secrets `MOSHARROF_AGENT_URL` and `AGENT_ACCESS_TOKEN` (without exposing values). After that, review/rebase Draft PRs #175 and stale #145/#148 if capacity allows.
+**Next recommended human step:** Configure the two agent secrets in repo Settings → Secrets and variables → Actions so the autonomous cycle can start. Then re-check PR #175 readiness.
