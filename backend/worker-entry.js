@@ -14,6 +14,7 @@ import { handlePrivateResearch } from './private-research.js';
 import { classifyResearchQuery } from './research-intelligence-router.js';
 import { formatResearchContextReference, getResearchContext } from './research-context.js';
 import { isSurahAggregateQuestion, analyzeStoredSurahWordCount, renderStoredSurahWordCount } from './surah-analytics.js';
+import { classifyStoredQuestion, extractRequestedSurahName, analyzeStoredSurahAyahCount, analyzeStoredSurahArabicLetters, analyzeStoredSurahWordTokens, buildStoredWordConcordance, renderStoredSurahOverview } from './question-intelligence.js';
 import { evaluateProjectKnowledgeGate, projectKnowledgeRefusal, extractApprovedEvidenceStrings, validateGroundedAnswer, approvedMemoryRecordsForMessage, projectGovernanceAnswer } from './project-knowledge-gate.js';
 
 const ALLOWED_ORIGINS=['https://mosharrof0000-ux.github.io'];
@@ -279,6 +280,101 @@ async function storedFatihaReaderResponse(message,mode,origin,env){
   dataset_version:data.dataset_version||null,
   research_record:{record_id:'AI-RR-S001-FATIHA-001',version:stored[0]?.research?.version||null,status:'AI_RESEARCH_PROVISIONAL',source_file:'data/ai-research/fatiha-ai-research-v2.json',glossary_version:stored[0]?.research?.glossary_version||null}
  },200,origin);
+}
+
+
+function normalizeStoredSurahName(value){
+ return String(value||'').normalize('NFKC').toLowerCase()
+  .replace(/^(?:সূরা|সুরা|আল|al)[\s-]*/u,'')
+  .replace(/ফাতেহা/g,'ফাতিহা')
+  .replace(/[^\\p{L}\\p{M}]/gu,'');
+}
+async function loadStoredSurahForQuestion(message,env){
+ const target=extractRequestedSurahName(message);
+ if(!target)return {ok:false,reason:'SURAH_NAME_NOT_RECOGNIZED'};
+ const indexResponse=await handleResearchApi(new Request('https://research.local/api/v1/surahs?limit=114',{method:'GET'}),env);
+ if(!indexResponse?.ok)return {ok:false,reason:'SURAH_INDEX_UNAVAILABLE',target};
+ const index=await indexResponse.json();
+ const needle=normalizeStoredSurahName(target);
+ const rows=Array.isArray(index?.results)?index.results:[];
+ const match=rows.find(row=>{
+  const names=[row.name_bn,row.name_transliteration,row.name_ar].filter(Boolean).map(normalizeStoredSurahName);
+  return names.some(name=>name===needle||name.includes(needle)||needle.includes(name));
+ }) || (/^(?:ফাতিহা|ফাতেহা)$/u.test(target)?rows.find(row=>Number(row.surah_number)===1):null);
+ if(!match)return {ok:false,reason:'SURAH_RECORD_NOT_FOUND',target};
+ const response=await handleResearchApi(new Request('https://research.local/api/v1/surah/'+Number(match.surah_number),{method:'GET'}),env);
+ if(!response?.ok)return {ok:false,reason:'SURAH_TEXT_RECORD_NOT_FOUND',target,surah_number:match.surah_number};
+ const surah=await response.json();
+ return {ok:true,target,surah};
+}
+function verifiedSurahAyahs(surah){
+ const ayahs=Array.isArray(surah?.ayahs)?[...surah.ayahs].sort((a,b)=>Number(a.ayah_number)-Number(b.ayah_number)):[];
+ const expected=Number(surah?.ayah_count||ayahs.length);
+ if(!expected||ayahs.length!==expected||ayahs.some((a,i)=>Number(a.ayah_number)!==i+1||a.text_status!=='VERIFIED'||!String(a.arabic_text||'').trim()))return null;
+ return ayahs;
+}
+function projectOnlyRefusal(message,reason,origin,mode='general'){
+ const requested=extractRequestedSurahName(message)||'এই সূরা';
+ const answer=reason==='SURAH_RECORD_NOT_FOUND'||reason==='SURAH_TEXT_RECORD_NOT_FOUND'
+  ? requested+'-এর প্রয়োজনীয় রেকর্ড প্রকল্পের ডেটাবেজে পাওয়া যায়নি। তাই বাইরের তথ্য দিয়ে উত্তর তৈরি করা হয়নি।'
+  : 'প্রকল্পের ডেটাবেজে এই প্রশ্নের জন্য প্রয়োজনীয় সম্পূর্ণ ও যাচাইকৃত রেকর্ড পাওয়া যায়নি। তাই অনুমান করে উত্তর দেওয়া হয়নি।';
+ return json({answer,mode,language:'bn',provider:'project-database-only',model_answer_blocked:true,knowledge_gate:{allowed:false,reason,external_fallback:false}},200,origin);
+}
+async function loadStoredAiAyahs(surah,env){
+ const source=Array.isArray(surah?.ayahs)?surah.ayahs:[];
+ const out=[];
+ for(const ayah of source){
+  const response=await handleResearchApi(new Request('https://research.local/api/v1/ai-research/'+Number(surah.surah_number)+'/'+Number(ayah.ayah_number),{method:'GET'}),env);
+  if(!response?.ok)return null;
+  const item=await response.json();
+  if(item?.status!=='AI_RESEARCH_PROVISIONAL'||item?.ayah_id!==ayah.ayah_id||item?.arabic_text!==ayah.arabic_text)return null;
+  out.push(item);
+ }
+ return out;
+}
+async function storedDatabaseQuestionResponse(message,mode,origin,env){
+ const query=classifyStoredQuestion(message);
+ if(!query.surah_name_query||query.intent==='AYAH_LOOKUP')return null;
+ const loaded=await loadStoredSurahForQuestion(message,env);
+ if(!loaded.ok)return projectOnlyRefusal(message,loaded.reason,origin,mode);
+ const surah=loaded.surah;
+ const ayahs=verifiedSurahAyahs(surah);
+ if(!ayahs)return projectOnlyRefusal(message,'INCOMPLETE_OR_UNVERIFIED_SURAH_TEXT',origin,mode);
+ const name=surah.name_bn||surah.name_transliteration||loaded.target;
+ let answer='',analysis=null,recordStatus='VERIFIED_STORED_TEXT';
+ if(query.intent==='SURAH_OVERVIEW'){
+  answer=renderStoredSurahOverview(surah,ayahs);
+ }else if(query.intent==='AYAH_COUNT'){
+  const result=analyzeStoredSurahAyahCount(surah);if(!result.ok)return projectOnlyRefusal(message,result.reason,origin,mode);
+  answer=name+'-এ মোট '+result.count+'টি আয়াত আছে।\\n\\nউৎস: প্রকল্পের সংরক্ষিত ধারাবাহিক VERIFIED আয়াত-রেকর্ড।';
+  analysis={metric:result.metric,count:result.count,method:result.method,dataset_version:result.dataset_version};
+ }else if(query.intent==='WORD_COUNT'){
+  const result=analyzeStoredSurahWordCount(surah);if(!result.ok)return projectOnlyRefusal(message,result.reason,origin,mode);
+  answer=renderStoredSurahWordCount({...result,surah_name:name});
+  analysis={metric:'orthographic_word_count',count:result.word_count,method:result.counting_method,per_ayah:result.per_ayah,dataset_version:result.dataset_version};
+ }else if(query.intent==='ARABIC_LETTER_COUNT'){
+  const result=analyzeStoredSurahArabicLetters(surah);if(!result.ok)return projectOnlyRefusal(message,result.reason,origin,mode);
+  answer=name+'-এর আরবি পাঠে মোট '+result.count+'টি আরবি অক্ষর পাওয়া গেছে।\\n\\nআয়াতভিত্তিক সংখ্যা: '+result.per_ayah.map(x=>'আয়াত '+x.ayah_number+': '+x.count).join(' | ')+'।\\n\\nগণনার নিয়ম: '+result.method+'\\nডেটাসেট: '+(result.dataset_version||'সংস্করণ উল্লেখ নেই');
+  analysis={metric:result.metric,count:result.count,method:result.method,per_ayah:result.per_ayah,dataset_version:result.dataset_version};
+ }else if(['WORD_TABLE','WORD_CONCORDANCE','SORTED_WORDS'].includes(query.intent)){
+  const aiAyahs=await loadStoredAiAyahs(surah,env);if(!aiAyahs)return projectOnlyRefusal(message,'AI_WORD_RECORDS_INCOMPLETE',origin,mode);
+  const tokens=analyzeStoredSurahWordTokens(aiAyahs);if(!tokens.ok)return projectOnlyRefusal(message,tokens.reason,origin,mode);
+  recordStatus='AI_RESEARCH_PROVISIONAL';
+  const cell=v=>String(v||'—').replace(/\\|/g,'\\\\|').replace(/\\r?\\n/g,' ');
+  const table=(headers,rows)=>['| '+headers.join(' | ')+' |','| '+headers.map(()=> '---').join(' | ')+' |',...rows.map(row=>'| '+row.map(cell).join(' | ')+' |')].join('\\n');
+  if(query.intent==='WORD_CONCORDANCE'){
+   const result=buildStoredWordConcordance(tokens);if(!result.ok||!result.groups.length)return projectOnlyRefusal(message,'NO_REPEATED_WORDS_IN_STORED_AI_RECORD',origin,mode);
+   answer=name+' — একই লিখিত শব্দের পুনরাবৃত্তি\\n\\n'+table(['শব্দ','কতবার','যে আয়াত ও অবস্থানে আছে'],result.groups.map(g=>[g.word,String(g.occurrences.length),g.occurrences.map(o=>'আয়াত '+o.ayah_number+', শব্দ '+o.position).join('; ')]))+'\\n\\nমিলের নিয়ম: '+result.method+'\\nঅবস্থা: AI_RESEARCH_PROVISIONAL';
+   analysis={metric:'repeated_surface_words',unique_word_count:result.unique_word_count,repeated_word_types:result.repeated_word_types,groups:result.groups};
+  }else{
+   const sorted=[...tokens.tokens].sort((a,b)=>a.ayah_number-b.ayah_number||a.position-b.position);
+   answer=name+' — শব্দভিত্তিক ধারাবাহিক তালিকা\\n\\n'+table(['ক্রম','আয়াত','আরবি শব্দ','মূল শব্দ','ধাতু','বাংলা অর্থ'],sorted.map((t,i)=>[String(i+1),'আয়াত '+t.ayah_number,t.arabic,t.lemma||'রেকর্ডে নেই',t.root_candidates.join(' / ')||'রেকর্ডে নেই',t.gloss_bn||'রেকর্ডে নেই']))+'\\n\\nউৎস: প্রকল্পের সংরক্ষিত AI গবেষণা-রেকর্ড। অবস্থা: AI_RESEARCH_PROVISIONAL; অনুপস্থিত ঘর অনুমান করে পূরণ করা হয়নি।';
+   analysis={metric:'stored_word_sequence',token_count:tokens.count,status:tokens.status};
+  }
+ }else{
+  return null;
+ }
+ return json({answer,mode,language:'bn',provider:recordStatus==='AI_RESEARCH_PROVISIONAL'?'project-ai-research-record':'project-database-analysis',answer_format:recordStatus,model_answer_blocked:true,knowledge_gate:{allowed:true,reason:'ANSWER_DERIVED_ONLY_FROM_STORED_PROJECT_RECORDS',external_fallback:false,evidence_refs:[surah.source_file||'project-database',surah.dataset_version].filter(Boolean)},research_context_used:true,research_context_ref:String(surah.surah_number)+':0',analysis},200,origin);
 }
 
 async function directGemini(request,env,origin){
