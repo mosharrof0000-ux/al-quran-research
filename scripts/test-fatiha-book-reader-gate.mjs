@@ -13,7 +13,7 @@ pronunciationFixture.tokens[0].lemma='هَدَى';
 pronunciationFixture.tokens[0].lemma_pronunciation_bn='হাদা';
 pronunciationFixture.tokens[0].root_pronunciation_bn='হা-দাল-ইয়া';
 const singleAyahOutput=renderStoredAiResearchAyah(pronunciationFixture,grammarGlossary);
-assert.match(singleAyahOutput,/বাংলা উচ্চারণ:\*\* ইহদিনাস সিরাতাল মুস্তাকীম/);
+assert.match(singleAyahOutput,/বাংলা উচ্চারণ: ইহদিনাস সিরাতাল মুস্তাকীম/);
 assert.match(singleAyahOutput,/\| আরবি শব্দ \| বাংলা উচ্চারণ \| বাংলা অর্থ \|/);
 assert.match(singleAyahOutput,/\| اهْدِنَا \| ইহদিনা \| আমাদের পথ দেখাও \|/);
 assert.match(singleAyahOutput,/মূল শব্দ, ধাতু ও শব্দগঠন/);
