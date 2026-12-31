@@ -13,6 +13,7 @@ import { buildResearchRecordProposal } from './research-record-gate.js';
 import { handlePrivateResearch } from './private-research.js';
 import { classifyResearchQuery } from './research-intelligence-router.js';
 import { formatResearchContextReference, getResearchContext } from './research-context.js';
+import { evaluateProjectKnowledgeGate, projectKnowledgeRefusal } from './project-knowledge-gate.js';
 
 const ALLOWED_ORIGINS=['https://mosharrof0000-ux.github.io'];
 function corsHeaders(origin){return {'Access-Control-Allow-Origin':ALLOWED_ORIGINS.includes(origin)?origin:ALLOWED_ORIGINS[0],'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization','Content-Type':'application/json; charset=utf-8','Vary':'Origin'};}
@@ -66,6 +67,7 @@ async function directGemini(request,env,origin){
  if(request.method!=='POST'||!env.GEMINI_API_KEY)return null;let body;try{body=await request.clone().json();}catch{return null;}
  const message=String(body?.message||'').trim();if(!message)return null;
  const mode=String(body?.mode||'general');
+ if(mode==='voice')return null;
  const routing=classifyResearchQuery(message);
  const research=await getResearchContext(message,env);
  let projectContext='';
@@ -83,4 +85,26 @@ async function directGemini(request,env,origin){
  return null;
 }
 
-export default {async fetch(request,env,ctx){const origin=request.headers.get('Origin')||'';const privateResearch=await handlePrivateResearch(request,env);if(privateResearch)return privateResearch;const rp=await readerProxy(request,env);if(rp)return rp;const d=await diagnostic(request,env);if(d)return d;if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':ALLOWED_ORIGINS.includes(origin)?origin:ALLOWED_ORIGINS[0],'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Content-Type':'application/json; charset=utf-8','Vary':'Origin'}});const research=await handleResearchApi(request,env);if(research)return research;const gemini=await directGemini(request,env,origin);if(gemini)return gemini;const response=await worker.fetch(request.clone(),env,ctx);if(response.status<500)return response;const recovery=await recoverChat(request.clone(),env);if(recovery)return recovery;return response;}};
+export default {async fetch(request,env,ctx){const origin=request.headers.get('Origin')||'';const privateResearch=await handlePrivateResearch(request,env);if(privateResearch)return privateResearch;const rp=await readerProxy(request,env);if(rp)return rp;const d=await diagnostic(request,env);if(d)return d;if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':ALLOWED_ORIGINS.includes(origin)?origin:ALLOWED_ORIGINS[0],'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Content-Type':'application/json; charset=utf-8','Vary':'Origin'}});const research=await handleResearchApi(request,env);if(research)return research;
+  // Fail-closed project evidence gate: runs before every conversational provider/fallback.
+  if(request.method==='POST'){
+    let chatBody=null;try{chatBody=await request.clone().json();}catch{}
+    const chatMessage=String(chatBody?.message||'').trim();
+    const chatMode=String(chatBody?.mode||'general');
+    if(chatMessage&&chatMode!=='voice'){
+      const [chatResearch,chatMemory]=await Promise.all([
+        getResearchContext(chatMessage,env),
+        loadResearchMemory(chatMessage)
+      ]);
+      const gate=evaluateProjectKnowledgeGate({message:chatMessage,research:chatResearch,memory:chatMemory});
+      if(!gate.allowed){
+        return json({
+          answer:projectKnowledgeRefusal(gate.reason),
+          mode:chatMode,language:'bn',provider:'project-knowledge-gate',
+          knowledge_gate:{allowed:false,reason:gate.reason,evidence_refs:[]},
+          model_answer_blocked:true
+        },200,origin);
+      }
+    }
+  }
+  const gemini=await directGemini(request,env,origin);if(gemini)return gemini;const response=await worker.fetch(request.clone(),env,ctx);if(response.status<500)return response;const recovery=await recoverChat(request.clone(),env);if(recovery)return recovery;return response;}};
