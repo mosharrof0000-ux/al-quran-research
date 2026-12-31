@@ -82,9 +82,18 @@ function bengaliizeResearchText(value){
   .replace(/NOT_APPLICABLE/g,'প্রযোজ্য নয়').replace(/PENDING/g,'অপেক্ষমাণ');
 }
 function matchingArabicGrammarTerms(item, glossary){
+ const source=normalizeArabicTerm([item.sentence_analysis_bn||'',...(item.tokens||[]).flatMap(t=>[t.morphology_bn||'',t.syntax_bn||'',t.uncertainty_bn||''])].join(' '));
+ return (Array.isArray(glossary)?glossary:[])
+  .filter(entry=>{
+   if(!entry||typeof entry.term_ar!=='string')return false;
+   const term=normalizeArabicTerm(entry.term_ar).replace(/[.*+?^${}()|[\]\\]/g,'\\function matchingArabicGrammarTerms(item, glossary){
  const source=[item.sentence_analysis_bn||'',...(item.tokens||[]).flatMap(t=>[t.morphology_bn||'',t.syntax_bn||'',t.uncertainty_bn||''])].join(' ');
  return (Array.isArray(glossary)?glossary:[])
   .filter(entry=>entry&&typeof entry.term_ar==='string'&&normalizeArabicTerm(source).includes(normalizeArabicTerm(entry.term_ar)))
+  .sort((a,b)=>b.term_ar.length-a.term_ar.length);
+}');
+   return new RegExp('(?:^|[^\\u0600-\\u06FF])'+term+'(?=$|[^\\u0600-\\u06FF])').test(source);
+  })
   .sort((a,b)=>b.term_ar.length-a.term_ar.length);
 }
 export function renderStoredAiResearchAyah(item, glossary=[]){
