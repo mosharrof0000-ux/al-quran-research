@@ -420,7 +420,7 @@ async function storedDatabaseQuestionResponse(message,mode,origin,env){
  const provider=recordStatus==='AI_RESEARCH_PROVISIONAL'?'project-ai-research-record':'project-database-analysis';
  const knowledgeGate={allowed:true,reason:'ANSWER_DERIVED_ONLY_FROM_STORED_PROJECT_RECORDS',external_fallback:false,evidence_refs:[surah.source_file||'project-database',surah.dataset_version].filter(Boolean)};
  const selfQuestions=generateSelfQuestions({intent:query.intent,surahName:name,scope:'SURAH'});
- const selfEvaluation=evaluateStoredResearchOutcome({answer,answerFormat:recordStatus,provider,knowledgeGate,researchContextUsed:true,recordStatus,sourceFile:surah.source_file||null,datasetVersion:surah.dataset_version||null});
+ const selfEvaluation=evaluateStoredResearchOutcome({answer,answerFormat:recordStatus,provider,knowledgeGate,researchContextUsed:true,recordStatus,sourceFile:surah.source_file||null,datasetVersion:surah.dataset_version||null,modelAnswerBlocked:true});
  if(!selfEvaluation.passed)return projectOnlyRefusal(message,'SELF_EVALUATION_POLICY_CHECK_FAILED',origin,mode);
  const learningRegistry=await recordLearningObservation(env,{intent:query.intent,scope:'SURAH',datasetVersion:surah.dataset_version||null,questions:selfQuestions,evaluation:selfEvaluation});
  if(selfQuestions.length)answer+='\\n\\n#### AI-এর পরবর্তী গবেষণার প্রশ্ন\\n'+selfQuestions.map((question,index)=>(index+1)+'. '+question).join('\\n');
