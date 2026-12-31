@@ -59,7 +59,7 @@ assert.deepEqual(translationPending,[],'pending translation fields must not be u
 const translationApproved=extractApprovedEvidenceStrings({research:{context:JSON.stringify({provenance:{translation_status:'VERIFIED'},record:{translation_bn:'অনুমোদিত অনুবাদের বাক্য'}})},memory:{records:[]},message:'বাংলা অনুবাদ দিন'});
 assert.deepEqual(translationApproved,['অনুমোদিত অনুবাদের বাক্য']);
 
-const verifiedMemoryEvidence=extractApprovedEvidenceStrings({research:{context:''},memory:{records:[pending,approvedAnalysis]},message:'গবেষণা'});
+const verifiedMemoryEvidence=extractApprovedEvidenceStrings({research:{context:'',reference_detected:true,ref:[1,1]},memory:{records:[pending,approvedAnalysis]},message:'সূরা ফাতিহা আয়াত ১-এর গবেষণা'});
 assert.deepEqual(verifiedMemoryEvidence,['approved ayah finding'],'only verified findings may be quoted');
 
 assert.match(projectGovernanceAnswer('এই প্রকল্পের মূল ধারা কি'),/AI নিজেই কুরআনের আরবি ভাষাভিত্তিক গবেষণা/);
