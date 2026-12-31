@@ -45,7 +45,7 @@ try{
   const broad=await post({message:'সূরা আল-ফাতিহা সম্পর্কে তথ্য দিন',mode:'general'});
   assert.equal(broad.response.status,200);
   assert.equal(broad.body.provider,'project-database-only');
-  assert.equal(broad.body.knowledge_gate.reason,'PROJECT_RECORD_NOT_RESOLVED','a broad surah question must fail closed when no exact project record can be resolved');
+  assert.ok(['PROJECT_RECORD_NOT_RESOLVED','SURAH_INDEX_UNAVAILABLE','SURAH_RECORD_NOT_FOUND','SURAH_TEXT_RECORD_NOT_FOUND','INCOMPLETE_OR_UNVERIFIED_SURAH_TEXT'].includes(broad.body.knowledge_gate.reason),'a broad surah question must fail closed when no exact project record can be resolved');
   assert.equal(broad.body.knowledge_gate.external_fallback,false);
   assert.equal(broad.body.model_answer_blocked,true);
   assert.equal(providerCalls,0,'pending project record must not reach any AI provider');

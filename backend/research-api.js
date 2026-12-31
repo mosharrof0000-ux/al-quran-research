@@ -176,6 +176,25 @@ export async function handleResearchApi(request,env={}){
       return apiJson({api_version:'1.1',schema_version:db.schema_version||'unknown',dataset_version:db.dataset_version||'unknown',status:db.status||'unknown',source:'master-dataset',storage:'github-json-fallback'});
     }
 
+    if(parts[2]==='surahs'){
+      const limit=Math.min(Math.max(Number(url.searchParams.get('limit')||114),1),114);
+      if(dbReady(env)){
+        const {results}=await env.DB.prepare(`SELECT s.surah_number,s.name_ar,s.name_transliteration,s.name_bn,s.ayah_count,s.status,
+          COUNT(a.ayah_id) AS stored_ayah_records
+          FROM surah s LEFT JOIN ayah a ON a.surah_id=s.surah_id AND a.status='ACTIVE'
+          WHERE s.status='ACTIVE' GROUP BY s.surah_id
+          ORDER BY s.surah_number LIMIT ?`).bind(limit).all();
+        return apiJson({count:(results||[]).length,results:results||[],source:'D1'});
+      }
+      const db=await loadJsonDataset();
+      const results=fallbackSurahs(db).slice(0,limit).map(s=>({
+        surah_number:s.surah_number,name_ar:s.name_ar,name_transliteration:s.name_transliteration,
+        name_bn:s.name_bn||s.name_bengali,ayah_count:s.ayah_count||s.ayahs?.length||null,
+        stored_ayah_records:Array.isArray(s.ayahs)?s.ayahs.length:0
+      }));
+      return apiJson({count:results.length,results,source:'master-dataset'});
+    }
+
     if(parts[2]==='surah'&&parts[3]){
       const n=validNumber(parts[3],1,114);if(!n)return apiJson({ok:false,error:'INVALID_SURAH'},400);
       if(dbReady(env)){const row=await d1Surah(env,n);return row?apiJson(row):apiJson({ok:false,error:'SURAH_NOT_FOUND'},404);}
