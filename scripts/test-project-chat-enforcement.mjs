@@ -45,7 +45,7 @@ try{
   const broad=await post({message:'সূরা আল-ফাতিহা সম্পর্কে তথ্য দিন',mode:'general'});
   assert.equal(broad.response.status,200);
   assert.equal(broad.body.provider,'project-knowledge-gate');
-  assert.equal(broad.body.knowledge_gate.reason,'NO_APPROVED_PROJECT_EVIDENCE');
+  assert.equal(broad.body.knowledge_gate.reason,'REQUESTED_AYAH_RECORD_MISSING','a detected but unavailable Quran reference must fail closed');
   assert.equal(broad.body.model_answer_blocked,true);
   assert.equal(providerCalls,0,'pending project record must not reach any AI provider');
 
