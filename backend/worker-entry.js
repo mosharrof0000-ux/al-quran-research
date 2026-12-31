@@ -203,7 +203,7 @@ function buildStoredAiResearchAnswer(research){
 
 function isFullFatihaReadingRequest(message){
  const text=String(message||'').normalize('NFKC').toLowerCase();
- if(!/(?:সূরা|সুরা)\s*(?:আল[-\s]?)?ফাতিহা(?:র|কে|তে)?/.test(text))return false;
+ if(!/(?:সূরা|সুরা)\s*(?:আল[-\s]?)?ফাত(?:ি|ে)হা(?:র|কে|তে)?/.test(text))return false;
  // A named single ayah must continue through the ordinary ayah route.
  if(/(?:১|1)\s*[:：/]\s*[১-৭1-7]|(?:প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠী?|সপ্তম)\s*(?:নং|নম্বর)?\s*(?:আয়াত|আয়াত)|(?:আয়াত|আয়াত)\s*[০-৯0-9]|[০-৯0-9]+\s*(?:নম্বর|নং|নাম্বার)\s*(?:আয়াত|আয়াত)|[০-৯0-9]+\s*(?:তম|ষ্ঠ)?\s*আয়াত/.test(text))return false;
  if(/সম্পর্কে|বিষয়ে|বিষয়ে/.test(text)&&!/(?:পুরো|সম্পূর্ণ|সব\s*আয়াত|সাতটি|৭|7)/.test(text))return false;
@@ -213,7 +213,7 @@ function isFullFatihaReadingRequest(message){
 async function storedFatihaReaderResponse(message,mode,origin,env){
  // Explicit whole-surah research must use the versioned AI research records,
  // including per-word analysis and the Bengali Arabic-grammar glossary.
- const asksForResearch=/(?:গবেষণা|বিশ্লেষণ|শব্দভিত্তিক|শব্দের\s*(?:গঠন|বিশ্লেষণ)|ধাতু|ব্যাকরণ|রূপতত্ত্ব|ভাষাতাত্ত্বিক|ভাষাগত|research|analysis|translation|grammar|morphology|linguistic)/i.test(String(message||''));
+ const asksForResearch=/(?:গবেষণা|বিশ্লেষণ|শব্দভিত্তিক|শব্দের\s*(?:গঠন|বিশ্লেষণ)|ধাতু|ব্যাকরণ|রূপতত্ত্ব|ভাষাতাত্ত্বিক|ভাষাগত|অনুবাদ|তরজমা|অর্থ|উচ্চারণ|pronunciation|research|analysis|translation|grammar|morphology|linguistic)/i.test(String(message||''));
  if(asksForResearch){
   const research=await getResearchContext(message,env);
   if(!research?.used||!research.reference_detected||research.ref?.[0]!==1||research.ref?.[1]!==0||
