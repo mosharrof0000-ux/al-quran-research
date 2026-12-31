@@ -15,7 +15,7 @@ export function normalizeQuestionText(value) {
 
 export function extractRequestedSurahName(message) {
   const q = normalizeQuestionText(message);
-  const match = q.match(/(?:সূরা|সুরা|surah)\s+(.+?)(?=\s+(?:এর|র|কে|তে|কয়টি|কয়টি|কত|মোট|কোন|কোনো|কোনটি|কোন্|বিশ্লেষণ|অনুবাদ|অর্থ|উচ্চারণ|শব্দ|আয়াত|আয়াত|আরবি|টেবিল|সাজাও|দেখাও|দেখান|দিন|দাও|করুন|করো|করে|হলো|আছে|হয়|হয়|সম্পর্কে|বিষয়ে|বিষয়ে|তথ্য|$)|[।?!,]|$)/u);
+  const match = q.match(/(?:সূরা|সুরা|surah)\s+(.+?)(?=\s+(?:এর|র|কে|তে|কয়টি|কয়টি|কত|মোট|কোন|কোনো|কোনটি|কোন্|প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|১ম|২য়|২য়|৩য়|৩য়|৪র্থ|৫ম|৬ষ্ঠ|৭ম|বিশ্লেষণ|অনুবাদ|অর্থ|উচ্চারণ|শব্দ|আয়াত|আয়াত|আরবি|টেবিল|সাজাও|দেখাও|দেখান|দিন|দাও|করুন|করো|করে|হলো|আছে|হয়|হয়|সম্পর্কে|বিষয়ে|বিষয়ে|তথ্য|$)|[।?!,]|$)/u);
   const known = q.match(/(?:^|\s)(ফাত(?:ি|ে)হা|নাস|আন[- ]নাস|বাকারা|বাকারাহ|fatiha|fatihah|fateha|nas|annas|an-nas|baqarah|al-baqarah|الفاتحة|الناس|البقرة)(?=\s|$)/iu);
   const value = match?.[1] || known?.[1];
   if (!value) return null;
@@ -29,9 +29,11 @@ export function classifyStoredQuestion(message) {
     q.match(/(?:আয়াত|আয়াত|ayat|verse)\s*(?:নম্বর|নং|নাম্বার|number|no\.?)?\s*(\d{1,3})/u) ||
     q.match(/(\d{1,3})\s*(?:নম্বর|নং|নাম্বার|number|no\.?)?\s*(?:আয়াত|আয়াত|ayat|verse)/u) ||
     q.match(/(\d{1,3})\s*[:/]\s*(\d{1,3})/u);
+  const ordinalMap = {প্রথম:1,দ্বিতীয়:2,দ্বিতীয়:2,তৃতীয়:3,তৃতীয়:3,চতুর্থ:4,পঞ্চম:5,ষষ্ঠ:6,সপ্তম:7,'১ম':1,'২য়':2,'২য়':2,'৩য়':3,'৩য়':3,'৪র্থ':4,'৫ম':5,'৬ষ্ঠ':6,'৭ম':7};
+  const ordinalMatch=q.match(/(?:^|\s)(প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|১ম|২য়|২য়|৩য়|৩য়|৪র্থ|৫ম|৬ষ্ঠ|৭ম)\s*(?:(?:নম্বর|নং|নাম্বার)\s*)?(?:আয়াত|আয়াত|ayat|verse)/u);
   const ayahNumber = ayahMatch
     ? (ayahMatch[2] && /[:/]/.test(ayahMatch[0]) ? Number(ayahMatch[2]) : Number(ayahMatch[1]))
-    : null;
+    : ordinalMatch ? ordinalMap[ordinalMatch[1]] : null;
   let intent = 'SURAH_OVERVIEW';
   if (ayahNumber !== null) intent = 'AYAH_LOOKUP';
   else if (/(কয়টি|কয়টি|কতটি|কত)\s*(?:টি\s*)?(?:আয়াত|আয়াত)|(?:আয়াত|আয়াত)\s*(?:সংখ্যা|কয়টি|কয়টি)|how many verses|verse count/u.test(q)) intent = 'AYAH_COUNT';
@@ -89,11 +91,12 @@ export function analyzeStoredSurahWordTokens(aiAyahs) {
   for (const ayah of aiAyahs) {
     if (ayah?.status && ayah.status !== 'AI_RESEARCH_PROVISIONAL') return { ok: false, reason: 'AI_WORD_RECORD_NOT_PROVISIONAL' };
     if (!Array.isArray(ayah?.tokens) || !ayah.tokens.length || !ayah.arabic_text) return { ok: false, reason: 'AI_WORD_RECORD_INCOMPLETE' };
-    const expectedWords = String(ayah.arabic_text).trim().split(/\s+/u).filter(Boolean);
     const orderedTokens = [...ayah.tokens].sort((a, b) => Number(a?.position) - Number(b?.position));
-    const normalizeSurface = value => String(value || '').normalize('NFKC').replace(/[ًٌٍَُِّْٰـ]/g, '');
-    if (orderedTokens.length !== expectedWords.length || orderedTokens.some((token, index) =>
-      Number(token?.position) !== index + 1 || normalizeSurface(token?.arabic) !== normalizeSurface(expectedWords[index]))) {
+    const normalizeSurface = value => String(value || '').normalize('NFKC').replace(/[ًٌٍَُِّْٰـ]/g, '').replace(/\s+/gu, '');
+    const reconstructed = orderedTokens.map(token => normalizeSurface(token?.arabic)).join('');
+    const storedText = normalizeSurface(ayah.arabic_text);
+    if (orderedTokens.some((token, index) => Number(token?.position) !== index + 1 || !token?.arabic) ||
+        reconstructed !== storedText) {
       return { ok: false, reason: 'AI_WORD_TOKENS_DO_NOT_MATCH_STORED_AYAH_TEXT' };
     }
     for (const token of orderedTokens) {
