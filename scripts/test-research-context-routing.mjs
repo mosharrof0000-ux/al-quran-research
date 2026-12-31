@@ -68,4 +68,53 @@ assert.deepEqual(missing.ref, [2, 255]);
 assert.equal(missing.reference_detected, true);
 assert.equal(missing.used, false);
 
-console.log('PASS: 11 reference parsing cases; Quran bounds validation (surah 1-114, ayah 1-286); env propagation, provenance, missing-record and fail-closed checks.');
+const wholeSurahFixture = {
+  dataset_version: '2026-09-04-fatiha-master-v1',
+  status: 'PILOT',
+  ayahs: Array.from({ length: 7 }, (_, index) => ({
+    ayah_id: `S001-A${String(index + 1).padStart(3, '0')}`,
+    ayah_number: index + 1,
+    text_status: 'VERIFIED'
+  }))
+};
+const wholeSurah = await getResearchContext('সূরা আল-ফাতিহার সম্পূর্ণ ভাষাগত গবেষণা', env, async request => {
+  const url = new URL(request.url);
+  if (url.pathname === '/api/v1/surah/1') {
+    return new Response(JSON.stringify(wholeSurahFixture), { status: 200 });
+  }
+  const match = url.pathname.match(/\\/api\\/v1\\/ai-research\\/1\\/(\\d+)$/);
+  assert.ok(match, `unexpected whole-surah research route: ${url.pathname}`);
+  const ayahNumber = Number(match[1]);
+  return new Response(JSON.stringify({
+    record_id: 'AI-RR-S001-FATIHA-001',
+    version: 2,
+    status: 'AI_RESEARCH_PROVISIONAL',
+    source_file: 'data/ai-research/fatiha-ai-research-v2.json',
+    ayah_id: `S001-A${String(ayahNumber).padStart(3, '0')}`,
+    ayah_number: ayahNumber
+  }), { status: 200 });
+});
+assert.equal(wholeSurah.used, true, 'all seven verified ayah texts and matching provisional research records should load');
+const wholeEnvelope = JSON.parse(wholeSurah.context);
+assert.equal(wholeEnvelope.provenance.ai_research_version, 2, 'provenance must expose the actual v2 record version');
+assert.equal(wholeEnvelope.ai_research.version, 2, 'whole-surah context must not mislabel v2 records as v1');
+assert.equal(wholeEnvelope.ai_research.ayahs.length, 7);
+
+const mixedVersion = await getResearchContext('সূরা ফাতিহার সম্পূর্ণ ভাষাগত গবেষণা', env, async request => {
+  const url = new URL(request.url);
+  if (url.pathname === '/api/v1/surah/1') {
+    return new Response(JSON.stringify(wholeSurahFixture), { status: 200 });
+  }
+  const match = url.pathname.match(/\\/api\\/v1\\/ai-research\\/1\\/(\\d+)$/);
+  const ayahNumber = Number(match[1]);
+  return new Response(JSON.stringify({
+    record_id: 'AI-RR-S001-FATIHA-001',
+    version: ayahNumber === 7 ? 1 : 2,
+    status: 'AI_RESEARCH_PROVISIONAL',
+    ayah_id: `S001-A${String(ayahNumber).padStart(3, '0')}`,
+    ayah_number: ayahNumber
+  }), { status: 200 });
+});
+assert.equal(mixedVersion.used, false, 'mixed AI research versions must fail closed');
+
+console.log('PASS: 11 reference parsing cases; bounds validation; env/provenance; missing-record fail-closed; whole-Fatiha v2 version consistency and mixed-version rejection.');
