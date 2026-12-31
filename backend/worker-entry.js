@@ -13,6 +13,7 @@ import { buildResearchRecordProposal } from './research-record-gate.js';
 import { handlePrivateResearch } from './private-research.js';
 import { classifyResearchQuery } from './research-intelligence-router.js';
 import { formatResearchContextReference, getResearchContext } from './research-context.js';
+import { evaluateProjectKnowledgeGate, projectKnowledgeRefusal, extractApprovedEvidenceStrings, validateQuotedAnswer } from './project-knowledge-gate.js';
 
 const ALLOWED_ORIGINS=['https://mosharrof0000-ux.github.io'];
 function corsHeaders(origin){return {'Access-Control-Allow-Origin':ALLOWED_ORIGINS.includes(origin)?origin:ALLOWED_ORIGINS[0],'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization','Content-Type':'application/json; charset=utf-8','Vary':'Origin'};}
@@ -66,21 +67,84 @@ async function directGemini(request,env,origin){
  if(request.method!=='POST'||!env.GEMINI_API_KEY)return null;let body;try{body=await request.clone().json();}catch{return null;}
  const message=String(body?.message||'').trim();if(!message)return null;
  const mode=String(body?.mode||'general');
+ if(mode==='voice')return null;
  const routing=classifyResearchQuery(message);
  const research=await getResearchContext(message,env);
  let projectContext='';
  try{projectContext=await loadProjectContext();}catch{projectContext='';}
- const memory=await loadResearchMemory(message);
+ const loadedMemory=await loadResearchMemory(message);
+ const approvedMemoryRecords=(loadedMemory.records||[]).filter(record=>
+   record?.status==='VERIFIED'&&Array.isArray(record.findings)&&record.findings.length>0&&
+   record.findings.every(item=>item?.status==='VERIFIED'&&typeof item.text==='string'&&item.text.trim())&&
+   Array.isArray(record.source_refs)&&record.source_refs.length>0
+ );
+ const memory={...loadedMemory,records:approvedMemoryRecords,used:approvedMemoryRecords.length>0,
+   context:approvedMemoryRecords.length?JSON.stringify({memory_type:'APPROVED_READ_ONLY_RESEARCH_MEMORY',records:approvedMemoryRecords},null,2).slice(0,16000):''};
  const brain=buildBrainPrompt(message,research.context);
  if(research.reference_detected&&!research.used){
    return json({answer:'এই আয়াতের জন্য প্রকল্পের Research API থেকে যাচাইযোগ্য গবেষণা-রেকর্ড পাওয়া যায়নি। তাই আমি সাধারণ তাফসির বা অনুমান দিয়ে প্রকল্পের তথ্যের বিকল্প উত্তর দিচ্ছি না। আগে Research API সংযোগ/ডেটা যাচাই করতে হবে।',mode,language:'bn',provider:'research-api',brain_version:BRAIN_VERSION,research_output_style_version:RESEARCH_OUTPUT_STYLE_VERSION,intent:brain.type,research_routing:routing,research_context_used:false,research_reference_detected:true,research_context_ref:formatResearchContextReference(research.ref),research_memory_used:memory.used},200,origin);
  }
  const provenanceInstruction=`\n\nগবেষণা-উৎস ও গবেষণা-মেমরি ব্যবহারের বাধ্যতামূলক নিয়ম:\n- যদি PROJECT_MASTER_DATASET context দেওয়া থাকে, প্রতিটি গবেষণা-দাবির পাশে প্রকল্পের সুনির্দিষ্ট উৎস দাও।\n- উৎসের ন্যূনতম পরিচয়: source_file, dataset_version, ayah_id; শব্দ-স্তরে token_id থাকলে সেটিও দাও।\n- কোন তথ্য VERIFIED/ESTABLISHED/DISPUTED/PENDING তা রেকর্ডের status অনুযায়ী বলো।\n- প্রকল্পের রেকর্ডে কোনো তথ্য না থাকলে ঠিক এই অর্থে বলো: “প্রকল্পের ডেটায় নেই”। নিজের সাধারণ জ্ঞান দিয়ে অনুপস্থিত তথ্য পূরণ করবে না।\n- evidence_records থাকলে সেগুলোকে বাহ্যিক reference হিসেবে আলাদা দেখাও; বাহ্যিক উৎসকে নিজস্ব verified data বানিও না।\n- source_file বা record না থাকলে কোনো কাল্পনিক ফাইল/রেকর্ড/লাইন নম্বর তৈরি করবে না।\n- READ_ONLY_VERSIONED_RESEARCH_MEMORY context থাকলে সেটিকে পূর্ববর্তী গবেষণার context হিসেবে ব্যবহার করো; record_id, version, status, scope ও source_refs স্পষ্ট রাখো।\n- পুরোনো record-কে নতুন ফল বলে উপস্থাপন করবে না। SUPERSEDED/PENDING_REVIEW/DISPUTED record-এর status গোপন করবে না।\n- AI নিজে থেকে GitHub research record লিখেছে বা VERIFIED করেছে—এমন দাবি করবে না। নতুন গবেষণা-ফল সংরক্ষণের প্রয়োজন হলে সংরক্ষণযোগ্য record প্রস্তাব করবে।`;
- const prompt=`${brain.prompt}\n\nফ্রন্টএন্ডের মোড: ${mode}\n\nপ্রকল্পের file-based read-only context:\n${projectContext}\n\nপ্রকল্পের read-only research record ও provenance:\n${research.context}\n\nপূর্ববর্তী versioned research memory (read-only):\n${memory.context}${provenanceInstruction}`;
- const systemInstruction=`${BRAIN_SYSTEM}\n\n${RESEARCH_OUTPUT_STYLE}`;
+ const evidenceStrings=extractApprovedEvidenceStrings({research,memory,message});
+ if(!evidenceStrings.length){
+   return json({answer:projectKnowledgeRefusal('NO_APPROVED_PROJECT_EVIDENCE'),mode,language:'bn',provider:'project-knowledge-gate',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'EMPTY_APPROVED_EVIDENCE_CONTEXT',evidence_refs:[]}},200,origin);
+ }
+ const quoteOnlyInstruction='কঠোর উত্তর-সীমা: তুমি কেবল নিচে দেওয়া প্রকল্পের অনুমোদিত Research Record এবং versioned Research Memory থেকে হুবহু উদ্ধৃতি নির্বাচন করবে। নিজের সাধারণ জ্ঞান, বাইরের তথ্য, ব্যাখ্যা, সারসংক্ষেপ, নতুন বাক্য বা অনুমান যোগ করবে না। উত্তর অবশ্যই একটি JSON object হবে: {"quotes":["উৎস থেকে হুবহু কপি করা বাক্য"]}। প্রতিটি quote অবশ্যই প্রকল্পের evidence text-এর ভেতরে অবিকল substring হতে হবে। কোনো উপযুক্ত quote না থাকলে {"quotes":[]} দেবে। JSON-এর বাইরে কোনো লেখা দেবে না।';
+ const prompt=brain.prompt+'\n\nফ্রন্টএন্ডের মোড: '+mode+'\n\nপ্রকল্পের file-based context (নীতি/স্থাপত্য; এটি নিজে উত্তর-প্রমাণ নয়):\n'+projectContext+'\n\nপ্রকল্পের read-only research record ও provenance (অনুমোদিত উত্তর-প্রমাণ):\n'+research.context+'\n\nপূর্ববর্তী versioned research memory (read-only; অনুমোদিত উত্তর-প্রমাণ):\n'+memory.context+provenanceInstruction+'\n\n'+quoteOnlyInstruction;
+ const systemInstruction=BRAIN_SYSTEM+'\n\n'+RESEARCH_OUTPUT_STYLE+'\n\n'+quoteOnlyInstruction;
  const models=[env.GEMINI_MODEL||'gemini-2.5-flash','gemini-2.5-flash-lite'].filter((v,i,a)=>a.indexOf(v)===i);
- for(const model of models){try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':env.GEMINI_API_KEY},body:JSON.stringify({systemInstruction:{parts:[{text:systemInstruction}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:4096,temperature:0.1}})});if(!r.ok)continue;const data=await r.json();const answer=data?.candidates?.[0]?.content?.parts?.map(p=>p?.text||'').join('').trim();if(answer){const recordProposal=buildResearchRecordProposal({message,answer,researchProvenance:research.provenance,memoryRecords:memory.records});return json({answer,mode,language:'bn',provider:model,brain_version:BRAIN_VERSION,research_output_style_version:RESEARCH_OUTPUT_STYLE_VERSION,intent:brain.type,research_routing:routing,research_context_used:research.used,research_reference_detected:research.reference_detected,research_context_ref:research.ref?`${research.ref[0]}:${research.ref[1]}`:null,research_memory_used:memory.used,research_memory_records:memory.records.map(r=>({record_id:r.record_id,version:r.version,status:r.status,ayah_id:r.scope?.ayah_id||null})),project_context_loaded:Boolean(projectContext),research_provenance:research.provenance,research_record_proposal:recordProposal},200,origin);}}catch{}}
+ let outputRejected=false;
+ for(const model of models){try{
+   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':env.GEMINI_API_KEY},body:JSON.stringify({systemInstruction:{parts:[{text:systemInstruction}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:4096,temperature:0,responseMimeType:'application/json'}})});
+   if(!r.ok)continue;
+   const data=await r.json();
+   const rawAnswer=data?.candidates?.[0]?.content?.parts?.map(p=>p?.text||'').join('').trim();
+   if(!rawAnswer)continue;
+   const validated=validateQuotedAnswer(rawAnswer,evidenceStrings);
+   if(!validated.ok){outputRejected=true;continue;}
+   const answer=validated.quotes.join('\n\n');
+   const recordProposal=buildResearchRecordProposal({message,answer,researchProvenance:research.provenance,memoryRecords:memory.records});
+   return json({answer,mode,language:'bn',provider:model,answer_format:'VERIFIED_PROJECT_QUOTES',knowledge_gate:{allowed:true,reason:'EXACT_PROJECT_QUOTES',evidence_refs:[...(research.provenance?.source_file?[research.provenance.source_file]:[]),...memory.records.filter(r=>r.status==='VERIFIED').map(r=>r.record_id)]},brain_version:BRAIN_VERSION,research_output_style_version:RESEARCH_OUTPUT_STYLE_VERSION,intent:brain.type,research_routing:routing,research_context_used:research.used,research_reference_detected:research.reference_detected,research_context_ref:research.ref?String(research.ref[0])+':'+String(research.ref[1]):null,research_memory_used:memory.used,research_memory_records:memory.records.map(r=>({record_id:r.record_id,version:r.version,status:r.status,ayah_id:r.scope?.ayah_id||null})),project_context_loaded:Boolean(projectContext),research_provenance:research.provenance,research_record_proposal:recordProposal},200,origin);
+ }catch{}}
+ if(outputRejected){
+   return json({answer:'AI-এর তৈরি উত্তরটি প্রকল্পের অনুমোদিত নথি থেকে হুবহু উদ্ধৃতি হিসেবে যাচাই করা যায়নি। তাই সেটি প্রকাশ করা হয়নি।',mode,language:'bn',provider:'project-knowledge-gate',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'OUTPUT_NOT_VERIFIABLE',evidence_refs:[]}},200,origin);
+ }
  return null;
 }
 
-export default {async fetch(request,env,ctx){const origin=request.headers.get('Origin')||'';const privateResearch=await handlePrivateResearch(request,env);if(privateResearch)return privateResearch;const rp=await readerProxy(request,env);if(rp)return rp;const d=await diagnostic(request,env);if(d)return d;if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':ALLOWED_ORIGINS.includes(origin)?origin:ALLOWED_ORIGINS[0],'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Content-Type':'application/json; charset=utf-8','Vary':'Origin'}});const research=await handleResearchApi(request,env);if(research)return research;const gemini=await directGemini(request,env,origin);if(gemini)return gemini;const response=await worker.fetch(request.clone(),env,ctx);if(response.status<500)return response;const recovery=await recoverChat(request.clone(),env);if(recovery)return recovery;return response;}};
+export default {async fetch(request,env,ctx){const origin=request.headers.get('Origin')||'';const privateResearch=await handlePrivateResearch(request,env);if(privateResearch)return privateResearch;const rp=await readerProxy(request,env);if(rp)return rp;const d=await diagnostic(request,env);if(d)return d;if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':ALLOWED_ORIGINS.includes(origin)?origin:ALLOWED_ORIGINS[0],'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Content-Type':'application/json; charset=utf-8','Vary':'Origin'}});const research=await handleResearchApi(request,env);if(research)return research;
+  // Fail-closed project evidence gate: runs before every conversational provider/fallback.
+  if(request.method==='POST'){
+    let chatBody=null;try{chatBody=await request.clone().json();}catch{}
+    const chatMessage=String(chatBody?.message||'').trim();
+    const chatMode=String(chatBody?.mode||'general');
+    if(chatMessage&&chatMode!=='voice'){
+      const [chatResearch,chatMemory]=await Promise.all([
+        getResearchContext(chatMessage,env),
+        loadResearchMemory(chatMessage)
+      ]);
+      const gate=evaluateProjectKnowledgeGate({message:chatMessage,research:chatResearch,memory:chatMemory});
+      if(!gate.allowed){
+        return json({
+          answer:projectKnowledgeRefusal(gate.reason),
+          mode:chatMode,language:'bn',provider:'project-knowledge-gate',
+          knowledge_gate:{allowed:false,reason:gate.reason,evidence_refs:[]},
+          model_answer_blocked:true
+        },200,origin);
+      }
+    }
+  }
+  const gemini=await directGemini(request,env,origin);if(gemini)return gemini;
+  // Never fall through to context-free legacy/recovery models for conversational answers.
+  if(request.method==='POST'){
+    let fallbackBody=null;try{fallbackBody=await request.clone().json();}catch{}
+    if(fallbackBody?.message&&String(fallbackBody?.mode||'general')!=='voice'){
+      return json({
+        answer:'প্রকল্পের অনুমোদিত তথ্য পাওয়া গেলেও নিরাপদ উত্তর-সেবা বর্তমানে উপলব্ধ নয়। তাই কোনো বিকল্প AI দিয়ে উত্তর তৈরি করা হয়নি।',
+        mode:String(fallbackBody?.mode||'general'),language:'bn',
+        provider:'project-knowledge-gate',model_answer_blocked:true,
+        knowledge_gate:{allowed:false,reason:'APPROVED_EVIDENCE_PROVIDER_UNAVAILABLE',evidence_refs:[]}
+      },503,origin);
+    }
+  }
+  const response=await worker.fetch(request.clone(),env,ctx);if(response.status<500)return response;const recovery=await recoverChat(request.clone(),env);if(recovery)return recovery;return response;}};
