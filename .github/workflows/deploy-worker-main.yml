@@ -173,16 +173,23 @@ jobs:
           node <<'NODE'
           const fs=require('node:fs');
           const x=JSON.parse(fs.readFileSync('/tmp/fatiha-whole.json','utf8'));
-          if(x.provider!=="project-database-only" ||
-             x.answer_format!=="STORED_QURAN_BOOK_LAYOUT" ||
+          const answer=String(x.answer||"");
+          if(x.provider!=="project-ai-research-record" ||
+             x.answer_format!=="AI_RESEARCH_PROVISIONAL" ||
+             x.knowledge_gate?.allowed!==true ||
              x.knowledge_gate?.external_fallback!==false ||
+             x.research_context_ref!=="1:0" ||
              x.research_record?.status!=="AI_RESEARCH_PROVISIONAL" ||
-             !String(x.answer||"").includes("الضَّالِّينَ") ||
-             !String(x.answer||"").includes("সপ্তম আয়াত") ||
-             !String(x.answer||"").includes("বাংলা উচ্চারণ") ||
-             !String(x.answer||"").includes("বাংলা অনুবাদ")) {
+             x.research_record?.glossary_version!=="arabic-grammar-bn-v1" ||
+             !answer.includes("শব্দভিত্তিক বিশ্লেষণ") ||
+             !answer.includes("বাংলা উচ্চারণ:") ||
+             !answer.includes("মূল শব্দ:") ||
+             !answer.includes("আরবি ব্যাকরণ-শব্দের বাংলা উচ্চারণ ও অর্থ:") ||
+             !answer.includes("مفعول به — উচ্চারণ: মাফউল বিহি") ||
+             !answer.includes("সপ্তম আয়াত") ||
+             !answer.includes("AI_RESEARCH_PROVISIONAL")) {
             console.error(JSON.stringify(x,null,2));
-            throw new Error("Whole Fatiha seven-ayah live-chat test failed.");
+            throw new Error("Whole Fatiha seven-ayah detailed AI research live-chat test failed.");
           }
-          console.log("Whole Fatiha seven-ayah project-database-only book layout OK; external fallback disabled.");
+          console.log("Whole Fatiha seven-ayah D1 AI research OK: per-word analysis, Bengali pronunciation and grammar glossary; provisional only.");
           NODE
