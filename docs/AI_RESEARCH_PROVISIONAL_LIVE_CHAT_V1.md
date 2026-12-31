@@ -16,7 +16,7 @@ A referenced ayah can enter AI language-research mode only when the project's Re
 - Do not adopt or privilege any human aqidah, sect, school, doctrine, or ideology.
 - Distinguish project source facts from AI-generated analysis.
 - Never label AI output as human-verified or master-dataset VERIFIED.
-- The response includes an AI_RESEARCH proposal object with `persisted:false`; this patch does not claim durable storage.
+- The seven-ayah baseline is stored as a separate versioned AI_RESEARCH artifact. New ad-hoc chat answers still return `persisted:false`; the runtime does not automatically append every conversation answer.
 
 ## Operational status
 This branch changes server logic only. Cloudflare Worker deployment, Gemini secret availability, and live browser testing must be confirmed separately before the live chat can be declared ready.
