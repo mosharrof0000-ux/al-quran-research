@@ -14,6 +14,7 @@ import { handlePrivateResearch } from './private-research.js';
 import { classifyResearchQuery } from './research-intelligence-router.js';
 import { formatResearchContextReference, getResearchContext } from './research-context.js';
 import { isSurahAggregateQuestion, analyzeStoredSurahWordCount, renderStoredSurahWordCount } from './surah-analytics.js';
+import { generateSelfQuestions, evaluateStoredResearchOutcome, recordLearningObservation } from './self-learning-engine.js';
 import { classifyStoredQuestion, extractRequestedSurahName, analyzeStoredSurahAyahCount, analyzeStoredSurahArabicLetters, analyzeStoredSurahWordTokens, buildStoredWordConcordance, renderStoredSurahOverview } from './question-intelligence.js';
 import { evaluateProjectKnowledgeGate, projectKnowledgeRefusal, extractApprovedEvidenceStrings, validateGroundedAnswer, approvedMemoryRecordsForMessage, projectGovernanceAnswer } from './project-knowledge-gate.js';
 
@@ -416,7 +417,14 @@ async function storedDatabaseQuestionResponse(message,mode,origin,env){
  }else{
   return null;
  }
- return json({answer,mode,language:'bn',provider:recordStatus==='AI_RESEARCH_PROVISIONAL'?'project-ai-research-record':'project-database-analysis',answer_format:recordStatus,model_answer_blocked:true,knowledge_gate:{allowed:true,reason:'ANSWER_DERIVED_ONLY_FROM_STORED_PROJECT_RECORDS',external_fallback:false,evidence_refs:[surah.source_file||'project-database',surah.dataset_version].filter(Boolean)},research_context_used:true,research_context_ref:String(surah.surah_number)+':0',analysis},200,origin);
+ const provider=recordStatus==='AI_RESEARCH_PROVISIONAL'?'project-ai-research-record':'project-database-analysis';
+ const knowledgeGate={allowed:true,reason:'ANSWER_DERIVED_ONLY_FROM_STORED_PROJECT_RECORDS',external_fallback:false,evidence_refs:[surah.source_file||'project-database',surah.dataset_version].filter(Boolean)};
+ const selfQuestions=generateSelfQuestions({intent:query.intent,surahName:name,scope:'SURAH'});
+ const selfEvaluation=evaluateStoredResearchOutcome({answer,answerFormat:recordStatus,provider,knowledgeGate,researchContextUsed:true,recordStatus,sourceFile:surah.source_file||null,datasetVersion:surah.dataset_version||null});
+ if(!selfEvaluation.passed)return projectOnlyRefusal(message,'SELF_EVALUATION_POLICY_CHECK_FAILED',origin,mode);
+ const learningRegistry=await recordLearningObservation(env,{intent:query.intent,scope:'SURAH',datasetVersion:surah.dataset_version||null,questions:selfQuestions,evaluation:selfEvaluation});
+ if(selfQuestions.length)answer+='\\n\\n#### AI-এর পরবর্তী গবেষণার প্রশ্ন\\n'+selfQuestions.map((question,index)=>(index+1)+'. '+question).join('\\n');
+ return json({answer,mode,language:'bn',provider,answer_format:recordStatus,model_answer_blocked:true,knowledge_gate:knowledgeGate,research_context_used:true,research_context_ref:String(surah.surah_number)+':0',analysis,self_learning:{engine_version:selfEvaluation.engine_version,evaluation:selfEvaluation,generated_questions:selfQuestions,registry:learningRegistry,learning_boundary:'শুধু প্রশ্নের intent-এর সামষ্টিক গণনা ও প্রশ্ন-টেমপ্লেট শেখা হয়; raw user question, Quran text বা research claim সংরক্ষণ/পরিবর্তন করা হয় না।'}},200,origin);
 }
 
 async function directGemini(request,env,origin){
