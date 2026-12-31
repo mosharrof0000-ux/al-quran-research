@@ -136,6 +136,14 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
     const governanceAnswer=projectGovernanceAnswer(governanceMessage);
     if(governanceAnswer)return json({answer:governanceAnswer,mode:String(governanceBody?.mode||'general'),language:'bn',provider:'project-governance-policy',governance_policy:'AI_INSTRUCTIONS.md',governance_policy_version:'FINAL-LANGUAGE-FIRST-2026-12-31',model_answer_blocked:false},200,origin);
   }
+  // A bare Qur'an keyword is an incomplete research request, not a project-evidence failure.
+  if(request.method==='POST'){
+    let briefBody=null;try{briefBody=await request.clone().json();}catch{}
+    const briefMessage=String(briefBody?.message||'').trim().toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ');
+    if(/^(?:quran|qur'an|al quran|al-quran|কুরআন|আল কুরআন|আল-কুরআন)$/.test(briefMessage)){
+      return json({answer:'কুরআন বিষয়ে ভাষাভিত্তিক গবেষণা করতে প্রস্তুত। কোন সূরা ও আয়াত নিয়ে কাজ করব? উদাহরণ: “সূরা ফাতিহা ১:২-এর শব্দ, ধাতু, রূপতত্ত্ব ও ব্যাকরণ বিশ্লেষণ করুন।”',mode:String(briefBody?.mode||'general'),language:'bn',provider:'research-request-router',next_step:'SPECIFY_SURAH_AND_AYAH',model_answer_blocked:false},200,origin);
+    }
+  }
   // Fail-closed project evidence gate: runs before every conversational provider/fallback.
   if(request.method==='POST'){
     let chatBody=null;try{chatBody=await request.clone().json();}catch{}
