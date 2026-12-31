@@ -39,6 +39,9 @@ function mockDb({ missingAyah = false, failStatus = false } = {}) {
           if (sql.includes('FROM api_schema_version')) {
             return { api_version: '1.1', schema_version: '1.0', status: 'ACTIVE' };
           }
+          if (sql.includes('FROM surah WHERE')) {
+            return { surah_id: 'S001', surah_number: 1, name_ar: 'الفاتحة', name_transliteration: 'Al-Fatihah', status: 'ACTIVE', version: 1 };
+          }
           if (sql.includes('FROM surah s JOIN ayah a')) {
             if (missingAyah) return null;
             return {
@@ -55,6 +58,15 @@ function mockDb({ missingAyah = false, failStatus = false } = {}) {
           return null;
         },
         async all() {
+          if (sql.includes('FROM ayah WHERE')) {
+            return { results: [{
+              ayah_id: 'S001-A001',
+              ayah_number: 1,
+              arabic_text: VERIFIED_ARABIC,
+              text_version: 1,
+              status: 'ACTIVE'
+            }] };
+          }
           if (sql.includes('FROM token t')) {
             return { results: [{
               token_id: 'S001-A001-T001',
@@ -88,6 +100,15 @@ const tests = [
     assert.equal(body.dataset_version, 'fatiha-master-v1');
     assert.equal(body.source, 'data/fatiha-master-v1.json');
     assert.equal(body.storage, 'D1');
+  }],
+  ['D1 surah list reconciles each Arabic row against the canonical master dataset', async () => {
+    const { response, body } = await request('/api/v1/surah/1');
+    assert.equal(response.status, 200);
+    assert.equal(body.dataset_version, '2026-09-04-fatiha-master-v1');
+    assert.equal(body.source_file, 'data/fatiha-master-v1.json');
+    assert.equal(body.ayahs.length, 1);
+    assert.equal(body.ayahs[0].text_status, 'VERIFIED');
+    assert.equal(body.ayahs[0].arabic_text, VERIFIED_ARABIC);
   }],
   ['ayah 1:1 returns the exact supplied Arabic fixture and token provenance', async () => {
     const { response, body } = await request('/api/v1/ayah/1/1');
