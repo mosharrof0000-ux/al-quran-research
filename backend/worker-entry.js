@@ -167,7 +167,7 @@ export function buildStoredAiPronunciationAnswer(research){
 }
 export function isTranslationOnlyRequest(message){
  const q=String(message||'').normalize('NFKC').toLowerCase();
- const asksTranslation=/(?:বাংলা\s*(?:অনুবাদ|তরজমা)|অনুবাদ\s*(?:দিন|দাও|চাই|করুন)?|তরজমা|translate\s+into\s+bengali|bengali\s+translation)/i.test(q);
+ const asksTranslation=/(?:বাংলা\s*(?:অনুবাদ|তরজমা|অর্থ)|অনুবাদ\s*(?:দিন|দাও|চাই|করুন)?|তরজমা|অর্থ\s*(?:দিন|দাও|চাই|বলুন)?|মানে|translate\s+into\s+bengali|bengali\s+translation)/i.test(q);
  const asksDeepResearch=/(?:ধাতু|ব্যাকরণ|শব্দরূপ|রূপতত্ত্ব|প্রতিটি\s*শব্দ|শব্দে\s*শব্দে|ভাষাতাত্ত্বিক|ভাষাগত\s*বিশ্লেষণ|গবেষণা|বিশ্লেষণ|morphology|grammar|root\s+analysis)/i.test(q);
  return asksTranslation&&!asksDeepResearch;
 }
@@ -179,6 +179,27 @@ export function buildStoredAiTranslationAnswer(research){
   const translation=String(item?.proposed_translation_bn||'').trim();
   if(!translation||item?.translation_status!=='AI_RESEARCH_PROVISIONAL')return '';
   return 'বাংলা অনুবাদ: '+translation+'\n\n*অবস্থা: AI_RESEARCH_PROVISIONAL — প্রাথমিক AI গবেষণা; মানব-যাচাইকৃত নয়।*';
+ }catch{return '';}
+}
+
+function buildStoredAiWholeSurahFieldAnswer(research,field){
+ try{
+  const envelope=JSON.parse(research?.context||'{}');
+  const ai=envelope?.ai_research;
+  const ayahs=Array.isArray(ai?.ayahs)?ai.ayahs:[];
+  const config=field==='translation'
+   ? {value:'proposed_translation_bn',status:'translation_status',label:'বাংলা অনুবাদ'}
+   : {value:'proposed_pronunciation_bn',status:'pronunciation_status',label:'বাংলা উচ্চারণ'};
+  if(ai?.status!=='AI_RESEARCH_PROVISIONAL'||ayahs.length!==7)return '';
+  if(ayahs.some(item=>!String(item?.arabic_text||'').trim()||!String(item?.[config.value]||'').trim()||item?.[config.status]!=='AI_RESEARCH_PROVISIONAL'))return '';
+  const lines=['সূরা আল-ফাতিহা — সংরক্ষিত '+config.label,'অবস্থা: AI_RESEARCH_PROVISIONAL — প্রাথমিক AI গবেষণা; মানব-যাচাইকৃত নয়।'];
+  for(const item of ayahs){
+   lines.push('আয়াত '+item.ayah_number);
+   lines.push(item.arabic_text);
+   lines.push(config.label+': '+item[config.value]);
+  }
+  lines.push('উৎস: '+(envelope.provenance?.source_file||'প্রকল্পের AI গবেষণা রেকর্ড')+'; রেকর্ড: '+(ai.record_id||'AI গবেষণা রেকর্ড')+'; সংস্করণ: '+(ai.version||1));
+  return lines.join('\n\n');
  }catch{return '';}
 }
 
@@ -220,6 +241,16 @@ async function storedFatihaReaderResponse(message,mode,origin,env){
      research.provenance?.text_status!=='VERIFIED'||
      research.provenance?.ai_research_status!=='AI_RESEARCH_PROVISIONAL'){
    return json({answer:'সূরা ফাতিহার পূর্ণ ভাষাগত গবেষণার জন্য প্রকল্পের নিজস্ব ডাটাবেজ থেকে সাতটি আয়াত ও সংশ্লিষ্ট AI গবেষণা-রেকর্ড একসঙ্গে মেলানো যায়নি। তাই অসম্পূর্ণ বা বাইরের তথ্য দিয়ে উত্তর তৈরি করা হয়নি।',mode,language:'bn',provider:'project-ai-research-record',model_answer_blocked:true,answer_format:'AI_RESEARCH_PROVISIONAL',knowledge_gate:{allowed:false,reason:'INCOMPLETE_WHOLE_SURAH_AI_RESEARCH',external_fallback:false}},200,origin);
+  }
+  if(isTranslationOnlyRequest(message)){
+   const translation=buildStoredAiWholeSurahFieldAnswer(research,'translation');
+   if(!translation)return json({answer:'সূরা ফাতিহার সাতটি আয়াতের সম্পূর্ণ সংরক্ষিত বাংলা অনুবাদ পাওয়া যায়নি। তাই অনুমান করে অনুবাদ দেওয়া হয়নি।',mode,language:'bn',provider:'project-database-only',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'STORED_TRANSLATION_NOT_FOUND',external_fallback:false}},200,origin);
+   return json({answer:translation,mode,language:'bn',provider:'project-ai-research-record',answer_format:'AI_RESEARCH_PROVISIONAL_TRANSLATION_ONLY',model_answer_blocked:true,knowledge_gate:{allowed:true,reason:'EXACT_STORED_SURAH_TRANSLATIONS_ONLY',external_fallback:false,evidence_refs:[research.provenance?.source_file||'project-database',research.provenance?.ai_research_record_id].filter(Boolean)},research_context_used:true,research_context_ref:'1:0',research_provenance:research.provenance},200,origin);
+  }
+  if(isPronunciationOnlyRequest(message)){
+   const pronunciation=buildStoredAiWholeSurahFieldAnswer(research,'pronunciation');
+   if(!pronunciation)return json({answer:'সূরা ফাতিহার সাতটি আয়াতের সম্পূর্ণ সংরক্ষিত বাংলা উচ্চারণ পাওয়া যায়নি। তাই অনুমান করে উচ্চারণ দেওয়া হয়নি।',mode,language:'bn',provider:'project-database-only',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'STORED_PRONUNCIATION_NOT_FOUND',external_fallback:false}},200,origin);
+   return json({answer:pronunciation,mode,language:'bn',provider:'project-ai-research-record',answer_format:'AI_RESEARCH_PROVISIONAL_PRONUNCIATION_ONLY',model_answer_blocked:true,knowledge_gate:{allowed:true,reason:'EXACT_STORED_SURAH_PRONUNCIATIONS_ONLY',external_fallback:false,evidence_refs:[research.provenance?.source_file||'project-database',research.provenance?.ai_research_record_id].filter(Boolean)},research_context_used:true,research_context_ref:'1:0',research_provenance:research.provenance},200,origin);
   }
   const answer=buildStoredAiResearchAnswer(research);
   if(!answer){
