@@ -377,8 +377,9 @@ async function storedDatabaseQuestionResponse(message,mode,origin,env){
  const ayahs=verifiedSurahAyahs(surah);
  if(!ayahs)return projectOnlyRefusal(message,'INCOMPLETE_OR_UNVERIFIED_SURAH_TEXT',origin,mode);
  const name=surah.name_bn||surah.name_transliteration||loaded.target;
- let answer='',analysis=null,recordStatus='VERIFIED_STORED_TEXT';
+ let answer='',analysis=null,recordStatus='STORED_DATASET_ANALYTICS';
  if(query.intent==='SURAH_OVERVIEW'){
+  recordStatus='VERIFIED_STORED_TEXT';
   answer=renderStoredSurahOverview(surah,ayahs);
  }else if(query.intent==='AYAH_COUNT'){
   const result=analyzeStoredSurahAyahCount(surah);if(!result.ok)return projectOnlyRefusal(message,result.reason,origin,mode);
