@@ -36,9 +36,11 @@ export default {
     if (request.method === 'POST') {
       let body = null;
       try { body = await request.clone().json(); } catch {}
-      const message = String(body?.message || '').trim().toLowerCase()
-        .replace(/[’‘]/g, "'").replace(/^[\\p{P}\\p{S}\\s]+|[\\p{P}\\p{S}\\s]+$/gu, '').replace(/\\s+/g, ' ');
-      if (/^(?:quran|qur'an|al quran|al-quran|কুরআন|আল কুরআন|আল-কুরআন)$/.test(message)) {
+      const rawMessage = String(body?.message || '').toLowerCase().replace(/[’‘]/g, "'");
+      const message = rawMessage.normalize('NFKC').replace(/[\\s\\p{P}\\p{S}\\u200b-\\u200f\\ufeff]+/gu, '');
+      // Accept the standalone Qur'an keyword even when the browser inserts
+      // invisible separators, punctuation, or formatting around the text.
+      if (/^(?:quran|qur'an|alquran|কুরআন|আলকুরআন)$/.test(message)) {
         return withCors(new Response(JSON.stringify({
           answer: 'কুরআন বিষয়ে ভাষাভিত্তিক গবেষণা করতে প্রস্তুত। কোন সূরা ও আয়াত নিয়ে কাজ করব? উদাহরণ: “সূরা ফাতিহা ১:২-এর শব্দ, ধাতু, রূপতত্ত্ব ও ব্যাকরণ বিশ্লেষণ করুন।”',
           mode: String(body?.mode || 'general'), language: 'bn',
