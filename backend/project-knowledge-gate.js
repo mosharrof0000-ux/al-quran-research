@@ -3,7 +3,8 @@
    AI providers are never allowed to answer unless approved project evidence
    covers the requested scope. Draft and pending records are not answer sources.
 */
-const ANALYSIS_QUERY=/(?:ব্যাখ্যা|বিশ্লেষণ|অর্থ|অনুবাদ|শব্দ|root|রুট|ধাতু|ব্যাকরণ|morphology|সর্ফ|তাফসির|তাফসীর|গবেষণা|প্রমাণ|উৎস)/i;
+const TRANSLATION_QUERY=/(?:অনুবাদ|তরজমা|বাংলা অর্থ)/i;
+const ANALYSIS_QUERY=/(?:ব্যাখ্যা|বিশ্লেষণ|শব্দ|root|রুট|ধাতু|ব্যাকরণ|morphology|সর্ফ|তাফসির|তাফসীর|গবেষণা|প্রমাণ|উৎস)/i;
 const AYAH_SCOPE=/S\d{3}-A\d{3}/i;
 const SURAH_SCOPE=/(?:সূরা|সুরা)\s*(?:আল[-\s]?)?(?:ফাতিহা|বাকারা|নিসা|ইখলাস|কাওসার|মুলক|ইয়াসিন|ইয়াসিন)/i;
 
@@ -21,11 +22,13 @@ function recordCoversMessage(record,message,reference){
   }
   // An ayah-scoped record cannot substantiate a whole-surah or general claim.
   if(scope.ayah_id)return false;
-  if(SURAH_SCOPE.test(message)){
-    const requested=message.match(SURAH_SCOPE)?.[0]?.toLowerCase()||'';
-    const recorded=String(scope.surah_name_bn||scope.surah_name||'').toLowerCase();
-    return Boolean(recorded&&requested.includes(recorded)||recorded&&recorded.includes(requested));
+  if(scope.surah_number){
+    const numeric=message.match(/(?:সূরা|সুরা)\\s*(\\d{1,3})/i);
+    if(numeric)return Number(numeric[1])===Number(scope.surah_number);
   }
+  const recorded=String(scope.surah_name_bn||scope.surah_name||'').trim().toLowerCase();
+  if(recorded)return message.toLowerCase().includes(recorded);
+  if(/(?:সূরা|সুরা)\\s+/i.test(message))return false;
   return scope.scope_type==='project'&&scope.approval_scope==='CHAT_ANSWER';
 }
 
@@ -44,12 +47,16 @@ export function evaluateProjectKnowledgeGate({message='',research=null,memory=nu
   if(reference){
     const p=research?.provenance||{};
     const textVerified=p.text_status==='VERIFIED';
+    const translationVerified=p.translation_status==='VERIFIED';
     const analysisVerified=p.analysis_status==='VERIFIED';
     const approvedAyahMemory=approvedMemory.length>0;
+    if(TRANSLATION_QUERY.test(query)&&!translationVerified&&!approvedAyahMemory){
+      return {allowed:false,reason:'TRANSLATION_NOT_APPROVED',evidence_refs:[]};
+    }
     if(ANALYSIS_QUERY.test(query)&&!analysisVerified&&!approvedAyahMemory){
       return {allowed:false,reason:'ANALYSIS_NOT_APPROVED',evidence_refs:[]};
     }
-    if(!ANALYSIS_QUERY.test(query)&&!textVerified&&!approvedAyahMemory){
+    if(!TRANSLATION_QUERY.test(query)&&!ANALYSIS_QUERY.test(query)&&!textVerified&&!approvedAyahMemory){
       return {allowed:false,reason:'AYAH_TEXT_NOT_APPROVED',evidence_refs:[]};
     }
     return {allowed:true,reason:'APPROVED_AYAH_EVIDENCE',evidence_refs:[
