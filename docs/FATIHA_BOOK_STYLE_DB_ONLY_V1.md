@@ -38,3 +38,16 @@ The layout uses a title and clear verse separators suitable for a printed/book-l
 ## Safety
 
 This change does not overwrite the canonical master dataset or prior AI research version. No third-party Quran data is fetched by the whole-Surah chat response route.
+
+
+## Project-wide conversational answer policy — extension
+
+- All non-voice chat questions pass the server-side project knowledge gate before any conversational model is called.
+- The gate authorizes only VERIFIED, question-scope-matched project records, or explicitly permitted AI_RESEARCH_PROVISIONAL language work from a VERIFIED Arabic master text.
+- The reasoning model is used only to interpret and explain the supplied project records. It must not add training-memory facts, web facts, external-source content, or assumptions.
+- For ordinary record-based answers, the model must return an answer plus exact evidence quotations. The server validates every evidence quotation against the approved project evidence before returning the answer. The explanation is labelled `AI_GENERATED_FROM_PROJECT_RECORDS`, not `VERIFIED`.
+- If no matching record exists, or the model reports insufficient stored evidence, the response fails closed and identifies the missing project evidence.
+- Research-memory records are filtered by exact ayah/surah/project scope before they can become answer evidence; an ayah-only record cannot support a broader question.
+- The legacy `/reader/*` proxy routes to QuranEnc and Hugging Face have been disabled. They return `410 READER_EXTERNAL_SOURCES_DISABLED` and do not fetch those sources.
+- The project's own GitHub repository data and configured project D1 database remain valid storage locations. They are not third-party Quran content sources.
+- This policy controls data provenance and evidence use; it does not make model-generated reasoning infallible. Derived analysis remains clearly AI-generated/provisional and must cite the stored evidence used.
