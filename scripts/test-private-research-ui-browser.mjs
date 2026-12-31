@@ -40,11 +40,16 @@ try {
   let coreServed = false;
   page.on('pageerror', (error) => pageErrors.push(String(error?.message || error)));
   page.on('requestfailed', (request) => failedRequests.push(request.url() + ': ' + (request.failure()?.errorText || 'failed')));
-  await page.route('**/al-quran-research@253b9380739d79fa6243a043b4559042d78143dd/ui/home-v1/home-v1-core-clarification.js*', async (route) => {
+  await page.route('**/ui/home-v1/home-v1-core-clarification.js*', async (route) => {
     coreServed = true;
     await route.fulfill({ status: 200, contentType: 'text/javascript', body: coreFixture });
   });
   let installed = false;
+  let chatRequests = 0;
+  await page.route('https://al-quran-research.mosharrof0000.workers.dev/', async (route) => {
+    chatRequests++;
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, answer: 'পরীক্ষামূলক উত্তর [[AQR_ICON:info]]', provider: 'browser-test' }) });
+  });
   await page.route('**/private-research/sources', async (route) => {
     await route.fulfill({
       status: 200,
@@ -131,6 +136,13 @@ try {
   const status = await frame.locator('#privateResearchStatus').textContent();
   assert.match(status, /Chat retrieval এখনো সংযুক্ত নয়/);
   assert.doesNotMatch(status, /Access granted|context সক্রিয়/);
+
+  // The visible Send button must submit the typed prompt after the same-origin core loads.
+  await frame.locator('#prompt').fill('পরীক্ষার প্রশ্ন');
+  await frame.locator('#sendBtn').click();
+  await frame.locator('.chat-message.user .message-body').filter({ hasText: 'পরীক্ষার প্রশ্ন' }).waitFor();
+  await frame.locator('.chat-message.ai .message-body').filter({ hasText: 'পরীক্ষামূলক উত্তর' }).waitFor();
+  assert.equal(chatRequests, 1, 'Send button must issue exactly one chat request');
   assert.deepEqual(pageErrors, [], 'browser page must not raise uncaught JavaScript errors');
 
   console.log('PASS: uninstalled source is disabled and cannot open a PIN prompt');
