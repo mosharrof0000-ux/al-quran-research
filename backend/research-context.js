@@ -55,7 +55,7 @@ export function formatResearchContextReference(ref) {
   return `${surah}:${ayah}`;
 }
 
-function buildResearchProvenance(data, surah, ayah) {
+function buildResearchProvenance(data, surah, ayah, aiResearch=null) {
   const datasetVersion = data?.dataset_version || 'unknown';
   const ayahId = data?.ayah_id || 'S' + String(surah).padStart(3, '0') + '-A' + String(ayah).padStart(3, '0');
   const tokenIds = Array.isArray(data?.tokens) ? data.tokens.map(t => t?.token_id).filter(Boolean) : [];
@@ -70,6 +70,10 @@ function buildResearchProvenance(data, surah, ayah) {
     text_status: data?.text_status || null,
     translation_status: data?.translation_status || null,
     analysis_status: data?.analysis_status || null,
+    ai_research_status: aiResearch?.status || null,
+    ai_research_record_id: aiResearch?.record_id || null,
+    ai_research_version: aiResearch?.version || null,
+    ai_research_source_file: aiResearch?.source_file || null,
     evidence_records: Array.isArray(data?.evidence)
       ? data.evidence.map(e => ({ evidence_id: e.evidence_id, source_type: e.source_type, name: e.name, scope: e.scope, note_bn: e.note_bn }))
       : [],
@@ -89,8 +93,17 @@ export async function getResearchContext(message, env, researchApi = handleResea
     if (!response || !response.ok) return { context: '', ref: parsed.ref, reference_detected: true, used: false, provenance: null };
     const data = await response.json();
     if (!data || data.error) return { context: '', ref: parsed.ref, reference_detected: true, used: false, provenance: null };
-    const provenance = buildResearchProvenance(data, surah, ayah);
-    const context = JSON.stringify({ provenance, record: data }, null, 2).slice(0, 14000);
+    let aiResearch=null;
+    try{
+      const aiReq=new Request('https://research.local/api/v1/ai-research/'+surah+'/'+ayah,{method:'GET'});
+      const aiResponse=await researchApi(aiReq,env);
+      if(aiResponse?.ok){
+        const candidate=await aiResponse.json();
+        if(candidate?.status==='AI_RESEARCH_PROVISIONAL'&&candidate?.ayah_id===data.ayah_id)aiResearch=candidate;
+      }
+    }catch{}
+    const provenance = buildResearchProvenance(data, surah, ayah, aiResearch);
+    const context = JSON.stringify({ provenance, record: data, ai_research: aiResearch }, null, 2).slice(0, 20000);
     return { context, ref: parsed.ref, reference_detected: true, used: true, provenance };
   } catch {
     return { context: '', ref: parsed.ref, reference_detected: true, used: false, provenance: null };
