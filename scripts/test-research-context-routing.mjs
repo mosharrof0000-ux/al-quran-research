@@ -82,7 +82,7 @@ const wholeSurah = await getResearchContext('সূরা আল-ফাতিহ
   if (url.pathname === '/api/v1/surah/1') {
     return new Response(JSON.stringify(wholeSurahFixture), { status: 200 });
   }
-  const match = url.pathname.match(/\\/api\\/v1\\/ai-research\\/1\\/(\\d+)$/);
+  const match = url.pathname.match(/\/api\/v1\/ai-research\/1\/(\d+)$/);
   assert.ok(match, `unexpected whole-surah research route: ${url.pathname}`);
   const ayahNumber = Number(match[1]);
   return new Response(JSON.stringify({
@@ -105,7 +105,7 @@ const mixedVersion = await getResearchContext('সূরা ফাতিহা�
   if (url.pathname === '/api/v1/surah/1') {
     return new Response(JSON.stringify(wholeSurahFixture), { status: 200 });
   }
-  const match = url.pathname.match(/\\/api\\/v1\\/ai-research\\/1\\/(\\d+)$/);
+  const match = url.pathname.match(/\/api\/v1\/ai-research\/1\/(\d+)$/);
   const ayahNumber = Number(match[1]);
   return new Response(JSON.stringify({
     record_id: 'AI-RR-S001-FATIHA-001',
