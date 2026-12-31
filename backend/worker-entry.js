@@ -54,10 +54,11 @@ async function diagnostic(request,env){
 }
 
 
+function normalizeArabicTerm(value){return String(value||'').normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670\\u0640]/g,'').replace(/أ|إ|آ/g,'ا').trim();}
 function matchingArabicGrammarTerms(item, glossary){
  const source=[item.sentence_analysis_bn||'',...(item.tokens||[]).flatMap(t=>[t.morphology_bn||'',t.syntax_bn||'',t.uncertainty_bn||''])].join(' ');
  return (Array.isArray(glossary)?glossary:[])
-  .filter(entry=>entry&&typeof entry.term_ar==='string'&&source.includes(entry.term_ar))
+  .filter(entry=>entry&&typeof entry.term_ar==='string'&&normalizeArabicTerm(source).includes(normalizeArabicTerm(entry.term_ar)))
   .sort((a,b)=>b.term_ar.length-a.term_ar.length);
 }
 export function renderStoredAiResearchAyah(item, glossary=[]){
