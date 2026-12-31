@@ -1,5 +1,16 @@
 import assert from 'node:assert/strict';
-import entry from '../backend/worker-entry.js';
+import entry, { renderStoredAiResearchAyah } from '../backend/worker-entry.js';
+
+const pronunciationFixture={
+  status:'AI_RESEARCH_PROVISIONAL',ayah_number:6,arabic_text:'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ',
+  proposed_pronunciation_bn:'ইহদিনাস সিরাতাল মুস্তাকীম',pronunciation_status:'AI_RESEARCH_PROVISIONAL',
+  proposed_translation_bn:'আমাদের সঠিক পথ দেখাও।',tokens:[{position:1,arabic:'اهْدِنَا',gloss_bn:'আমাদের পথ দেখাও'}]
+};
+const singleAyahOutput=renderStoredAiResearchAyah(pronunciationFixture);
+assert.match(singleAyahOutput,/বাংলা উচ্চারণ: ইহদিনাস সিরাতাল মুস্তাকীম/);
+assert.match(singleAyahOutput,/AI-গবেষণার বাংলা প্রস্তাব: আমাদের সঠিক পথ দেখাও।/);
+assert.equal(renderStoredAiResearchAyah({...pronunciationFixture,proposed_pronunciation_bn:''}),'','missing pronunciation must fail closed');
+assert.equal(renderStoredAiResearchAyah({...pronunciationFixture,pronunciation_status:'PENDING'}),'','non-provisional pronunciation must fail closed');
 
 const originalFetch=globalThis.fetch;
 const originalCaches=globalThis.caches;
