@@ -21,7 +21,20 @@ function apiJson(data,status=200){
 function pathParts(pathname){return pathname.replace(/^\/+|\/+$/g,'').split('/').filter(Boolean);}
 function validNumber(value,min,max){const n=Number(value);return Number.isInteger(n)&&n>=min&&n<=max?n:null;}
 
-async function loadAIResearchDataset(){
+async function loadAIResearchDataset(env={}) {
+  if (env?.DB) {
+    const row = await env.DB.prepare(
+      "SELECT dataset_json FROM ai_research_dataset WHERE status=? ORDER BY version DESC, created_at DESC LIMIT 1"
+    ).bind("AI_RESEARCH_PROVISIONAL").first();
+    if (!row?.dataset_json) throw new Error("AI_RESEARCH_DATASET_NOT_IN_D1");
+    const data = JSON.parse(row.dataset_json);
+    if (data?.status !== "AI_RESEARCH_PROVISIONAL" || !Array.isArray(data.ayahs) ||
+        data.record_id == null || Number(data.version) < 1) {
+      throw new Error("AI_RESEARCH_D1_RECORD_INVALID");
+    }
+    return data;
+  }
+
   const key=new Request('https://cache.local/'+AI_RESEARCH_CACHE_KEY);
   const cached=await caches.default.match(key);
   if(cached)return cached.json();
@@ -32,8 +45,20 @@ async function loadAIResearchDataset(){
   await caches.default.put(key,new Response(JSON.stringify(data),{headers:{'Content-Type':'application/json'}}));
   return data;
 }
+async function loadJsonDataset(env={}) {
+  if (env?.DB) {
+    const row = await env.DB.prepare(
+      "SELECT dataset_version, dataset_json FROM master_dataset ORDER BY created_at DESC LIMIT 1"
+    ).first();
+    if (!row?.dataset_json) throw new Error("MASTER_DATASET_NOT_IN_D1");
+    const stored = JSON.parse(row.dataset_json);
+    const data = stored && typeof stored.content === 'string' ? JSON.parse(stored.content) : stored;
+    if (!data?.dataset_version || data.dataset_version !== row.dataset_version || !Array.isArray(data.ayahs)) {
+      throw new Error("MASTER_DATASET_D1_RECORD_INVALID");
+    }
+    return data;
+  }
 
-async function loadJsonDataset(){
   const key=new Request('https://cache.local/'+CACHE_KEY);
   const cached=await caches.default.match(key);
   if(cached)return cached.json();
@@ -53,13 +78,15 @@ function dbReady(env){return Boolean(env?.DB);}
 async function d1Status(env){
   const row=await env.DB.prepare('SELECT dataset_version,schema_version,status,source_file FROM dataset_release ORDER BY released_at DESC LIMIT 1').first();
   const api=await env.DB.prepare('SELECT api_version,schema_version,status FROM api_schema_version WHERE api_version=?').bind('1.1').first();
-  return {api_version:api?.api_version||'1.1',schema_version:api?.schema_version||row?.schema_version||'unknown',dataset_version:row?.dataset_version||'unknown',status:row?.status||'UNKNOWN',source:row?.source_file||'D1',storage:'D1'};
+  const ai=await env.DB.prepare("SELECT COUNT(*) AS count FROM ai_research_dataset WHERE status=?").bind("AI_RESEARCH_PROVISIONAL").first();
+  const master=await env.DB.prepare("SELECT COUNT(*) AS count FROM master_dataset").first();
+  return {api_version:api?.api_version||'1.1',schema_version:api?.schema_version||row?.schema_version||'unknown',dataset_version:row?.dataset_version||'unknown',status:row?.status||'UNKNOWN',source:row?.source_file||'D1',storage:'D1',ai_research_records:Number(ai?.count||0),master_dataset_records:Number(master?.count||0)};
 }
 async function d1Surah(env,n){
   const surah=await env.DB.prepare('SELECT surah_id,surah_number,name_ar,name_transliteration,status,version FROM surah WHERE surah_number=? AND status=?').bind(n,'ACTIVE').first();
   if(!surah)return null;
   const {results}=await env.DB.prepare('SELECT ayah_id,ayah_number,arabic_text,text_version,status FROM ayah WHERE surah_id=? AND status=? ORDER BY ayah_number').bind(surah.surah_id,'ACTIVE').all();
-  const master=await loadJsonDataset();
+  const master=await loadJsonDataset(env);
   const masterSurah=fallbackSurahs(master).find(item=>Number(item.surah_number)===n);
   const ayahs=(results||[]).map(row=>{
     const sourceAyah=masterSurah?.ayahs?.find(item=>Number(item.ayah_number)===Number(row.ayah_number));
@@ -88,7 +115,7 @@ async function d1Ayah(env,surahNumber,ayahNumber){
   // D1's current core schema stores ACTIVE row status but has no text_status column.
   // Reconcile the D1 Arabic text against the versioned project master dataset before
   // exposing VERIFIED text status to the AI-research gate.
-  const master=await loadJsonDataset();
+  const master=await loadJsonDataset(env);
   const masterSurah=fallbackSurahs(master).find(item=>Number(item.surah_number)===surahNumber);
   const masterAyah=masterSurah?.ayahs?.find(item=>Number(item.ayah_number)===ayahNumber);
   const exactMasterMatch=Boolean(masterAyah&&masterAyah.ayah_id===row.ayah_id&&masterAyah.arabic_text===row.arabic_text);
@@ -137,7 +164,7 @@ export async function handleResearchApi(request,env={}){
     if(parts[2]==='ai-research'&&parts[3]&&parts[4]){
       const sn=validNumber(parts[3],1,114),an=validNumber(parts[4],1,300);
       if(!sn||!an)return apiJson({ok:false,error:'INVALID_AYAH_REFERENCE'},400);
-      const dataset=await loadAIResearchDataset();
+      const dataset=await loadAIResearchDataset(env);
       if(Number(dataset.scope?.surah_number)!==sn)return apiJson({ok:false,error:'AI_RESEARCH_NOT_FOUND'},404);
       const ayah=dataset.ayahs.find(item=>Number(item.ayah_number)===an);
       return ayah?apiJson({record_id:dataset.record_id,version:dataset.version,status:dataset.status,source_file:'data/ai-research/fatiha-ai-research-v2.json',dataset_version:dataset.scope?.dataset_version,...ayah}):apiJson({ok:false,error:'AI_RESEARCH_NOT_FOUND'},404);

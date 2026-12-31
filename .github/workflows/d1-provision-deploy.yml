@@ -30,6 +30,16 @@ jobs:
         with:
           node-version: 22
 
+      - name: Validate migration, seed and API contracts before remote changes
+        run: |
+          set -euo pipefail
+          python3 scripts/test-d1-migrations.py
+          node scripts/test-research-api-contract.mjs
+          node --check scripts/build-master-dataset-d1-seed.mjs
+          node scripts/build-master-dataset-d1-seed.mjs data/fatiha-master-v1.json /tmp/master-dataset-d1-seed.sql
+          node --check scripts/build-ai-research-d1-seed.mjs
+          node scripts/build-ai-research-d1-seed.mjs data/ai-research/fatiha-ai-research-v2.json /tmp/ai-research-d1-seed.sql
+
       - name: Normalize and validate Cloudflare token
         shell: bash
         run: |
@@ -70,21 +80,9 @@ jobs:
           echo "DB_ID=$DB_ID" >> "$GITHUB_ENV"
 
       - name: Generate D1-bound Wrangler config
-        working-directory: backend
-        shell: bash
-        run: |
-          set -euo pipefail
-          node <<'NODE'
-          const fs=require('fs');
-          const base=fs.readFileSync('wrangler.jsonc','utf8');
-          if (/^\s*"d1_databases"\s*:/m.test(base)) {
-            throw new Error('wrangler.jsonc already contains an active d1_databases binding; remove the duplicate binding before using the generated config.');
-          }
-          const i=base.lastIndexOf('}');
-          if(i<0) throw new Error('Invalid Wrangler config');
-          const binding=',\n  "d1_databases": [{\n    "binding": "DB",\n    "database_name": "'+process.env.DB_NAME+'",\n    "database_id": "'+process.env.DB_ID+'",\n    "migrations_dir": "../migrations"\n  }]\n';
-          fs.writeFileSync('.wrangler-d1.jsonc',base.slice(0,i)+binding+base.slice(i));
-          NODE
+        env:
+          D1_ALLOW_UNMIGRATED: "true"
+        run: node scripts/prepare-d1-wrangler-config.mjs
 
       - name: Apply D1 migrations
         working-directory: backend
@@ -111,11 +109,41 @@ jobs:
             echo "Existing research data found; seed skipped."
           fi
 
-      - name: Verify D1 data
+      - name: Seed first-party master Quran dataset
         working-directory: backend
+        shell: bash
         run: |
           set -euo pipefail
-          npx --yes wrangler@latest d1 execute "$DB_NAME" --remote --config .wrangler-d1.jsonc --json --command 'SELECT COUNT(*) AS surahs FROM surah; SELECT COUNT(*) AS ayahs FROM ayah; SELECT COUNT(*) AS tokens FROM token;'
+          node ../scripts/build-master-dataset-d1-seed.mjs ../data/fatiha-master-v1.json /tmp/master-dataset-d1-seed.sql
+          npx --yes wrangler@latest d1 execute "$DB_NAME" --remote --config .wrangler-d1.jsonc --file /tmp/master-dataset-d1-seed.sql --yes
+
+      - name: Seed versioned AI research dataset
+        working-directory: backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          node ../scripts/build-ai-research-d1-seed.mjs ../data/ai-research/fatiha-ai-research-v2.json /tmp/ai-research-d1-seed.sql
+          npx --yes wrangler@latest d1 execute "$DB_NAME" --remote --config .wrangler-d1.jsonc --file /tmp/ai-research-d1-seed.sql --yes
+
+      - name: Verify D1 schema, pilot data, AI research and foreign keys
+        working-directory: backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          RESULT="$(npx --yes wrangler@latest d1 execute "$DB_NAME" --remote --config .wrangler-d1.jsonc --json --command "SELECT (SELECT COUNT(*) FROM surah) AS surahs, (SELECT COUNT(*) FROM ayah) AS ayahs, (SELECT COUNT(*) FROM token) AS tokens, (SELECT COUNT(*) FROM ai_research_dataset WHERE status='AI_RESEARCH_PROVISIONAL') AS ai_research_records, (SELECT COUNT(*) FROM master_dataset) AS master_dataset_records, (SELECT COUNT(*) FROM master_dataset WHERE json_valid(dataset_json)=0) AS invalid_master_records, (SELECT COUNT(*) FROM ai_research_dataset WHERE json_valid(dataset_json)=0) AS invalid_ai_records, (SELECT COUNT(*) FROM pragma_foreign_key_check) AS fk_violations, (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('project_meta','schema_migrations','surah','ayah','token','root','lemma','morphology','grammar_annotation','syntax_relation','meaning','translation_edition','translation','evidence_source','evidence_link','research_claim','analysis_variant','data_release','change_log','metric_definition','metric_run','extension_registry','external_resource','sync_state','concept','concept_relation','ai_research_dataset','master_dataset')) AS master_tables, (SELECT value FROM project_meta WHERE key='schema_version') AS schema_version, (SELECT COUNT(*) FROM source)+(SELECT COUNT(*) FROM evidence_source) AS imported_external_sources;")"
+          printf '%s\n' "$RESULT"
+          printf '%s' "$RESULT" | node -e '
+            let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
+              const x=JSON.parse(s); const rows=x[0]?.results||x.result?.[0]?.results||[];
+              const r=rows[0]||{};
+              const expected={surahs:1,ayahs:7,tokens:4,ai_research_records:1,master_dataset_records:1,invalid_master_records:0,invalid_ai_records:0,fk_violations:0,master_tables:28,imported_external_sources:0};
+              for(const [k,v] of Object.entries(expected)) if(Number(r[k])!==v) {
+                console.error("D1 verification failed:",k,"expected",v,"got",r[k]); process.exit(1);
+              }
+              if(r.schema_version!=="1.4") { console.error("D1 schema version mismatch",r.schema_version); process.exit(1); }
+              console.log("D1 verification PASS",JSON.stringify(r));
+            });
+          '
 
       - name: Deploy Worker with D1 binding
         working-directory: backend
@@ -184,14 +212,34 @@ jobs:
             sleep 5
           done
           echo
-          echo "Checking Research API status..."
-          curl -fsS --connect-timeout 8 --max-time 20 -H "Origin: $ORIGIN" "$URL/api/v1/status"
-          echo
-          echo "Checking Research API Fatiha 1:1..."
-          curl -fsS --connect-timeout 8 --max-time 20 -H "Origin: $ORIGIN" "$URL/api/v1/ayah/1/1"
-          echo
+          echo "Checking Research API status and D1 storage..."
+          curl -fsS --connect-timeout 8 --max-time 20 -H "Origin: $ORIGIN" "$URL/api/v1/status" -o /tmp/aqr-status.json
+          node -e 'const x=require("/tmp/aqr-status.json"); if(x.storage!=="D1" || x.schema_version!=="1.4" || Number(x.ai_research_records)<1 || Number(x.master_dataset_records)<1) throw new Error("D1 status/AI research storage check failed"); console.log("D1 API status PASS",x)'
+          echo "Checking all seven Fatiha ayah records..."
+          for n in 1 2 3 4 5 6 7; do
+            curl -fsS --connect-timeout 8 --max-time 20 -H "Origin: $ORIGIN" "$URL/api/v1/ayah/1/$n" -o "/tmp/ayah-$n.json"
+            node -e 'const x=require(process.argv[1]); if(!x.arabic_text || x.source!=="D1") throw new Error("D1 ayah record missing");' "/tmp/ayah-$n.json"
+          done
+          echo "Checking the complete D1 surah response..."
+          curl -fsS --connect-timeout 8 --max-time 20 -H "Origin: $ORIGIN" "$URL/api/v1/surah/1" -o /tmp/surah-1.json
+          node -e 'const x=require("/tmp/surah-1.json"); if(x.ayahs?.length!==7 || x.dataset_version!=="2026-09-04-fatiha-master-v1") throw new Error("D1 surah record incomplete"); console.log("D1 surah 1: seven ayahs OK")'
+          echo "Checking word, morphology and root joins..."
+          curl -fsS --connect-timeout 8 --max-time 20 -H "Origin: $ORIGIN" "$URL/api/v1/word/S001-A001-T001" -o /tmp/word-1.json
+          node -e 'const x=require("/tmp/word-1.json"); if(!x.token_id || !x.lemma || !x.root_form || !x.part_of_speech) throw new Error("D1 word joins incomplete"); console.log("D1 word/root/morphology OK")'
+          echo "Checking D1 Arabic search..."
+          curl -fsS --get --data-urlencode 'q=بِسْمِ' -H "Origin: $ORIGIN" "$URL/api/v1/search" -o /tmp/search.json
+          node -e 'const x=require("/tmp/search.json"); if(x.source!=="D1" || !x.count) throw new Error("D1 search failed"); console.log("D1 search OK",x.count)'
+          echo "Checking all seven AI research records are served from D1..."
+          for n in 1 2 3 4 5 6 7; do
+            curl -fsS --connect-timeout 8 --max-time 20 -H "Origin: $ORIGIN" "$URL/api/v1/ai-research/1/$n" -o "/tmp/ai-research-$n.json"
+            node -e 'const x=require(process.argv[1]); if(x.status!=="AI_RESEARCH_PROVISIONAL" || x.ayah_number!==Number(process.argv[2]) || !x.tokens?.length) throw new Error("D1 AI research record invalid");' "/tmp/ai-research-$n.json" "$n"
+          done
+          echo "All seven AI research records are present and provisional."
           echo "Checking CORS preflight..."
           curl -fsS -o /dev/null -D - -X OPTIONS -H "Origin: $ORIGIN" -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type' "$URL/"
           echo "Checking real POST chat path..."
           curl -fsS --connect-timeout 8 --max-time 45 -H "Origin: $ORIGIN" -H 'Content-Type: application/json' --data '{"message":"আপনি কেমন আছেন","mode":"general","language":"bn"}' "$URL/"
           echo
+          echo "Checking complete Fatiha book response uses only stored D1 records..."
+          curl -fsS --connect-timeout 8 --max-time 90 -H "Origin: $ORIGIN" -H 'Content-Type: application/json' --data '{"message":"quran সূরা ফাতিহার সাতটি আয়াতের সম্পূর্ণ ভাষাগত বিশ্লেষণ দিন","mode":"general","language":"bn"}' "$URL/" -o /tmp/fatiha-book.json
+          node -e 'const x=require("/tmp/fatiha-book.json"); if(x.provider!=="project-database-only" || x.answer_format!=="STORED_QURAN_BOOK_LAYOUT" || x.knowledge_gate?.external_fallback!==false || x.research_record?.status!=="AI_RESEARCH_PROVISIONAL" || !String(x.answer||"").includes("الضَّالِّينَ") || !String(x.answer||"").includes("সপ্তম আয়াত")) throw new Error("D1-only complete Fatiha chat failed"); console.log("D1-only Fatiha book chat PASS")'

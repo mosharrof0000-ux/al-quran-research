@@ -6,8 +6,7 @@ import { handleResearchApi } from '../backend/research-api.js';
 
 const VERIFIED_ARABIC = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
 
-// D1's current schema omits text_status, so reconcile the exact Arabic row
-// against the versioned master JSON before marking it VERIFIED.
+// D1 Arabic text is reconciled against the first-party master dataset stored in D1.
 globalThis.caches = { default: { match: async () => null, put: async () => {} } };
 globalThis.fetch = async (url) => {
   assert.match(String(url), /fatiha-master-v1\.json$/);
@@ -34,10 +33,48 @@ function mockDb({ missingAyah = false, failStatus = false } = {}) {
         async first() {
           if (sql.includes('FROM dataset_release')) {
             if (failStatus) throw new Error('mock D1 unavailable');
-            return { dataset_version: 'fatiha-master-v1', schema_version: '1.0', status: 'PILOT', source_file: 'data/fatiha-master-v1.json' };
+            return { dataset_version: '2026-09-04-fatiha-master-v1', schema_version: '1.4', status: 'PILOT', source_file: 'data/fatiha-master-v1.json' };
           }
           if (sql.includes('FROM api_schema_version')) {
-            return { api_version: '1.1', schema_version: '1.0', status: 'ACTIVE' };
+            return { api_version: '1.1', schema_version: '1.4', status: 'ACTIVE' };
+          }
+          if (sql.includes('COUNT(*) AS count FROM master_dataset')) {
+            return { count: 1 };
+          }
+          if (sql.includes('FROM master_dataset')) {
+            return { dataset_version: '2026-09-04-fatiha-master-v1', dataset_json: JSON.stringify({
+              dataset_version: '2026-09-04-fatiha-master-v1',
+              status: 'PILOT',
+              surah: { surah_id: 'S001', surah_number: 1, name_ar: 'الفاتحة', name_bn: 'সূরা আল-ফাতিহা', ayah_count: 7 },
+              ayahs: [{
+                ayah_id: 'S001-A001',
+                ayah_number: 1,
+                arabic_text: VERIFIED_ARABIC,
+                text_status: 'VERIFIED',
+                analysis_status: 'ANALYSIS_PENDING'
+              }]
+            }) };
+          }
+          if (sql.includes('COUNT(*) AS count FROM ai_research_dataset')) {
+            return { count: 1 };
+          }
+          if (sql.includes('FROM ai_research_dataset')) {
+            return { dataset_json: JSON.stringify({
+              record_id: 'AI-RR-S001-FATIHA-001',
+              version: 2,
+              status: 'AI_RESEARCH_PROVISIONAL',
+              scope: { surah_number: 1, dataset_version: '2026-09-04-fatiha-master-v1' },
+              ayahs: [{
+                ayah_id: 'S001-A001',
+                ayah_number: 1,
+                arabic_text: VERIFIED_ARABIC,
+                proposed_translation_bn: 'পরম দয়াময়, অতি করুণাময় আল্লাহর নামে।',
+                proposed_pronunciation_bn: 'বিসমিল্লাহ',
+                translation_status: 'AI_RESEARCH_PROVISIONAL',
+                pronunciation_status: 'AI_RESEARCH_PROVISIONAL',
+                tokens: [{ position: 1, arabic: 'بِسْمِ' }]
+              }]
+            }) };
           }
           if (sql.includes('FROM surah WHERE')) {
             return { surah_id: 'S001', surah_number: 1, name_ar: 'الفاتحة', name_transliteration: 'Al-Fatihah', status: 'ACTIVE', version: 1 };
@@ -97,9 +134,12 @@ const tests = [
     const { response, body } = await request('/api/v1/status');
     assert.equal(response.status, 200);
     assert.equal(body.api_version, '1.1');
-    assert.equal(body.dataset_version, 'fatiha-master-v1');
+    assert.equal(body.schema_version, '1.4');
+    assert.equal(body.dataset_version, '2026-09-04-fatiha-master-v1');
     assert.equal(body.source, 'data/fatiha-master-v1.json');
     assert.equal(body.storage, 'D1');
+    assert.equal(body.ai_research_records, 1);
+    assert.equal(body.master_dataset_records, 1);
   }],
   ['D1 surah list reconciles each Arabic row against the canonical master dataset', async () => {
     const { response, body } = await request('/api/v1/surah/1');
@@ -122,6 +162,17 @@ const tests = [
     assert.equal(body.dataset_version, '2026-09-04-fatiha-master-v1');
     assert.equal(body.tokens.length, 1);
     assert.equal(body.tokens[0].token_id, 'S001-A001-T001');
+  }],
+  ['AI research endpoint reads the exact provisional record from D1', async () => {
+    const { response, body } = await request('/api/v1/ai-research/1/1');
+    assert.equal(response.status, 200);
+    assert.equal(body.record_id, 'AI-RR-S001-FATIHA-001');
+    assert.equal(body.version, 2);
+    assert.equal(body.status, 'AI_RESEARCH_PROVISIONAL');
+    assert.equal(body.ayah_id, 'S001-A001');
+    assert.equal(body.translation_status, 'AI_RESEARCH_PROVISIONAL');
+    assert.equal(body.pronunciation_status, 'AI_RESEARCH_PROVISIONAL');
+    assert.equal(body.tokens.length, 1);
   }],
   ['invalid ayah reference fails closed before querying a record', async () => {
     const { response, body } = await request('/api/v1/ayah/1/0');

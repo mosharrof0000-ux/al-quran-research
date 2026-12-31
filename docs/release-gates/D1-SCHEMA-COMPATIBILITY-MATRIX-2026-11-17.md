@@ -97,3 +97,20 @@ The root `schema.sql` remains a separate broader/older research schema. This rep
 - Production D1 activation: NOT AUTHORIZED / NOT PERFORMED.
 
 No SQL file, migration, D1 resource, dataset, or production setting was changed.
+
+
+---
+
+## 8. Implementation addendum — 2026-12-31
+
+The earlier sections remain the historical read-only compatibility analysis. The implementation branch `feat/d1-full-runtime-integration-20261231` now addresses the identified schema gaps additively:
+
+- Migration 004 adds versioned `ai_research_dataset` storage; the API reads this record from `env.DB` when D1 is configured and fails closed if the D1 record is absent.
+- Migration 006 adds `master_dataset`; the API reads the first-party master Quran dataset from D1 when configured and no longer fetches that dataset from GitHub at runtime.
+- Migration 005 adds the master-schema columns and missing table family without renaming or dropping the existing D1 API tables.
+- `migrations/002_workspace_versioning.sql` now points correction evidence to the existing `evidence` table instead of the nonexistent `evidence_source` table.
+- The Fatiha pilot seed no longer inserts the third-party Quranic Arabic Corpus as a project evidence source. The project D1 seed remains first-party-only.
+- The deployment workflows generate a temporary D1-bound Wrangler config from the real database ID, preventing later Worker deployments from silently removing the `DB` binding.
+- Disposable SQLite migration/seed tests and D1 API contract tests are wired into CI and the production provisioning preflight.
+
+**Verification boundary:** these are source-level changes on the implementation branch. The remote Cloudflare D1 database has not yet been provisioned/migrated by this conversation, and no production deployment or live D1 acceptance result is claimed until the guarded `D1 Provision and Deploy` workflow completes successfully.
