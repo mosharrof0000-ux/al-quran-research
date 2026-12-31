@@ -1,6 +1,9 @@
 /* AQR home-v1 loader — loads known-good core then applies scroll fix */
 (function () {
-  var CORE = 'https://cdn.jsdelivr.net/gh/mosharrof0000-ux/al-quran-research@253b9380739d79fa6243a043b4559042d78143dd/ui/home-v1/home-v1-core-clarification.js';
+  var loaderScript = document.currentScript;
+  var CORE = new URL('./home-v1-core-clarification.js', loaderScript && loaderScript.src ? loaderScript.src : location.href).href;
+  var sendButton = document.getElementById('sendBtn');
+  if (sendButton) { sendButton.disabled = true; sendButton.title = 'চ্যাট প্রস্তুত হচ্ছে…'; }
   function patch(code) {
     code = code.replace(
       /if\(type\.includes\('user'\)\)\{\s*const targetTop=Math\.max\(0,el\.offsetTop-78\);\s*box\.scrollTop=targetTop;\s*\}else\{\s*box\.scrollTop=box\.scrollHeight;\s*\}\s*return el\s*\}/,
@@ -63,9 +66,11 @@
       var s = document.createElement('script');
       s.textContent = patch(code);
       document.head.appendChild(s);
-      console.log('[AQR] home-v1 core loaded with bidirectional scroll fix');
+      if (sendButton) { sendButton.disabled = false; sendButton.title = 'পাঠান'; }
+      console.log('[AQR] same-origin home-v1 core loaded with bidirectional scroll fix');
     })
     .catch(function (e) {
-      console.error('[AQR] failed to load home-v1 core', e);
+      if (sendButton) { sendButton.disabled = true; sendButton.title = 'চ্যাট লোড হয়নি — পৃষ্ঠা রিফ্রেশ করুন'; sendButton.setAttribute('aria-label', 'চ্যাট লোড হয়নি'); }
+      console.error('[AQR] failed to load same-origin home-v1 core', e);
     });
 })();
