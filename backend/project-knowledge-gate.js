@@ -135,3 +135,11 @@ export function validateQuotedAnswer(rawAnswer,evidenceStrings=[]){
   }
   return {ok:true,reason:'EXACT_PROJECT_QUOTES',quotes};
 }
+
+// Governance questions are answered from the project's controlling instruction,
+// not from Qur'an verse evidence. This does not authorize religious/linguistic claims.
+export function projectGovernanceAnswer(message=''){
+  const q=String(message||'').trim();
+  if(!/(প্রকল্পের|এই প্রকল্প|প্রজেক্ট).*(মূল ধারা|মূল নীতি|প্রধান নীতি|উদ্দেশ্য|নীতি কী|কী নীতি)|মূল ধারা.*প্রকল্প|main principle|project principles/i.test(q))return null;
+  return 'এই প্রকল্পের মূল ধারা হলো: AI নিজেই কুরআনের আরবি ভাষাভিত্তিক গবেষণা, অনুবাদ ও বিশ্লেষণ করবে। গবেষণার ভিত্তি হবে আরবি পাঠ, শব্দ, ধাতু (root), রূপতত্ত্ব (morphology), ব্যাকরণ, বাক্যগঠন, অর্থপরিসর এবং যাচাইযোগ্য ভাষাগত প্রমাণ। কোনো মানুষের আকিদা, মাজহাব, মতবাদ বা ধর্মীয় কর্তৃত্ব AI-এর ভিত্তি বা অনুমোদন-শর্ত হবে না। AI কোনো আকিদা গ্রহণ করবে না; মতবাদভিত্তিক দাবি এলে সেটিকে ভাষাগত প্রশ্ন হিসেবে বিশ্লেষণ করবে। প্রতিটি ফলাফলে উৎস, প্রমাণ, confidence ও অনিশ্চয়তা দেখাবে। AI-এর নিজস্ব গবেষণা AI_RESEARCH হিসেবে আলাদা থাকবে; সেটিকে মানব-যাচাইকৃত VERIFIED বলা হবে না। মানব পর্যালোচনা ভবিষ্যতে আলাদা তুলনামূলক স্তর হতে পারে, কিন্তু AI গবেষণার পূর্বশর্ত নয়।';
+}

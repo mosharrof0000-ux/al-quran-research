@@ -5,6 +5,7 @@
 
 const BASE='https://raw.githubusercontent.com/mosharrof0000-ux/al-quran-research/main/';
 const FILES=[
+  ['AI_INSTRUCTIONS.md','চূড়ান্ত ভাষাভিত্তিক AI পরিচালনা-নীতি'],
   ['MASTER_PROJECT.md','প্রকল্পের মূল নীতি'],
   ['README.md','প্রকল্পের স্থাপত্য ও Data flow'],
   ['BACKUP_SYSTEM.md','Backup ও change discipline'],
@@ -17,7 +18,7 @@ const FILES=[
   ['docs/master-architecture-v1.md','Research architecture']
 ];
 
-function cacheRequest(){return new Request('https://cache.local/al-quran-research:project-context:v1');}
+function cacheRequest(){return new Request('https://cache.local/al-quran-research:project-context:v2');}
 
 function trimDocument(text,max=6000){
   const value=String(text||'');

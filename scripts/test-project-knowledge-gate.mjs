@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { evaluateProjectKnowledgeGate, projectKnowledgeRefusal, extractApprovedEvidenceStrings, validateQuotedAnswer } from '../backend/project-knowledge-gate.js';
+import { evaluateProjectKnowledgeGate, projectKnowledgeRefusal, extractApprovedEvidenceStrings, validateQuotedAnswer, projectGovernanceAnswer } from '../backend/project-knowledge-gate.js';
 
 const noEvidence=evaluateProjectKnowledgeGate({message:'সূরা আল-ফাতিহা সম্পর্কে বলুন',research:{reference_detected:false,used:false},memory:{records:[]}});
 assert.equal(noEvidence.allowed,false);
@@ -61,4 +61,7 @@ assert.deepEqual(translationApproved,['অনুমোদিত অনুবা�
 const verifiedMemoryEvidence=extractApprovedEvidenceStrings({research:{context:''},memory:{records:[pending,approvedAnalysis]},message:'গবেষণা'});
 assert.deepEqual(verifiedMemoryEvidence,['approved ayah finding'],'only verified findings may be quoted');
 
+assert.match(projectGovernanceAnswer('এই প্রকল্পের মূল ধারা কি'),/AI নিজেই কুরআনের আরবি ভাষাভিত্তিক গবেষণা/);
+assert.match(projectGovernanceAnswer('প্রকল্পের প্রধান নীতি কী?'),/কোনো মানুষের আকিদা/);
+assert.equal(projectGovernanceAnswer('সূরা ফাতিহা আয়াত ১-এর অনুবাদ দিন'),null);
 console.log('PASS: project knowledge gate blocks missing, pending, out-of-scope and unapproved evidence; allows only verified scoped evidence.');
