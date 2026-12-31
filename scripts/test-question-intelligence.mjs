@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import {
+  classifyStoredQuestion, extractRequestedSurahName,
+  analyzeStoredSurahAyahCount, analyzeStoredSurahArabicLetters,
+  analyzeStoredSurahWordTokens, buildStoredWordConcordance
+} from '../backend/question-intelligence.js';
+
+const cases = [
+  ['সুরা ফাতেহা', 'SURAH_OVERVIEW'],
+  ['সূরা নাস', 'SURAH_OVERVIEW'],
+  ['সুরা ফাতেহা 7 নম্বর আয়াত', 'AYAH_LOOKUP'],
+  ['সুরা ফাতেহা 10 নম্বর আয়াত', 'AYAH_LOOKUP'],
+  ['সুরা ফাতেহার কয়টি শব্দ', 'WORD_COUNT'],
+  ['সুরা ফাতেহা আরবি হরফ কয়টি', 'ARABIC_LETTER_COUNT'],
+  ['সুরা ফাতেহার বিশ্লেষণ করে দাও', 'FULL_RESEARCH'],
+  ['সুরা ফাতেহার শব্দভিত্তিক টেবিল সাজাও', 'WORD_TABLE'],
+  ['সুরা ফাতেহার কোন শব্দের সাথে একই রকম শব্দ আছে', 'WORD_CONCORDANCE'],
+  ['সুরা ফাতেহা শব্দভিত্তিকভাবে সিরিয়ালে সাজিয়ে দাও', 'SORTED_WORDS'],
+  ['সুরা ফাতেহা কয়টি আয়াত', 'AYAH_COUNT']
+];
+for (const [question, intent] of cases) {
+  assert.equal(classifyStoredQuestion(question).intent, intent, question);
+}
+assert.equal(extractRequestedSurahName('সুরা ফাতেহার কয়টি শব্দ'), 'ফাতেহা');
+
+const surah = {
+  surah_number: 1, ayah_count: 2, dataset_version: 'test-v1',
+  ayahs: [
+    { ayah_number: 1, text_status: 'VERIFIED', arabic_text: 'بِسْمِ اللَّهِ' },
+    { ayah_number: 2, text_status: 'VERIFIED', arabic_text: 'الرَّحْمَٰنِ' }
+  ]
+};
+assert.equal(analyzeStoredSurahAyahCount(surah).count, 2);
+const letters = analyzeStoredSurahArabicLetters(surah);
+assert.equal(letters.ok, true);
+assert.equal(letters.count, 11);
+assert.equal(analyzeStoredSurahAyahCount({...surah, ayahs: surah.ayahs.slice(0,1)}).ok, false);
+
+const tokens = analyzeStoredSurahWordTokens([
+  { ayah_number: 1, status: 'AI_RESEARCH_PROVISIONAL', arabic_text: 'الرَّحْمَٰنِ الرَّحِيمِ',
+    tokens: [{position:1,arabic:'الرَّحْمَٰنِ'},{position:2,arabic:'الرَّحِيمِ'}] },
+  { ayah_number: 2, status: 'AI_RESEARCH_PROVISIONAL', arabic_text: 'الرَّحْمَٰنِ',
+    tokens: [{position:1,arabic:'الرَّحْمَٰنِ'}] }
+]);
+assert.equal(tokens.ok, true);
+const concordance = buildStoredWordConcordance(tokens);
+assert.equal(concordance.groups.length, 1);
+assert.equal(concordance.groups[0].occurrences.length, 2);
+console.log('PASS: Bengali question intents and database-only ayah/letter/token analytics.');
