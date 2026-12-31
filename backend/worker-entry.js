@@ -210,7 +210,7 @@ async function directGemini(request,env,origin){
      if(validated.status==='INSUFFICIENT_PROJECT_EVIDENCE'){
        return json({answer:validated.answer,mode,language:'bn',provider:'project-knowledge-gate',answer_format:'INSUFFICIENT_PROJECT_EVIDENCE',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'INSUFFICIENT_MATCHING_PROJECT_RECORDS',evidence_refs:[]}},200,origin);
      }
-     answer=validated.answer+'\n\nপ্রকল্পের সংরক্ষিত প্রমাণ:\n'+validated.evidence_quotes.map((quote,index)=>(index+1)+'. “'+quote+'”').join('\\n');
+     answer=validated.answer+'\n\nপ্রকল্পের সংরক্ষিত প্রমাণ:\n'+validated.evidence_quotes.map((quote,index)=>(index+1)+'. “'+quote+'”').join('\n');
      answerFormat='AI_GENERATED_FROM_PROJECT_RECORDS';
      gateReason='GROUNDED_PROJECT_EVIDENCE';
      recordProposal=buildResearchRecordProposal({message,answer,researchProvenance:research.provenance,memoryRecords:memory.records});
