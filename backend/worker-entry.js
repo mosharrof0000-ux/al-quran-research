@@ -54,39 +54,50 @@ async function diagnostic(request,env){
 }
 
 
-export function renderStoredAiResearchAyah(item){
+function matchingArabicGrammarTerms(item, glossary){
+ const source=[item.sentence_analysis_bn||'',...(item.tokens||[]).flatMap(t=>[t.morphology_bn||'',t.syntax_bn||'',t.uncertainty_bn||''])].join(' ');
+ return (Array.isArray(glossary)?glossary:[])
+  .filter(entry=>entry&&typeof entry.term_ar==='string'&&source.includes(entry.term_ar))
+  .sort((a,b)=>b.term_ar.length-a.term_ar.length);
+}
+export function renderStoredAiResearchAyah(item, glossary=[]){
  if(!item||item.status!=='AI_RESEARCH_PROVISIONAL'||!Array.isArray(item.tokens)||!item.tokens.length)return '';
  if(typeof item.proposed_pronunciation_bn!=='string'||!item.proposed_pronunciation_bn.trim()||item.pronunciation_status!=='AI_RESEARCH_PROVISIONAL')return '';
- const lines=[`আয়াত ${item.ayah_number||''}`,item.arabic_text||'',`বাংলা উচ্চারণ: ${item.proposed_pronunciation_bn}`,item.proposed_translation_bn?`AI-গবেষণার বাংলা প্রস্তাব: ${item.proposed_translation_bn}`:'',item.sentence_analysis_bn?`বাক্যগঠন: ${item.sentence_analysis_bn}`:'','শব্দভিত্তিক বিশ্লেষণ:'];
+ const terms=matchingArabicGrammarTerms(item,glossary);
+ const lines=[`আয়াত ${item.ayah_number||''}`,item.arabic_text||'',`বাংলা উচ্চারণ: ${item.proposed_pronunciation_bn}`,item.proposed_translation_bn?`বাংলা অনুবাদের AI-প্রস্তাব: ${item.proposed_translation_bn}`:'',item.sentence_analysis_bn?`বাক্যগঠন: ${item.sentence_analysis_bn}`:'','শব্দভিত্তিক বিশ্লেষণ:'];
  for(const token of item.tokens){
   const roots=Array.isArray(token.root_candidates)&&token.root_candidates.length?token.root_candidates.join(' / '):'প্রযোজ্য নয়/নির্ধারিত নয়';
   lines.push(`${token.position||''}. ${token.arabic||''} — ${token.gloss_bn||'অর্থ উল্লেখ নেই'}`);
-  lines.push(`   Lemma: ${token.lemma||'উল্লেখ নেই'} | Root: ${roots} (${token.root_status||'অনির্দিষ্ট'})`);
-  if(token.morphology_bn)lines.push(`   রূপতত্ত্ব: ${token.morphology_bn}`);
-  if(token.syntax_bn)lines.push(`   ব্যাকরণ: ${token.syntax_bn}`);
-  if(token.confidence)lines.push(`   Confidence: ${token.confidence}`);
+  lines.push(`   মূল শব্দ: ${token.lemma||'উল্লেখ নেই'} | ধাতু/মূল অক্ষর: ${roots} (${token.root_status||'অনির্দিষ্ট'})`);
+  if(token.morphology_bn)lines.push(`   শব্দের গঠন: ${token.morphology_bn}`);
+  if(token.syntax_bn)lines.push(`   বাক্যে ভূমিকা: ${token.syntax_bn}`);
+  if(token.confidence)lines.push(`   নিশ্চিততার মাত্রা: ${token.confidence}`);
   if(token.uncertainty_bn)lines.push(`   অনিশ্চয়তা: ${token.uncertainty_bn}`);
+ }
+ if(terms.length){
+  lines.push('আরবি ব্যাকরণ-শব্দের বাংলা উচ্চারণ ও অর্থ:');
+  for(const term of terms)lines.push(`• ${term.term_ar} — উচ্চারণ: ${term.pronunciation_bn} — অর্থ: ${term.meaning_bn}`);
  }
  if(Array.isArray(item.uncertainties)&&item.uncertainties.length){
   lines.push('আয়াত-সংক্রান্ত অনিশ্চয়তা:');
   for(const note of item.uncertainties)lines.push('- '+note);
  }
- return lines.filter(Boolean).join('\n');
+ return lines.filter(Boolean).join('\\n');
 }
 function buildStoredAiResearchAnswer(research){
  try{
   const envelope=JSON.parse(research?.context||'{}');
   const ai=envelope?.ai_research;
-  if(!ai||ai.status!=='AI_RESEARCH_PROVISIONAL')return '';
+  if(!ai||ai.status!=='AI_RESEARCH_PROVISIONAL'||!Array.isArray(ai.arabic_grammar_glossary_bn)||!ai.arabic_grammar_glossary_bn.length)return '';
   const ayahs=Array.isArray(ai.ayahs)?ai.ayahs:[ai];
-  if(!ayahs.length||ayahs.some(item=>!renderStoredAiResearchAyah(item)))return '';
+  if(!ayahs.length||ayahs.some(item=>!renderStoredAiResearchAyah(item,ai.arabic_grammar_glossary_bn)))return '';
   const whole=ayahs.length===7;
   return [
    whole?'সূরা আল-ফাতিহা — প্রকল্পে সংরক্ষিত AI ভাষাগত গবেষণা':'সূরা আল-ফাতিহা — আয়াতভিত্তিক AI ভাষাগত গবেষণা',
    'গবেষণার অবস্থা: AI_RESEARCH_PROVISIONAL (AI-উৎপন্ন খসড়া; VERIFIED নয়)।',
-   'উৎস: '+(envelope.provenance?.source_file||'প্রকল্পের AI গবেষণা রেকর্ড')+'; রেকর্ড: '+(ai.record_id||'AI research record')+'; সংস্করণ: '+(ai.version||1),
-   ...ayahs.map(renderStoredAiResearchAyah),
-   'নীতি: Root/ব্যাকরণে মতভেদ ও অনিশ্চয়তা আলাদাভাবে দেখানো হয়েছে। এই ফলাফলকে মানব-যাচাইকৃত বা VERIFIED বলা হচ্ছে না।'
+   'উৎস: '+(envelope.provenance?.source_file||'প্রকল্পের AI গবেষণা রেকর্ড')+'; রেকর্ড: '+(ai.record_id||'AI গবেষণা রেকর্ড')+'; সংস্করণ: '+(ai.version||1),
+   ...ayahs.map(item=>renderStoredAiResearchAyah(item,ai.arabic_grammar_glossary_bn)),
+   'নীতি: ব্যাকরণ, ধাতু ও অর্থে মতভেদ/অনিশ্চয়তা থাকলে তা আলাদাভাবে দেখানো হয়েছে। এই ফলাফলকে মানব-যাচাইকৃত বা VERIFIED বলা হচ্ছে না।'
   ].join('\\n\\n');
  }catch{return '';}
 }
