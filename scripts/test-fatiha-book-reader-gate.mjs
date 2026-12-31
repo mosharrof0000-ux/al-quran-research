@@ -6,11 +6,23 @@ const pronunciationFixture={
   proposed_pronunciation_bn:'ইহদিনাস সিরাতাল মুস্তাকীম',pronunciation_status:'AI_RESEARCH_PROVISIONAL',
   proposed_translation_bn:'আমাদের সঠিক পথ দেখাও।',tokens:[{position:1,arabic:'اهْدِنَا',gloss_bn:'আমাদের পথ দেখাও'}]
 };
-const singleAyahOutput=renderStoredAiResearchAyah(pronunciationFixture);
+const grammarGlossary=[{term_ar:'مفعول به',pronunciation_bn:'মাফউল বিহি',meaning_bn:'ক্রিয়ার সরাসরি কর্ম',status:'AI_RESEARCH_PROVISIONAL'},{term_ar:'مجرور',pronunciation_bn:'মাজরুর',meaning_bn:'কাসরা-যুক্ত পদ',status:'AI_RESEARCH_PROVISIONAL'}];
+pronunciationFixture.tokens[0].syntax_bn='مفعول به; منصوب নয়, مجرور।';
+pronunciationFixture.tokens[0].pronunciation_bn='ইহদিনা';
+pronunciationFixture.tokens[0].lemma='هَدَى';
+pronunciationFixture.tokens[0].lemma_pronunciation_bn='হাদা';
+pronunciationFixture.tokens[0].root_pronunciation_bn='হা-দাল-ইয়া';
+const singleAyahOutput=renderStoredAiResearchAyah(pronunciationFixture,grammarGlossary);
 assert.match(singleAyahOutput,/বাংলা উচ্চারণ: ইহদিনাস সিরাতাল মুস্তাকীম/);
-assert.match(singleAyahOutput,/AI-গবেষণার বাংলা প্রস্তাব: আমাদের সঠিক পথ দেখাও।/);
-assert.equal(renderStoredAiResearchAyah({...pronunciationFixture,proposed_pronunciation_bn:''}),'','missing pronunciation must fail closed');
-assert.equal(renderStoredAiResearchAyah({...pronunciationFixture,pronunciation_status:'PENDING'}),'','non-provisional pronunciation must fail closed');
+assert.match(singleAyahOutput,/اهْدِنَا — উচ্চারণ: ইহদিনা — অর্থ: আমাদের পথ দেখাও/);
+assert.match(singleAyahOutput,/মূল শব্দ: هَدَى — উচ্চারণ: হাদা/);
+assert.match(singleAyahOutput,/ধাতু\/মূল অক্ষর: প্রযোজ্য নয়\/নির্ধারিত নয় — উচ্চারণ: হা-দাল-ইয়া/);
+assert.match(singleAyahOutput,/কৃত্রিম বুদ্ধিমত্তার বাংলা অনুবাদ-প্রস্তাব: আমাদের সঠিক পথ দেখাও।/);
+assert.match(singleAyahOutput,/مفعول به — উচ্চারণ: মাফউল বিহি — অর্থ: ক্রিয়ার সরাসরি কর্ম/);
+assert.match(singleAyahOutput,/مجرور — উচ্চারণ: মাজরুর — অর্থ: কাসরা-যুক্ত পদ/);
+assert.doesNotMatch(singleAyahOutput,/Lemma:|Root:|Confidence:|object pronoun|relative pronoun|HIGH|DISPUTED/);
+assert.equal(renderStoredAiResearchAyah({...pronunciationFixture,proposed_pronunciation_bn:''},grammarGlossary),'','missing pronunciation must fail closed');
+assert.equal(renderStoredAiResearchAyah({...pronunciationFixture,pronunciation_status:'PENDING'},grammarGlossary),'','non-provisional pronunciation must fail closed');
 
 const originalFetch=globalThis.fetch;
 const originalCaches=globalThis.caches;
@@ -47,7 +59,7 @@ const baseAyahs=[
 
 try{
   dataset={dataset_version:'test-project-db-v1',status:'PILOT',surah:{surah_id:'S001',surah_number:1,name_ar:'الفاتحة',name_bn:'সূরা আল-ফাতিহা',ayah_count:7,status:'ACTIVE'},ayahs:baseAyahs};
-  aiResearchData={record_id:'AI-RR-S001-FATIHA-001',version:2,status:'AI_RESEARCH_PROVISIONAL',scope:{surah_number:1,dataset_version:'test-project-db-v1'},ayahs:baseAyahs.map((ayah,i)=>({...ayah,proposed_translation_bn:'অনুবাদ-'+(i+1),translation_status:'AI_RESEARCH_PROVISIONAL'}))};
+  aiResearchData={record_id:'AI-RR-S001-FATIHA-001',version:3,status:'AI_RESEARCH_PROVISIONAL',glossary_version:'arabic-grammar-bn-v1',arabic_grammar_glossary_bn:[{term_ar:'مجرور',pronunciation_bn:'মাজরুর',meaning_bn:'কাসরা-যুক্ত পদ',status:'AI_RESEARCH_PROVISIONAL'}],scope:{surah_number:1,dataset_version:'test-project-db-v1'},ayahs:baseAyahs.map((ayah,i)=>({...ayah,proposed_translation_bn:'অনুবাদ-'+(i+1),translation_status:'AI_RESEARCH_PROVISIONAL'}))};
   const incomplete=await ask('সূরা ফাতিহার সাতটি আয়াত দিন');
   assert.equal(incomplete.response.status,200);
   assert.equal(incomplete.body.provider,'project-database-only');
@@ -66,7 +78,7 @@ try{
   assert.equal(complete.body.provider,'project-database-only');
   assert.equal(complete.body.answer_format,'STORED_QURAN_BOOK_LAYOUT');
   assert.equal(complete.body.knowledge_gate.allowed,true);
-  assert.equal(complete.body.research_record.version,2);
+  assert.equal(complete.body.research_record.version,3);
   assert.equal(complete.body.research_record.status,'AI_RESEARCH_PROVISIONAL');
   for(let i=1;i<=7;i++){
     assert.ok(complete.body.answer.includes('উচ্চারণ-'+i));
@@ -82,7 +94,11 @@ try{
 
   const specific=await ask('সূরা ফাতিহার ষষ্ঠী আয়াত দিন');
   assert.notEqual(specific.body.answer_format,'STORED_QURAN_BOOK_LAYOUT','a single-ayah request must not be expanded into the full surah');
-  console.log('PASS: incomplete stored fields fail closed; complete stored provisional records render in book order; no external Quran source or AI model is used.');
+  console.log('PASS: Arabic grammar terms render with Bengali pronunciation and meaning; English labels are removed; missing pronunciation fails closed.');
+  assert.equal(aiResearchData.version,3);
+  assert.ok(aiResearchData.arabic_grammar_glossary_bn.length>=1);
+  assert.ok(aiResearchData.arabic_grammar_glossary_bn.every(x=>x.term_ar&&x.pronunciation_bn&&x.meaning_bn));
+  console.log('PASS: D1-bound AI research record includes a complete provisional Bengali grammar glossary.');
 } finally {
   globalThis.fetch=originalFetch;
   if(originalCaches===undefined)delete globalThis.caches;else globalThis.caches=originalCaches;

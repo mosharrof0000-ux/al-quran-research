@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "record_id": "AI-RR-S001-FATIHA-001",
-  "version": 2,
+  "version": 3,
   "status": "AI_RESEARCH_PROVISIONAL",
   "created_at": "2026-12-31",
   "language": "ar",
@@ -45,7 +45,10 @@
           "syntax_bn": "جار ومجرور; পরবর্তী اللَّهِ-এর সঙ্গে إضافة-র প্রথম অংশ।",
           "gloss_bn": "নামে / নামের দ্বারা",
           "confidence": "HIGH",
-          "uncertainty_bn": "اسم শব্দের ব্যুৎপত্তিগত root নিয়ে প্রাচীন বিশ্লেষণে মতভেদ আছে; একটিকে চূড়ান্ত বলা যায় না।"
+          "uncertainty_bn": "اسم শব্দের ব্যুৎপত্তিগত root নিয়ে প্রাচীন বিশ্লেষণে মতভেদ আছে; একটিকে চূড়ান্ত বলা যায় না।",
+          "pronunciation_bn": "বিসমি",
+          "lemma_pronunciation_bn": "ইসম",
+          "root_pronunciation_bn": "সিন-মিম-ওয়াও / ওয়াও-সিন-মিম"
         },
         {
           "position": 2,
@@ -59,7 +62,10 @@
           "syntax_bn": "مضاف إليه مجرور; بِسْمِ-এর إضافة-র দ্বিতীয় পদ।",
           "gloss_bn": "আল্লাহ (বিশেষ নাম)",
           "confidence": "HIGH",
-          "uncertainty_bn": "নামের ব্যুৎপত্তি নিয়ে মতভেদ আছে; এখানে শব্দের বাক্যগত পরিচয় তুলনামূলকভাবে স্পষ্ট।"
+          "uncertainty_bn": "নামের ব্যুৎপত্তি নিয়ে মতভেদ আছে; এখানে শব্দের বাক্যগত পরিচয় তুলনামূলকভাবে স্পষ্ট।",
+          "pronunciation_bn": "আল্লাহি",
+          "lemma_pronunciation_bn": "আল্লাহ",
+          "root_pronunciation_bn": "হামজা/আলিফ-লাম-হা"
         },
         {
           "position": 3,
@@ -73,7 +79,10 @@
           "syntax_bn": "اللَّهِ-এর نعت/صفة; مجرور।",
           "gloss_bn": "অসীম/পরম দয়াশীল",
           "confidence": "HIGH",
-          "uncertainty_bn": "বাংলায় গুণের ব্যাপ্তি বোঝানোর একাধিক অনুবাদ সম্ভব।"
+          "uncertainty_bn": "বাংলায় গুণের ব্যাপ্তি বোঝানোর একাধিক অনুবাদ সম্ভব।",
+          "pronunciation_bn": "আর-রহমানি",
+          "lemma_pronunciation_bn": "রহমান",
+          "root_pronunciation_bn": "রা-হা-মিম"
         },
         {
           "position": 4,
@@ -87,7 +96,10 @@
           "syntax_bn": "اللَّهِ-এর দ্বিতীয় نعت/صفة; مجرور।",
           "gloss_bn": "অতি করুণাময় / সদয়",
           "confidence": "HIGH",
-          "uncertainty_bn": "রَحْمَٰن ও رَحِيم-এর সূক্ষ্ম অর্থগত পার্থক্য অনুবাদে পুরোপুরি এক-এক শব্দে ধরা কঠিন।"
+          "uncertainty_bn": "রَحْمَٰن ও رَحِيم-এর সূক্ষ্ম অর্থগত পার্থক্য অনুবাদে পুরোপুরি এক-এক শব্দে ধরা কঠিন।",
+          "pronunciation_bn": "আর-রহীমি",
+          "lemma_pronunciation_bn": "রহীম",
+          "root_pronunciation_bn": "রা-হা-মিম"
         }
       ],
       "uncertainties": [
@@ -118,7 +130,10 @@
           "syntax_bn": "مبتدأ; পরবর্তী لِلَّهِ তার خبر।",
           "gloss_bn": "প্রশংসা, স্তুতি, কৃতজ্ঞতাসূচক প্রশংসা",
           "confidence": "HIGH",
-          "uncertainty_bn": "حمد-এর অর্থে প্রশংসা ও কৃতজ্ঞতার মাত্রা প্রসঙ্গভেদে ভিন্ন হতে পারে।"
+          "uncertainty_bn": "حمد-এর অর্থে প্রশংসা ও কৃতজ্ঞতার মাত্রা প্রসঙ্গভেদে ভিন্ন হতে পারে।",
+          "pronunciation_bn": "আল-হামদু",
+          "lemma_pronunciation_bn": "হামদ",
+          "root_pronunciation_bn": "হা-মিম-দাল"
         },
         {
           "position": 2,
@@ -132,7 +147,10 @@
           "syntax_bn": "جار ومجرور; الْحَمْدُ-এর خبر।",
           "gloss_bn": "আল্লাহর জন্য / আল্লাহরই প্রাপ্য",
           "confidence": "HIGH",
-          "uncertainty_bn": "لِـ-র অর্থ এখানে অধিকার, প্রাপ্যতা বা নির্দিষ্ট সম্বন্ধ—অনুবাদে একাধিক রূপ সম্ভব।"
+          "uncertainty_bn": "لِـ-র অর্থ এখানে অধিকার, প্রাপ্যতা বা নির্দিষ্ট সম্বন্ধ—অনুবাদে একাধিক রূপ সম্ভব।",
+          "pronunciation_bn": "লিল্লাহি",
+          "lemma_pronunciation_bn": "আল্লাহ",
+          "root_pronunciation_bn": "হামজা/আলিফ-লাম-হা"
         },
         {
           "position": 3,
@@ -146,7 +164,10 @@
           "syntax_bn": "اللَّهِ-এর بدل/صفة হিসেবে বিশ্লেষণ সম্ভব; الْعَالَمِينَ-এর مضاف।",
           "gloss_bn": "প্রতিপালক, পালনকর্তা, অধিপতি",
           "confidence": "HIGH",
-          "uncertainty_bn": "এখানে সুনির্দিষ্ট ই‘রাব-সম্পর্কে বিকল্প ব্যাকরণিক বিশ্লেষণ প্রচলিত।"
+          "uncertainty_bn": "এখানে সুনির্দিষ্ট ই‘রাব-সম্পর্কে বিকল্প ব্যাকরণিক বিশ্লেষণ প্রচলিত।",
+          "pronunciation_bn": "রব্বি",
+          "lemma_pronunciation_bn": "রব্ব",
+          "root_pronunciation_bn": "রা-বা-বা"
         },
         {
           "position": 4,
@@ -160,7 +181,10 @@
           "syntax_bn": "رَبِّ-এর مضاف إليه مجرور।",
           "gloss_bn": "জগৎসমূহ, সৃষ্টিজগতসমূহ",
           "confidence": "MEDIUM",
-          "uncertainty_bn": "عالم শব্দের পরিসর—মানুষ, সৃষ্টিসমূহ বা জগতসমূহ—প্রসঙ্গনির্ভর।"
+          "uncertainty_bn": "عالم শব্দের পরিসর—মানুষ, সৃষ্টিসমূহ বা জগতসমূহ—প্রসঙ্গনির্ভর।",
+          "pronunciation_bn": "আল-আলামীন",
+          "lemma_pronunciation_bn": "আলাম",
+          "root_pronunciation_bn": "আইন-লাম-মিম"
         }
       ],
       "uncertainties": [
@@ -190,7 +214,10 @@
           "syntax_bn": "রَبِّ (আয়াত ২)-এর صفة/نعت হিসেবে সংযুক্ত।",
           "gloss_bn": "পরম দয়াশীল",
           "confidence": "HIGH",
-          "uncertainty_bn": "পৃথক আয়াত-সীমা থাকলেও বাক্যগত সংযোগ পূর্ববর্তী রَبِّ-এর সঙ্গে।"
+          "uncertainty_bn": "পৃথক আয়াত-সীমা থাকলেও বাক্যগত সংযোগ পূর্ববর্তী রَبِّ-এর সঙ্গে।",
+          "pronunciation_bn": "আর-রহমানি",
+          "lemma_pronunciation_bn": "রহমান",
+          "root_pronunciation_bn": "রা-হা-মিম"
         },
         {
           "position": 2,
@@ -204,7 +231,10 @@
           "syntax_bn": "الرَّحْمَٰنِ-এর সঙ্গে সমান্তরাল দ্বিতীয় صفة/نعت।",
           "gloss_bn": "অতি করুণাময়",
           "confidence": "HIGH",
-          "uncertainty_bn": "দুটি বিশেষণের পার্থক্য বাংলা অনুবাদে সম্পূর্ণ নির্দিষ্ট করা যায় না।"
+          "uncertainty_bn": "দুটি বিশেষণের পার্থক্য বাংলা অনুবাদে সম্পূর্ণ নির্দিষ্ট করা যায় না।",
+          "pronunciation_bn": "আর-রহীমি",
+          "lemma_pronunciation_bn": "রহীম",
+          "root_pronunciation_bn": "রা-হা-মিম"
         }
       ],
       "uncertainties": [
@@ -234,7 +264,10 @@
           "syntax_bn": "আগের رَبِّ/اللَّهِ-এর صفة বা بدل হিসেবে مجرور বিশ্লেষণ করা হয়।",
           "gloss_bn": "মালিক, অধিপতি, কর্তৃত্বধারী",
           "confidence": "HIGH",
-          "uncertainty_bn": "কিরাআতভেদে مَالِكِ (মালিক) ও مَلِكِ (রাজা/শাসক) পাঠ-ভিন্নতা পরিচিত; প্রকল্পের সংরক্ষিত পাঠ مَالِكِ।"
+          "uncertainty_bn": "কিরাআতভেদে مَالِكِ (মালিক) ও مَلِكِ (রাজা/শাসক) পাঠ-ভিন্নতা পরিচিত; প্রকল্পের সংরক্ষিত পাঠ مَالِكِ।",
+          "pronunciation_bn": "মালিকি",
+          "lemma_pronunciation_bn": "মালিক",
+          "root_pronunciation_bn": "মিম-লাম-কাফ"
         },
         {
           "position": 2,
@@ -248,7 +281,10 @@
           "syntax_bn": "مَالِكِ-এর مضاف إليه; পরের الدِّينِ-এর مضاف।",
           "gloss_bn": "দিন",
           "confidence": "HIGH",
-          "uncertainty_bn": "يوم এখানে সাধারণ দিন নয়; পরবর্তী الدِّينِ দ্বারা নির্দিষ্ট বিশেষ দিন।"
+          "uncertainty_bn": "يوم এখানে সাধারণ দিন নয়; পরবর্তী الدِّينِ দ্বারা নির্দিষ্ট বিশেষ দিন।",
+          "pronunciation_bn": "ইয়াওমি",
+          "lemma_pronunciation_bn": "ইয়াওম",
+          "root_pronunciation_bn": "ইয়া-ওয়াও-মিম"
         },
         {
           "position": 3,
@@ -262,7 +298,10 @@
           "syntax_bn": "يَوْمِ-এর مضاف إليه।",
           "gloss_bn": "প্রতিফল, বিচার, হিসাব/ধর্ম—প্রসঙ্গভেদে",
           "confidence": "HIGH",
-          "uncertainty_bn": "دِين শব্দের অর্থপরিসরে বিচার, প্রতিদান ও আনুগত্য/ধর্মের ব্যবহার আছে; এখানে প্রসঙ্গ অনুযায়ী বিচার/প্রতিফল দিবস উপযুক্ত।"
+          "uncertainty_bn": "دِين শব্দের অর্থপরিসরে বিচার, প্রতিদান ও আনুগত্য/ধর্মের ব্যবহার আছে; এখানে প্রসঙ্গ অনুযায়ী বিচার/প্রতিফল দিবস উপযুক্ত।",
+          "pronunciation_bn": "আদ্দীনি",
+          "lemma_pronunciation_bn": "দ্বীন",
+          "root_pronunciation_bn": "দাল-ইয়া-নুন"
         }
       ],
       "uncertainties": [
@@ -290,7 +329,10 @@
           "syntax_bn": "نَعْبُدُ-এর مفعول به مقدم; ক্রিয়ার আগে আসায় সীমাবদ্ধতা/একান্ততার জোর।",
           "gloss_bn": "তোমাকেই / কেবল তোমাকে",
           "confidence": "HIGH",
-          "uncertainty_bn": "حصر-এর মাত্রা বাক্যপ্রসঙ্গ ও অলংকারিক বিশ্লেষণনির্ভর।"
+          "uncertainty_bn": "حصر-এর মাত্রা বাক্যপ্রসঙ্গ ও অলংকারিক বিশ্লেষণনির্ভর।",
+          "pronunciation_bn": "ইইয়াকা",
+          "lemma_pronunciation_bn": "ইইয়া + কা",
+          "root_pronunciation_bn": ""
         },
         {
           "position": 2,
@@ -304,7 +346,10 @@
           "syntax_bn": "فاعل implicit ضمير نحن; إِيَّاكَ-এর ক্রিয়া।",
           "gloss_bn": "আমরা ইবাদত/উপাসনা করি, সেবা করি",
           "confidence": "HIGH",
-          "uncertainty_bn": "عَبَدَ-র semantic nuance প্রসঙ্গভেদে উপাসনা, আনুগত্য বা সেবা বোঝাতে পারে।"
+          "uncertainty_bn": "عَبَدَ-র semantic nuance প্রসঙ্গভেদে উপাসনা, আনুগত্য বা সেবা বোঝাতে পারে।",
+          "pronunciation_bn": "না'বুদু",
+          "lemma_pronunciation_bn": "আবাদা",
+          "root_pronunciation_bn": "আইন-বা-দাল"
         },
         {
           "position": 3,
@@ -316,7 +361,10 @@
           "syntax_bn": "দুটি ক্রিয়াবাক্য/বক্তব্যকে যুক্ত করে।",
           "gloss_bn": "এবং",
           "confidence": "HIGH",
-          "uncertainty_bn": "এখানে উল্লেখযোগ্য অনিশ্চয়তা নেই।"
+          "uncertainty_bn": "এখানে উল্লেখযোগ্য অনিশ্চয়তা নেই।",
+          "pronunciation_bn": "ওয়া",
+          "lemma_pronunciation_bn": "ওয়া",
+          "root_pronunciation_bn": ""
         },
         {
           "position": 4,
@@ -328,7 +376,10 @@
           "syntax_bn": "نَسْتَعِينُ-এর مفعول به مقدم।",
           "gloss_bn": "তোমারই / কেবল তোমার কাছেই",
           "confidence": "HIGH",
-          "uncertainty_bn": "আগের إِيَّاكَ-এর মতোই অগ্রস্থাপনের মাধ্যমে সীমাবদ্ধতার জোর।"
+          "uncertainty_bn": "আগের إِيَّاكَ-এর মতোই অগ্রস্থাপনের মাধ্যমে সীমাবদ্ধতার জোর।",
+          "pronunciation_bn": "ইইয়াকা",
+          "lemma_pronunciation_bn": "ইইয়া + কা",
+          "root_pronunciation_bn": ""
         },
         {
           "position": 5,
@@ -342,7 +393,10 @@
           "syntax_bn": "فاعل implicit نحن; إِيَّاكَ-এর ক্রিয়া।",
           "gloss_bn": "আমরা সাহায্য চাই / সহায়তা প্রার্থনা করি",
           "confidence": "HIGH",
-          "uncertainty_bn": "কোন ধরনের সহায়তা বোঝানো হচ্ছে তা এই শব্দ একা নির্দিষ্ট করে না।"
+          "uncertainty_bn": "কোন ধরনের সহায়তা বোঝানো হচ্ছে তা এই শব্দ একা নির্দিষ্ট করে না।",
+          "pronunciation_bn": "নাস্তা'ঈনু",
+          "lemma_pronunciation_bn": "ইস্তাআনা",
+          "root_pronunciation_bn": "আইন-ওয়াও-নুন"
         }
       ],
       "uncertainties": [
@@ -372,7 +426,10 @@
           "syntax_bn": "ক্রিয়াপদ; কর্তা implicit أنت; নَا object, الصِّرَاطَ দ্বিতীয়/প্রধান object হিসেবে বিশ্লেষিত।",
           "gloss_bn": "আমাদের পথ দেখাও / পরিচালিত করো",
           "confidence": "HIGH",
-          "uncertainty_bn": "هداية-র অর্থ শুধু পথ দেখানো নয়; পরিচালনা বা সঠিক পথে পৌঁছে দেওয়ার অর্থও বহন করতে পারে।"
+          "uncertainty_bn": "هداية-র অর্থ শুধু পথ দেখানো নয়; পরিচালনা বা সঠিক পথে পৌঁছে দেওয়ার অর্থও বহন করতে পারে।",
+          "pronunciation_bn": "ইহদিনা",
+          "lemma_pronunciation_bn": "হাদা",
+          "root_pronunciation_bn": "হা-দাল-ইয়া"
         },
         {
           "position": 2,
@@ -386,7 +443,10 @@
           "syntax_bn": "اهْدِ-এর مفعول به।",
           "gloss_bn": "পথ, চলার রাস্তা",
           "confidence": "HIGH",
-          "uncertainty_bn": "শব্দটির ব্যুৎপত্তিগত root বিষয়ে বিকল্প মত আছে; শব্দার্থ 'পথ' সুপ্রতিষ্ঠিত।"
+          "uncertainty_bn": "শব্দটির ব্যুৎপত্তিগত root বিষয়ে বিকল্প মত আছে; শব্দার্থ 'পথ' সুপ্রতিষ্ঠিত।",
+          "pronunciation_bn": "আস-সিরাতা",
+          "lemma_pronunciation_bn": "সিরাত",
+          "root_pronunciation_bn": "প্রচলিত বিশ্লেষণে সোয়াদ-রা-তোয়া"
         },
         {
           "position": 3,
@@ -400,7 +460,10 @@
           "syntax_bn": "الصِّرَاطَ-এর صفة/نعت; তাই منصوب।",
           "gloss_bn": "সোজা, অবিচল, সঠিক",
           "confidence": "HIGH",
-          "uncertainty_bn": "'সোজা' আকারগত, 'সঠিক' মূল্যায়নমূলক বাংলা gloss; উভয়ই অর্থপরিসরের অংশ।"
+          "uncertainty_bn": "'সোজা' আকারগত, 'সঠিক' মূল্যায়নমূলক বাংলা gloss; উভয়ই অর্থপরিসরের অংশ।",
+          "pronunciation_bn": "আল-মুস্তাকীমা",
+          "lemma_pronunciation_bn": "মুস্তাকীম",
+          "root_pronunciation_bn": "ক্বাফ-ওয়াও-মিম"
         }
       ],
       "uncertainties": [
@@ -430,7 +493,10 @@
           "syntax_bn": "আগের আয়াতের الصِّرَاطَ-এর بدل/عطف بيان হিসেবে منصوب।",
           "gloss_bn": "পথ",
           "confidence": "HIGH",
-          "uncertainty_bn": "এটি আগের আয়াতের 'পথ'-এর ব্যাখ্যামূলক পুনরুল্লেখ।"
+          "uncertainty_bn": "এটি আগের আয়াতের 'পথ'-এর ব্যাখ্যামূলক পুনরুল্লেখ।",
+          "pronunciation_bn": "সিরাতা",
+          "lemma_pronunciation_bn": "সিরাত",
+          "root_pronunciation_bn": "প্রচলিত বিশ্লেষণে সোয়াদ-রা-তোয়া"
         },
         {
           "position": 2,
@@ -442,7 +508,10 @@
           "syntax_bn": "صِرَاطَ-এর مضاف إليه; পরবর্তী أَنْعَمْتَ عَلَيْهِمْ তার صلة الموصول।",
           "gloss_bn": "যারা / যেসব ব্যক্তি",
           "confidence": "HIGH",
-          "uncertainty_bn": "আরবিতে এটি masculine plural relative pronoun; বাংলায় লিঙ্গ নিরপেক্ষভাবে 'যারা'।"
+          "uncertainty_bn": "আরবিতে এটি masculine plural relative pronoun; বাংলায় লিঙ্গ নিরপেক্ষভাবে 'যারা'।",
+          "pronunciation_bn": "আল্লাযীনা",
+          "lemma_pronunciation_bn": "আল্লাযী",
+          "root_pronunciation_bn": ""
         },
         {
           "position": 3,
@@ -456,7 +525,10 @@
           "syntax_bn": "صلة الموصول-এর ক্রিয়া; فاعل হলো تَ।",
           "gloss_bn": "তুমি অনুগ্রহ করেছ / নিয়ামত দিয়েছ",
           "confidence": "HIGH",
-          "uncertainty_bn": "نِعْمَة-সম্পর্কিত অর্থে অনুগ্রহ, কল্যাণ বা দান—বিকল্প gloss সম্ভব।"
+          "uncertainty_bn": "نِعْمَة-সম্পর্কিত অর্থে অনুগ্রহ, কল্যাণ বা দান—বিকল্প gloss সম্ভব।",
+          "pronunciation_bn": "আন'আমতা",
+          "lemma_pronunciation_bn": "আন'আমা",
+          "root_pronunciation_bn": "নুন-আইন-মিম"
         },
         {
           "position": 4,
@@ -468,7 +540,10 @@
           "syntax_bn": "أَنْعَمْتَ ক্রিয়ার সঙ্গে যুক্ত جار ومجرور; صلة الموصول-এর অংশ।",
           "gloss_bn": "তাদের উপর / তাদের প্রতি",
           "confidence": "HIGH",
-          "uncertainty_bn": "বাংলায় 'তাদের প্রতি অনুগ্রহ' স্বাভাবিক রূপ।"
+          "uncertainty_bn": "বাংলায় 'তাদের প্রতি অনুগ্রহ' স্বাভাবিক রূপ।",
+          "pronunciation_bn": "আলাইহিম",
+          "lemma_pronunciation_bn": "আলা + হুম",
+          "root_pronunciation_bn": ""
         },
         {
           "position": 5,
@@ -482,7 +557,10 @@
           "syntax_bn": "الَّذِينَ বা صِرَاطَ-কে বিশেষিত/ব্যাখ্যা করে; ই‘রাবে একাধিক সম্পর্ক ব্যাখ্যা করা হয়।",
           "gloss_bn": "ব্যতীত, নয় এমন, ছাড়া",
           "confidence": "MEDIUM",
-          "uncertainty_bn": "غَيْرِ-এর সুনির্দিষ্ট تعلق/ই‘রাব নিয়ে বিশ্লেষণভেদ আছে।"
+          "uncertainty_bn": "غَيْرِ-এর সুনির্দিষ্ট تعلق/ই‘রাব নিয়ে বিশ্লেষণভেদ আছে।",
+          "pronunciation_bn": "গাইরি",
+          "lemma_pronunciation_bn": "গাইর",
+          "root_pronunciation_bn": "গইন-ইয়া-রা"
         },
         {
           "position": 6,
@@ -496,7 +574,10 @@
           "syntax_bn": "غَيْرِ-এর مضاف إليه।",
           "gloss_bn": "যাদের উপর ক্রোধ করা হয়েছে / ক্রোধের পাত্র",
           "confidence": "HIGH",
-          "uncertainty_bn": "passive গঠনটি কর্তা উল্লেখ না করে ক্রিয়ার ফল/অবস্থা প্রকাশ করে।"
+          "uncertainty_bn": "passive গঠনটি কর্তা উল্লেখ না করে ক্রিয়ার ফল/অবস্থা প্রকাশ করে।",
+          "pronunciation_bn": "আল-মাগদূবি",
+          "lemma_pronunciation_bn": "মাগদূব",
+          "root_pronunciation_bn": "গইন-দোয়াদ-বা"
         },
         {
           "position": 7,
@@ -508,7 +589,10 @@
           "syntax_bn": "الْمَغْضُوبِ-এর সঙ্গে جار ومجرور; ক্রোধের সম্পর্ক নির্দেশ করে।",
           "gloss_bn": "তাদের উপর",
           "confidence": "HIGH",
-          "uncertainty_bn": "বাক্যগত সম্পর্ক স্পষ্ট; বাংলায় স্বাভাবিক বাক্যগঠন ভিন্ন হতে পারে।"
+          "uncertainty_bn": "বাক্যগত সম্পর্ক স্পষ্ট; বাংলায় স্বাভাবিক বাক্যগঠন ভিন্ন হতে পারে।",
+          "pronunciation_bn": "আলাইহিম",
+          "lemma_pronunciation_bn": "আলা + হুম",
+          "root_pronunciation_bn": ""
         },
         {
           "position": 8,
@@ -520,7 +604,10 @@
           "syntax_bn": "পরবর্তী নাকরণযুক্ত অংশকে আগের অংশের সঙ্গে যুক্ত করে।",
           "gloss_bn": "এবং",
           "confidence": "HIGH",
-          "uncertainty_bn": "এখানে উল্লেখযোগ্য অনিশ্চয়তা নেই।"
+          "uncertainty_bn": "এখানে উল্লেখযোগ্য অনিশ্চয়তা নেই।",
+          "pronunciation_bn": "ওয়া",
+          "lemma_pronunciation_bn": "ওয়া",
+          "root_pronunciation_bn": ""
         },
         {
           "position": 9,
@@ -532,7 +619,10 @@
           "syntax_bn": "الضَّالِّينَ-এর আগে নাকরণ জোরদার/সমন্বয় করে; বিশ্লেষণে অলংকারিক সূক্ষ্মতা থাকতে পারে।",
           "gloss_bn": "না / নয়",
           "confidence": "MEDIUM",
-          "uncertainty_bn": "এখানে لَا-এর ব্যাকরণিক শ্রেণিবিভাগ ও সংযোজন-সম্পর্কে বিশ্লেষণভেদ আছে।"
+          "uncertainty_bn": "এখানে لَا-এর ব্যাকরণিক শ্রেণিবিভাগ ও সংযোজন-সম্পর্কে বিশ্লেষণভেদ আছে।",
+          "pronunciation_bn": "লা",
+          "lemma_pronunciation_bn": "লা",
+          "root_pronunciation_bn": ""
         },
         {
           "position": 10,
@@ -546,7 +636,10 @@
           "syntax_bn": "الْمَغْضُوبِ-এর সঙ্গে معطوف; لَا দ্বারা নাকরণ-সমন্বিত।",
           "gloss_bn": "পথভ্রষ্টরা / যারা পথ হারিয়েছে",
           "confidence": "HIGH",
-          "uncertainty_bn": "'পথভ্রষ্ট' ও 'পথ হারানো' উভয়ই অর্থপরিসরের বাংলা রূপ।"
+          "uncertainty_bn": "'পথভ্রষ্ট' ও 'পথ হারানো' উভয়ই অর্থপরিসরের বাংলা রূপ।",
+          "pronunciation_bn": "আদ্-দাল্লীন",
+          "lemma_pronunciation_bn": "দাল্ল",
+          "root_pronunciation_bn": "দোয়াদ-লাম-লাম"
         }
       ],
       "uncertainties": [
@@ -593,5 +686,434 @@
     "status": "AI_RESEARCH_PROVISIONAL",
     "method": "আরবি মূল পাঠ থেকে বাংলা হরফে AI-উৎপন্ন ধ্বনিগত রূপ",
     "limitations": "বাংলা হরফে আরবি ধ্বনি সম্পূর্ণভাবে প্রকাশ করা যায় না; তাজবিদ/মাখরাজের পূর্ণ বিকল্প নয়।"
-  }
+  },
+  "glossary_version": "arabic-grammar-bn-v1",
+  "arabic_grammar_glossary_bn": [
+    {
+      "term_ar": "جار ومجرور",
+      "pronunciation_bn": "জার ও মাজরুর",
+      "meaning_bn": "অব্যয়/সম্বন্ধসূচক অব্যয় এবং তার কারণে প্রভাবিত পদ; একসঙ্গে বাক্যের অন্য অংশের সঙ্গে সম্পর্ক তৈরি করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "حرف جر",
+      "pronunciation_bn": "হারফে জার",
+      "meaning_bn": "সম্পর্ক বোঝানো অব্যয়; পরের নামবাচক পদের শেষাংশে সাধারণত কাসরা আনে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مجرور",
+      "pronunciation_bn": "মাজরুর",
+      "meaning_bn": "যে নামবাচক পদ অব্যয়ের প্রভাবে বা সম্বন্ধ-গঠনে কাসরা-যুক্ত হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مرفوع",
+      "pronunciation_bn": "মারফূ",
+      "meaning_bn": "যে পদ বাক্যে কর্তা বা বিধেয়ের মতো ভূমিকায় সাধারণত পেশ/দম্মা-যুক্ত হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "منصوب",
+      "pronunciation_bn": "মানসুব",
+      "meaning_bn": "যে পদ কর্ম বা অন্য নির্দিষ্ট ভূমিকায় সাধারণত জবর/ফাতহা-যুক্ত হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مبتدأ",
+      "pronunciation_bn": "মুবতাদা",
+      "meaning_bn": "নামবাচক বাক্যের সূচনাপদ; যার বিষয়ে পরে কিছু বলা হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "خبر",
+      "pronunciation_bn": "খবর",
+      "meaning_bn": "মুবতাদা সম্পর্কে যে তথ্য বা বিধেয় বলা হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "فاعل",
+      "pronunciation_bn": "ফা-ইল",
+      "meaning_bn": "ক্রিয়ার কর্তা; যে কাজটি করে বা যার দ্বারা কাজটি সংঘটিত হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مفعول به",
+      "pronunciation_bn": "মাফউল বিহি",
+      "meaning_bn": "ক্রিয়ার সরাসরি কর্ম; যার ওপর কাজটি সংঘটিত হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مضاف",
+      "pronunciation_bn": "মুদাফ",
+      "meaning_bn": "সম্বন্ধ-গঠনের প্রথম পদ; পরের পদের সঙ্গে মালিকানা বা সম্পর্ক বোঝায়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مضاف إليه",
+      "pronunciation_bn": "মুদাফ ইলাইহি",
+      "meaning_bn": "সম্বন্ধ-গঠনের দ্বিতীয় পদ; সাধারণত মাজরুর হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "إضافة",
+      "pronunciation_bn": "ইদাফা",
+      "meaning_bn": "দুটি নামবাচক পদের সম্বন্ধ-গঠন; প্রথমটি মুদাফ, দ্বিতীয়টি মুদাফ ইলাইহি।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "نعت",
+      "pronunciation_bn": "না'ত",
+      "meaning_bn": "বিশেষণ; কোনো নামবাচক পদের গুণ বা বৈশিষ্ট্য জানায়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "صفة",
+      "pronunciation_bn": "সিফাত",
+      "meaning_bn": "বিশেষণ বা গুণবাচক পদ; আগের কোনো পদকে বর্ণনা করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "بدل",
+      "pronunciation_bn": "বাদাল",
+      "meaning_bn": "আগের পদের পরিবর্তে বা ব্যাখ্যা হিসেবে আসা অনুসারী পদ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "عطف",
+      "pronunciation_bn": "আতফ",
+      "meaning_bn": "সংযোজন; অব্যয় দিয়ে এক পদ বা বাক্যাংশকে অন্যটির সঙ্গে যুক্ত করা।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "معطوف",
+      "pronunciation_bn": "মা'তুফ",
+      "meaning_bn": "সংযোজক অব্যয়ের পরে আসা এবং আগের পদের সঙ্গে যুক্ত পদ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "عطف بيان",
+      "pronunciation_bn": "আতফে বয়ান",
+      "meaning_bn": "আগের পদকে আরও স্পষ্ট করে পরিচয় করিয়ে দেওয়া ব্যাখ্যামূলক অনুসারী পদ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مصدر",
+      "pronunciation_bn": "মাসদার",
+      "meaning_bn": "ক্রিয়ার কাজ বা ঘটনাকে নামরূপে প্রকাশ করা শব্দ; যেমন কাজটির নাম।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "فعل",
+      "pronunciation_bn": "ফি'ল",
+      "meaning_bn": "কাজ বা ঘটনা বোঝানো ক্রিয়াপদ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مضارع",
+      "pronunciation_bn": "মুদারি",
+      "meaning_bn": "বর্তমান বা ভবিষ্যৎ সময়ের ক্রিয়ার রূপ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "أمر",
+      "pronunciation_bn": "আমর",
+      "meaning_bn": "আদেশ বা অনুরোধ বোঝানো ক্রিয়ার রূপ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "اسم",
+      "pronunciation_bn": "ইসম",
+      "meaning_bn": "নামবাচক শব্দ; ব্যক্তি, বস্তু, গুণ বা ধারণা বোঝায়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "اسم علم",
+      "pronunciation_bn": "ইসমে আলাম",
+      "meaning_bn": "নির্দিষ্ট ব্যক্তি, স্থান বা সত্তার বিশেষ নাম।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "اسم موصول",
+      "pronunciation_bn": "ইসমে মাওসুল",
+      "meaning_bn": "সম্পর্কবাচক সর্বনাম; পরের বাক্যাংশের মাধ্যমে যার পরিচয় সম্পূর্ণ হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "صلة الموصول",
+      "pronunciation_bn": "সিলাতুল মাওসুল",
+      "meaning_bn": "সম্পর্কবাচক সর্বনামের পরের ব্যাখ্যামূলক বাক্যাংশ, যা তার পরিচয় সম্পূর্ণ করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "ضمير",
+      "pronunciation_bn": "দমির",
+      "meaning_bn": "সর্বনাম; নামের পরিবর্তে ব্যবহৃত শব্দাংশ বা শব্দ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "ضمير منفصل",
+      "pronunciation_bn": "দমির মুনফাসিল",
+      "meaning_bn": "স্বতন্ত্র সর্বনাম; অন্য শব্দের সঙ্গে যুক্ত না থেকে আলাদা থাকে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "ضمير متصل",
+      "pronunciation_bn": "দমির মুত্তাসিল",
+      "meaning_bn": "সংযুক্ত সর্বনাম; অন্য শব্দের শেষে বা সঙ্গে যুক্ত থাকে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مخاطب",
+      "pronunciation_bn": "মুখাতাব",
+      "meaning_bn": "যাকে সরাসরি সম্বোধন করা হচ্ছে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مبني",
+      "pronunciation_bn": "মাবনি",
+      "meaning_bn": "যে শব্দের শেষের স্বরচিহ্ন বাক্যে অবস্থান বদলালেও সাধারণ নিয়মে বদলায় না।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "إعراب",
+      "pronunciation_bn": "ই'রাব",
+      "meaning_bn": "বাক্যে শব্দের ভূমিকা অনুযায়ী শেষের স্বরচিহ্ন বা অবস্থার পরিবর্তন।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "فتحة",
+      "pronunciation_bn": "ফাতহা",
+      "meaning_bn": "আরবি অক্ষরের ওপরের ছোট জবর-চিহ্ন; সাধারণত 'আ/অ্যা' ধ্বনি নির্দেশ করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "ضمة",
+      "pronunciation_bn": "দম্মা",
+      "meaning_bn": "আরবি অক্ষরের ওপরের পেশ-চিহ্ন; সাধারণত 'উ' ধ্বনি নির্দেশ করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "كسرة",
+      "pronunciation_bn": "কাসরা",
+      "meaning_bn": "আরবি অক্ষরের নিচের জের-চিহ্ন; সাধারণত 'ই' ধ্বনি নির্দেশ করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "ياء",
+      "pronunciation_bn": "ইয়া",
+      "meaning_bn": "আরবি বর্ণ 'ي'; প্রসঙ্গভেদে দীর্ঘ 'ই' ধ্বনি বা ব্যাকরণগত চিহ্ন হতে পারে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "جمع",
+      "pronunciation_bn": "জাম'",
+      "meaning_bn": "বহুবচন; একাধিক ব্যক্তি বা বস্তুকে বোঝানো শব্দরূপ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "جمع مذكر سالم",
+      "pronunciation_bn": "জামউ মুযাক্কার সালিম",
+      "meaning_bn": "পুরুষবাচক নিয়মিত বহুবচন; নির্দিষ্ট অবস্থায় শেষে ওয়াও/নুন বা ইয়া/নুন আসে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "صفة/نعت",
+      "pronunciation_bn": "সিফাত/না'ত",
+      "meaning_bn": "বিশেষণ; আগের নামবাচক পদের গুণ বা বৈশিষ্ট্য জানায়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "بدل/صفة",
+      "pronunciation_bn": "বাদাল/সিফাত",
+      "meaning_bn": "এখানে আগের পদকে ব্যাখ্যা বা বিশেষিত করার সম্ভাব্য দুটি ব্যাকরণগত বিশ্লেষণ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "بدل/عطف بيان",
+      "pronunciation_bn": "বাদাল/আতফে বয়ান",
+      "meaning_bn": "আগের পদকে পুনর্ব্যাখ্যা বা স্পষ্ট করার দুটি কাছাকাছি বিশ্লেষণ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "حصر",
+      "pronunciation_bn": "হাসর",
+      "meaning_bn": "সীমাবদ্ধকরণ; বক্তব্যকে নির্দিষ্ট অর্থে সীমিত বা একান্ত করে প্রকাশ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "حرف",
+      "pronunciation_bn": "হারফ",
+      "meaning_bn": "অব্যয়/সংযোগকারী শব্দ; একা পূর্ণ নাম বা ক্রিয়ার অর্থ দেয় না, অন্য পদের সঙ্গে সম্পর্ক গড়ে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "الـ",
+      "pronunciation_bn": "আলিফ-লাম",
+      "meaning_bn": "আরবি নির্দিষ্টতাসূচক উপসর্গ; কোনো নামকে নির্দিষ্ট করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "نصب",
+      "pronunciation_bn": "নসব",
+      "meaning_bn": "নামবাচক পদের মানসুব অবস্থা; সাধারণত জবর/ফাতহা দিয়ে প্রকাশ পায়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "صلة",
+      "pronunciation_bn": "সিলা",
+      "meaning_bn": "সংযোগ বা সম্পর্ক স্থাপনকারী অংশ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "موصول",
+      "pronunciation_bn": "মাওসুল",
+      "meaning_bn": "সম্পর্কবাচক; যার অর্থ পরের বাক্যাংশের সঙ্গে যুক্ত হয়ে সম্পূর্ণ হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "خبر مقدم",
+      "pronunciation_bn": "খবর মুকাদ্দাম",
+      "meaning_bn": "বাক্যে বিধেয়কে স্বাভাবিক ক্রমের আগে আনা হয়েছে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مفعول به أول",
+      "pronunciation_bn": "মাফউল বিহি আউয়াল",
+      "meaning_bn": "দুই কর্মবিশিষ্ট ক্রিয়ার প্রথম কর্ম।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مفعول به ثانٍ",
+      "pronunciation_bn": "মাফউল বিহি সানি",
+      "meaning_bn": "দুই কর্মবিশিষ্ট ক্রিয়ার দ্বিতীয় কর্ম।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "استفهام",
+      "pronunciation_bn": "ইস্তিফহাম",
+      "meaning_bn": "প্রশ্নবোধক রূপ বা প্রশ্ন করার ভাষাগত পদ্ধতি।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "نفي",
+      "pronunciation_bn": "নাফি",
+      "meaning_bn": "নাকরণ; কোনো কাজ বা বক্তব্য অস্বীকার করা।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "فَعْلَان",
+      "pronunciation_bn": "ফা'লান",
+      "meaning_bn": "আরবি শব্দগঠনের একটি ছাঁচ; অনেক সময় প্রবল বা ব্যাপক গুণ বোঝানো বিশেষণ তৈরি করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "فَعِيل",
+      "pronunciation_bn": "ফা'ঈল",
+      "meaning_bn": "আরবি শব্দগঠনের একটি ছাঁচ; গুণ বা বৈশিষ্ট্য বোঝানো বিশেষণ তৈরি করতে পারে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "اِسْتَفْعَلَ",
+      "pronunciation_bn": "ইস্তাফ'আলা",
+      "meaning_bn": "দশম ক্রিয়ারূপের অতীতকালের ছাঁচ; মূল ধাতুর সঙ্গে অতিরিক্ত অক্ষর যোগ করে নতুন অর্থ তৈরি করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "اسم عَلَم",
+      "pronunciation_bn": "ইসমে আলাম",
+      "meaning_bn": "বিশেষ নাম; নির্দিষ্ট ব্যক্তি, স্থান বা সত্তাকে চিহ্নিত করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "فعل أمر",
+      "pronunciation_bn": "ফি'লু আমর",
+      "meaning_bn": "আদেশসূচক ক্রিয়া; কাউকে কোনো কাজ করতে বলা বোঝায়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "فعل ماضٍ",
+      "pronunciation_bn": "ফি'ল মাদি",
+      "meaning_bn": "অতীতকালের ক্রিয়া; সম্পন্ন কাজ বা ঘটনা বোঝায়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "اسم فاعل",
+      "pronunciation_bn": "ইসমে ফা'ইল",
+      "meaning_bn": "কাজ সম্পাদনকারী বা কর্তার বৈশিষ্ট্য বোঝানো শব্দরূপ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "اسم مفعول",
+      "pronunciation_bn": "ইসমে মাফউল",
+      "meaning_bn": "যার ওপর কাজ সংঘটিত হয়েছে, তাকে বোঝানো শব্দরূপ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "وزن",
+      "pronunciation_bn": "ওজন",
+      "meaning_bn": "শব্দের গঠন-ছাঁচ; মূল অক্ষরের সঙ্গে অতিরিক্ত অক্ষরের বিন্যাস বোঝায়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "بِـ",
+      "pronunciation_bn": "বি",
+      "meaning_bn": "'দিয়ে', 'সঙ্গে' বা 'দ্বারা' বোঝানো অব্যয়-উপসর্গ; পরের শব্দের সঙ্গে যুক্ত হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "لِـ",
+      "pronunciation_bn": "লি",
+      "meaning_bn": "'জন্য', 'অধিকার' বা 'প্রাপ্যতা' বোঝানো অব্যয়-উপসর্গ; পরের শব্দের সঙ্গে যুক্ত হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "وَ",
+      "pronunciation_bn": "ওয়াও",
+      "meaning_bn": "'এবং' বা 'আর' অর্থে সংযোজক অব্যয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "لَا",
+      "pronunciation_bn": "লা",
+      "meaning_bn": "নাকরণসূচক অব্যয়; 'না' বা 'নয়' অর্থ প্রকাশ করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "نَا",
+      "pronunciation_bn": "না",
+      "meaning_bn": "'আমাদের/আমাদেরকে' বোঝানো সংযুক্ত সর্বনাম।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "كَ",
+      "pronunciation_bn": "কা",
+      "meaning_bn": "প্রসঙ্গ অনুযায়ী 'তুমি/তোমাকে/তোমার' বোঝানো সংযুক্ত সর্বনাম।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "تَ",
+      "pronunciation_bn": "তা",
+      "meaning_bn": "ক্রিয়ার সঙ্গে যুক্ত হলে 'তুমি' কর্তা বোঝাতে পারে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "نـ",
+      "pronunciation_bn": "নূন",
+      "meaning_bn": "ক্রিয়ার শুরুতে এলে অনেক ক্ষেত্রে 'আমরা' কর্তা বোঝানো উপসর্গ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "أنت",
+      "pronunciation_bn": "আন্তা",
+      "meaning_bn": "'তুমি' অর্থের স্বতন্ত্র সর্বনাম; পুরুষ একবচন সম্বোধন।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "نحن",
+      "pronunciation_bn": "নাহনু",
+      "meaning_bn": "'আমরা' অর্থের স্বতন্ত্র সর্বনাম।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    }
+  ]
 }
