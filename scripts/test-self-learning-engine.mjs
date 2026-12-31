@@ -13,7 +13,7 @@ const valid = evaluateStoredResearchOutcome({
   answer:'মোট শব্দ: 29টি', answerFormat:'STORED_DATASET_ANALYTICS',
   provider:'project-database-analysis',
   knowledgeGate:{allowed:true,external_fallback:false},
-  researchContextUsed:true, recordStatus:'STORED_DATASET_ANALYTICS',
+  researchContextUsed:true, recordStatus:'STORED_DATASET_ANALYTICS', modelAnswerBlocked:true,
   sourceFile:'data/fatiha-master-v1.json', datasetVersion:'fatiha-master-v1'
 });
 assert.equal(valid.passed, true);
@@ -22,7 +22,7 @@ assert.equal(valid.engine_version, SELF_LEARNING_ENGINE_VERSION);
 const unsafe = evaluateStoredResearchOutcome({
   answer:'অনুমানভিত্তিক উত্তর', provider:'gemini',
   knowledgeGate:{allowed:true,external_fallback:true},
-  researchContextUsed:false, recordStatus:'AI_RESEARCH_PROVISIONAL'
+  researchContextUsed:false, recordStatus:'AI_RESEARCH_PROVISIONAL', modelAnswerBlocked:false
 });
 assert.equal(unsafe.passed, false);
 assert.ok(unsafe.failed_checks.includes('EXTERNAL_FALLBACK_DISABLED'));
