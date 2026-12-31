@@ -6,7 +6,7 @@ This directory defines the production database target for the Research API.
 
 - Canonical research schema: `database/schema.sql`
 - Existing pilot seed: `database/pilot_fatiha_v0.1.sql`
-- Versioned changes: `migrations/001_core_schema.sql` through `migrations/006_master_dataset_storage.sql`
+- Versioned changes: `migrations/001_core_schema.sql` through `migrations/007_ai_learning_pattern_registry.sql`
 - Master dataset: `data/fatiha-master-v1.json`
 
 ## Runtime architecture
@@ -48,10 +48,15 @@ Every production Worker deployment workflow must generate `backend/.wrangler-d1.
 ## Production activation
 
 1. Run the guarded `D1 Provision and Deploy` GitHub Actions workflow.
-2. The workflow creates/finds the Cloudflare D1 database and applies migrations 001–006.
+2. The workflow creates/finds the Cloudflare D1 database and applies migrations 001–007.
 3. It loads the Fatiha pilot, first-party master dataset, and provisional AI research dataset.
-4. It validates schema version 1.4, master-table coverage, foreign keys, and all seven ayah/research API records.
+4. It validates schema version 1.5, master-table coverage, foreign keys, and all seven ayah/research API records.
 5. It generates a temporary D1-bound Wrangler config and deploys the Worker.
 6. Later Worker deployments must pass the D1 readiness check before deploying.
 
 Cloudflare recommends using D1 bindings and versioned migrations for Worker applications.
+
+
+## Safe AI self-learning registry
+
+Migration 007 adds `ai_learning_pattern`, which stores only aggregate intent/scope counts and generated question templates after a policy self-check passes. It does not store raw user messages, Quran text, translations, or research claims, and it cannot change master or AI research records.
