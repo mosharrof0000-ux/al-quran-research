@@ -286,6 +286,7 @@ async function storedFatihaReaderResponse(message,mode,origin,env){
 function normalizeStoredSurahName(value){
  return String(value||'').normalize('NFKC').toLowerCase()
   .replace(/^(?:সূরা|সুরা|আল|al)[\s-]*/u,'')
+  .replace(/[ًٌٍَُِّْٰـ]/g,'')
   .replace(/ফাতেহা/g,'ফাতিহা')
   .replace(/[^A-Za-z০-৯ঀ-৿؀-ۿ]/g,'');
 }
@@ -297,10 +298,13 @@ async function loadStoredSurahForQuestion(message,env){
  const index=await indexResponse.json();
  const needle=normalizeStoredSurahName(target);
  const rows=Array.isArray(index?.results)?index.results:[];
+ const aliasNumber=/^(?:ফাতিহা|ফাতেহা)$/u.test(target)?1:
+  /^(?:নাস|আননাস|আন[- ]নাস|nas|annas|an-nas|الناس)$/iu.test(target)?114:
+  /^(?:বাকারা|বাকারাহ|baqarah|albaqarah)$/iu.test(target)?2:null;
  const match=rows.find(row=>{
   const names=[row.name_bn,row.name_transliteration,row.name_ar].filter(Boolean).map(normalizeStoredSurahName);
   return names.some(name=>name===needle||name.includes(needle)||needle.includes(name));
- }) || (/^(?:ফাতিহা|ফাতেহা)$/u.test(target)?rows.find(row=>Number(row.surah_number)===1):null);
+ }) || (aliasNumber?rows.find(row=>Number(row.surah_number)===aliasNumber):null);
  if(!match)return {ok:false,reason:'SURAH_RECORD_NOT_FOUND',target};
  const response=await handleResearchApi(new Request('https://research.local/api/v1/surah/'+Number(match.surah_number),{method:'GET'}),env);
  if(!response?.ok)return {ok:false,reason:'SURAH_TEXT_RECORD_NOT_FOUND',target,surah_number:match.surah_number};
