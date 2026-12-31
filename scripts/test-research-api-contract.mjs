@@ -39,6 +39,9 @@ function mockDb({ missingAyah = false, failStatus = false } = {}) {
           if (sql.includes('FROM api_schema_version')) {
             return { api_version: '1.1', schema_version: '1.0', status: 'ACTIVE' };
           }
+          if (sql.includes('COUNT(*) AS count FROM ai_research_dataset')) {
+            return { count: 1 };
+          }
           if (sql.includes('FROM ai_research_dataset')) {
             return { dataset_json: JSON.stringify({
               record_id: 'AI-RR-S001-FATIHA-001',
@@ -118,6 +121,7 @@ const tests = [
     assert.equal(body.dataset_version, 'fatiha-master-v1');
     assert.equal(body.source, 'data/fatiha-master-v1.json');
     assert.equal(body.storage, 'D1');
+    assert.equal(body.ai_research_records, 1);
   }],
   ['D1 surah list reconciles each Arabic row against the canonical master dataset', async () => {
     const { response, body } = await request('/api/v1/surah/1');
