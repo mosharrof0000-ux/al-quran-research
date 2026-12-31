@@ -167,7 +167,7 @@ export async function handleResearchApi(request,env={}){
       const dataset=await loadAIResearchDataset(env);
       if(Number(dataset.scope?.surah_number)!==sn)return apiJson({ok:false,error:'AI_RESEARCH_NOT_FOUND'},404);
       const ayah=dataset.ayahs.find(item=>Number(item.ayah_number)===an);
-      return ayah?apiJson({record_id:dataset.record_id,version:dataset.version,status:dataset.status,source_file:'data/ai-research/fatiha-ai-research-v2.json',dataset_version:dataset.scope?.dataset_version,...ayah}):apiJson({ok:false,error:'AI_RESEARCH_NOT_FOUND'},404);
+      return ayah?apiJson({record_id:dataset.record_id,version:dataset.version,status:dataset.status,source_file:'data/ai-research/fatiha-ai-research-v2.json',dataset_version:dataset.scope?.dataset_version,glossary_version:dataset.glossary_version||null,arabic_grammar_glossary_bn:dataset.arabic_grammar_glossary_bn||[],...ayah}):apiJson({ok:false,error:'AI_RESEARCH_NOT_FOUND'},404);
     }
 
     if(parts[2]==='status'){
