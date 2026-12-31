@@ -88,12 +88,16 @@ jobs:
           node <<'NODE'
           const fs=require('node:fs');
           const x=JSON.parse(fs.readFileSync('/tmp/fatiha-whole.json','utf8'));
-          if(x.provider!=="project-ai-research-record" ||
-             x.answer_format!=="AI_RESEARCH_PROVISIONAL" ||
+          if(x.provider!=="project-database-only" ||
+             x.answer_format!=="STORED_QURAN_BOOK_LAYOUT" ||
+             x.knowledge_gate?.external_fallback!==false ||
+             x.research_record?.status!=="AI_RESEARCH_PROVISIONAL" ||
              !String(x.answer||"").includes("الضَّالِّينَ") ||
-             !String(x.answer||"").includes("আয়াত 7")) {
+             !String(x.answer||"").includes("সপ্তম আয়াত") ||
+             !String(x.answer||"").includes("বাংলা উচ্চারণ") ||
+             !String(x.answer||"").includes("বাংলা অনুবাদ")) {
             console.error(JSON.stringify(x,null,2));
             throw new Error("Whole Fatiha seven-ayah live-chat test failed.");
           }
-          console.log("Whole Fatiha seven-ayah stored research route OK; no Gemini wait.");
+          console.log("Whole Fatiha seven-ayah project-database-only book layout OK; external fallback disabled.");
           NODE
