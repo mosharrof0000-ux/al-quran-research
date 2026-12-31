@@ -90,7 +90,7 @@ export function analyzeStoredSurahWordTokens(aiAyahs) {
     for (const token of ayah.tokens) {
       if (!token?.arabic || !Number.isInteger(Number(token.position))) return { ok: false, reason: 'AI_WORD_TOKEN_INVALID' };
       tokens.push({ ayah_number: Number(ayah.ayah_number), position: Number(token.position),
-        arabic: token.arabic, normalized: String(token.arabic).normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, ''),
+        arabic: token.arabic, normalized: String(token.arabic).normalize('NFKC').replace(/[ًٌٍَُِّْٰـ]/g, ''),
         lemma: token.lemma || null, root_candidates: Array.isArray(token.root_candidates) ? token.root_candidates : [],
         pronunciation_bn: token.pronunciation_bn || null, gloss_bn: token.gloss_bn || null,
         morphology_bn: token.morphology_bn || null, syntax_bn: token.syntax_bn || null,
