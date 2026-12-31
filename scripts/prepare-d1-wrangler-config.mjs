@@ -22,6 +22,25 @@ if (!dbId) {
 }
 if (!/^[0-9a-f-]{36}$/i.test(dbId)) throw new Error('Production D1 database not found or has an invalid ID; refusing to deploy without DB binding.');
 
+if (process.env.D1_ALLOW_UNMIGRATED !== 'true') {
+  const output = execFileSync('npx', [
+    '--yes', 'wrangler@latest', 'd1', 'execute', dbName, '--remote', '--json',
+    '--command',
+    "SELECT (SELECT value FROM project_meta WHERE key='schema_version') AS schema_version, (SELECT COUNT(*) FROM ai_research_dataset WHERE status='AI_RESEARCH_PROVISIONAL') AS ai_research_records, (SELECT COUNT(*) FROM pragma_foreign_key_check) AS fk_violations;"
+  ], {
+    cwd: backend,
+    encoding: 'utf8',
+    env: process.env,
+    stdio: ['ignore', 'pipe', 'inherit']
+  });
+  const parsed = JSON.parse(output);
+  const rows = parsed[0]?.results || parsed.result?.[0]?.results || [];
+  const state = rows[0] || {};
+  if (state.schema_version !== '1.3' || Number(state.ai_research_records) < 1 || Number(state.fk_violations) !== 0) {
+    throw new Error('D1 is not fully migrated/seeded (requires schema 1.3, AI research record, and zero FK errors); refusing to deploy.');
+  }
+}
+
 const basePath = resolve(backend, 'wrangler.jsonc');
 const base = readFileSync(basePath, 'utf8');
 if (/^\s*"d1_databases"\s*:/m.test(base)) {
