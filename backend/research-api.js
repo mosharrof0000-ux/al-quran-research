@@ -153,7 +153,7 @@ export async function handleResearchApi(request,env={}){
       const n=validNumber(parts[3],1,114);if(!n)return apiJson({ok:false,error:'INVALID_SURAH'},400);
       if(dbReady(env)){const row=await d1Surah(env,n);return row?apiJson(row):apiJson({ok:false,error:'SURAH_NOT_FOUND'},404);}
       const db=await loadJsonDataset();const row=fallbackSurahs(db).find(s=>Number(s.surah_number)===n);
-      return row?apiJson(row):apiJson({ok:false,error:'SURAH_NOT_FOUND'},404);
+      return row?apiJson({...row,dataset_version:db.dataset_version||null,dataset_status:db.status||null,source_file:'data/fatiha-master-v1.json'}):apiJson({ok:false,error:'SURAH_NOT_FOUND'},404);
     }
 
     if(parts[2]==='ayah'&&parts[3]&&parts[4]){
