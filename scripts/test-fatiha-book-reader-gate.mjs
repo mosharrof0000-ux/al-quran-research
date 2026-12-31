@@ -88,6 +88,24 @@ try{
   assert.ok(complete.body.answer.indexOf('**'+baseAyahs[0].arabic_text+'**')<complete.body.answer.indexOf('উচ্চারণ-1'));
   assert.equal(modelCalls,0);
 
+  aiResearchData.arabic_grammar_glossary_bn=[
+    {term_ar:'مفعول به',pronunciation_bn:'মাফউল বিহি',meaning_bn:'ক্রিয়ার সরাসরি কর্ম',status:'AI_RESEARCH_PROVISIONAL'}
+  ];
+  aiResearchData.ayahs=aiResearchData.ayahs.map((ayah,i)=>({
+    ...ayah,
+    tokens:[{position:1,arabic:'اهْدِنَا',pronunciation_bn:'ইহদিনা',lemma:'هَدَى',lemma_pronunciation_bn:'হাদা',root_candidates:['ه-د-ي'],root_pronunciation_bn:'হা-দাল-ইয়া',gloss_bn:'পথ দেখাও',syntax_bn:i===5?'مفعول به':'فعل'}]
+  }));
+  const wholeResearch=await ask('quran সূরা ফাতিহার সাতটি আয়াতের সম্পূর্ণ research analysis ও ব্যাকরণ দিন');
+  assert.equal(wholeResearch.body.provider,'project-ai-research-record');
+  assert.equal(wholeResearch.body.answer_format,'AI_RESEARCH_PROVISIONAL');
+  assert.equal(wholeResearch.body.research_context_ref,'1:0');
+  assert.equal(wholeResearch.body.research_record.glossary_version,'arabic-grammar-bn-v1');
+  assert.equal(wholeResearch.body.knowledge_gate.allowed,true);
+  assert.match(wholeResearch.body.answer,/শব্দভিত্তিক বিশ্লেষণ/);
+  assert.match(wholeResearch.body.answer,/সপ্তম আয়াত/);
+  assert.match(wholeResearch.body.answer,/مفعول به — উচ্চারণ: মাফউল বিহি — অর্থ: ক্রিয়ার সরাসরি কর্ম/);
+  assert.equal(modelCalls,0,'whole-surah stored research must not call a model');
+
   const readerResponse=await entry.fetch(new Request('https://worker.test/reader/translation/1',{method:'GET'}),{});
   const readerBody=await readerResponse.json();
   assert.equal(readerResponse.status,410,'external reader proxy must be disabled');
