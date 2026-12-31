@@ -169,14 +169,14 @@ function aqrBuildIntentChoices(raw){
  const clipped=clean.length>150?clean.slice(0,147)+'…':clean;
  const isQuran=/(কুরআন|কোরআন|সূরা|সুরা|আয়াত|আয়াত|আরবি|qur['’]?an|surah|ayat|verse|আরবি শব্দ)/i.test(clean);
  if(!isQuran)return [
-  {label:'আপনি কি কথাটির ব্যাখ্যা চান?',query:'আমার কথার উদ্দেশ্য: “'+clipped+'”। আপনি কি এটি সহজ ভাষায় ব্যাখ্যা করবেন? প্রয়োজনীয় তথ্য না থাকলে অনুমান করবেন না।'},
-  {label:'আপনি কি সংক্ষিপ্ত সারাংশ চান?',query:'আমার কথার উদ্দেশ্য: “'+clipped+'”। আপনি কি এই বিষয়টির মূল কথা সংক্ষেপে সাজিয়ে দেবেন?'},
-  {label:'আপনি কি করণীয় বা পদ্ধতি জানতে চান?',query:'আমার কথার উদ্দেশ্য: “'+clipped+'”। আপনি কি এ বিষয়ে করণীয় বা ধাপে ধাপে পদ্ধতি বুঝিয়ে দেবেন?'}
+  {label:'এটি সহজ ভাষায় ব্যাখ্যা করুন',query:clipped+' সহজ ভাষায় ব্যাখ্যা করুন'},
+  {label:'সংক্ষিপ্ত সারাংশ দিন',query:clipped+' সংক্ষেপে বুঝিয়ে দিন'},
+  {label:'করণীয় বা পদ্ধতি বলুন',query:clipped+'—এ বিষয়ে করণীয় বা পদ্ধতি কী?'}
  ];
  return [
-  {label:'প্রকল্পে সংরক্ষিত তথ্য খুঁজুন',query:'আমার কথার উদ্দেশ্য হলো: “'+clipped+'”। এই বিষয়ে প্রকল্পের ডেটাবেজে সংরক্ষিত গবেষণা বা তথ্য থাকলে শুধু সেটি দেখান। না থাকলে স্পষ্টভাবে বলুন যে রেকর্ড নেই।'},
-  {label:'শব্দ, ধাতু ও ব্যাকরণ বিশ্লেষণ',query:'আমার কথার উদ্দেশ্য কি “'+clipped+'” বিষয়ে শব্দার্থ, বাংলা উচ্চারণ, ধাতু, শব্দরূপ ও ব্যাকরণগত বিশ্লেষণ? প্রকল্পের সংরক্ষিত রেকর্ডে যা আছে শুধু তা দেখান; অনুপস্থিত তথ্য অনুমান করবেন না।'},
-  {label:'বাংলা অর্থ বা অনুবাদ জানতে চাই',query:'আমার কথার উদ্দেশ্য কি “'+clipped+'” বিষয়ে বাংলা অর্থ বা অনুবাদ জানা? প্রকল্পের ডেটাবেজে সংরক্ষিত অনুবাদ থাকলে শুধু সেটি দেখান; না থাকলে উত্তর দেবেন না।'}
+  {label:'প্রকল্পে সংরক্ষিত তথ্য',query:clipped+' — প্রকল্পের ডেটাবেজে সংরক্ষিত তথ্য দেখান'},
+  {label:'শব্দ, ধাতু ও ব্যাকরণ বিশ্লেষণ',query:clipped+' — শব্দ, ধাতু ও ব্যাকরণ বিশ্লেষণ করুন'},
+  {label:'বাংলা অর্থ বা অনুবাদ',query:clipped+' — বাংলা অর্থ বা অনুবাদ দেখান'}
  ];
 }
 function aqrNeedsClarification(q){
@@ -199,9 +199,8 @@ function aqrShowIntentChoices(raw){
  panel.innerHTML='';
  aqrBuildIntentChoices(raw).forEach(choice=>{
   const button=document.createElement('button');button.type='button';button.className='aqr-intent-choice';
-  const simple=choice.query.replace(/^আমার কথার উদ্দেশ্য(?: হলো| কি):?\s*[“"]?/,'').replace(/[”"]?।.*$/,'').trim();
-  button.textContent=simple||choice.label;
-  button.setAttribute('aria-label',button.textContent);
+  button.textContent=choice.label;
+  button.setAttribute('aria-label',choice.label);
   button.addEventListener('click',()=>{panel.hidden=true;panel.innerHTML='';document.getElementById('prompt').value='';sendQuestion(choice.query)});
   panel.appendChild(button);
  });
