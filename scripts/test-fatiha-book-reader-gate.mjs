@@ -13,7 +13,7 @@ assert.match(singleAyahOutput,/বাংলা উচ্চারণ: ইহদ�
 assert.match(singleAyahOutput,/বাংলা অনুবাদের AI-প্রস্তাব: আমাদের সঠিক পথ দেখাও।/);
 assert.match(singleAyahOutput,/مفعول به — উচ্চারণ: মাফউল বিহি — অর্থ: ক্রিয়ার সরাসরি কর্ম/);
 assert.match(singleAyahOutput,/مجرور — উচ্চারণ: মাজরুর — অর্থ: কাসরা-যুক্ত পদ/);
-assert.doesNotMatch(singleAyahOutput,/Lemma:|Root:|Confidence:/);
+assert.doesNotMatch(singleAyahOutput,/Lemma:|Root:|Confidence:|object pronoun|relative pronoun|HIGH|DISPUTED/);
 assert.equal(renderStoredAiResearchAyah({...pronunciationFixture,proposed_pronunciation_bn:''},grammarGlossary),'','missing pronunciation must fail closed');
 assert.equal(renderStoredAiResearchAyah({...pronunciationFixture,pronunciation_status:'PENDING'},grammarGlossary),'','non-provisional pronunciation must fail closed');
 
