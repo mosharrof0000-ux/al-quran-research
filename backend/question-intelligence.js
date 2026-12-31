@@ -37,7 +37,7 @@ export function classifyStoredQuestion(message) {
   else if (/(?:আরবি\s*)?(?:হরফ|বর্ণ|অক্ষর)\s*(?:কয়টি|কয়টি|কত|সংখ্যা|গণনা)|(?:কয়টি|কয়টি|কত)\s*(?:আরবি\s*)?(?:হরফ|বর্ণ|অক্ষর)|letter count/u.test(q)) intent = 'ARABIC_LETTER_COUNT';
   else if (/(?:শব্দভিত্তিক|শব্দ\s*ভিত্তিক|টেবিল|সারণি|table)/u.test(q)) intent = 'WORD_TABLE';
   else if (/(?:একই|একইরকম|একই রকম|পুনরাবৃত্ত|বারবার|কোন শব্দ.*(?:মিলে|একই)|concordance|repeated|frequency)/u.test(q)) intent = 'WORD_CONCORDANCE';
-  else if (/(?:সিরিয়াল|সিরিয়াল|ক্রম|সাজিয়ে|সাজিয়ে|বর্ণানুক্রম|alphabetical|sort)/u.test(q) && /শব্দ/u.test(q)) intent = 'SORTED_WORDS';
+  else if (/(?:সিরিয়াল|সিরিয়াল|ক্রম|সাজিয়ে|সাজিয়ে|বর্ণানুক্রম|alphabetical|sort)/u.test(q) && /শব্দ|শক্ত\\s*ভিত্তিক/u.test(q)) intent = 'SORTED_WORDS';
   else if (/(?:বিশ্লেষণ|গবেষণা|ব্যাকরণ|ধাতু|শব্দরূপ|রূপতত্ত্ব|ভাষাগত|ভাষাতাত্ত্বিক|analysis|research|grammar|morphology)/u.test(q)) intent = 'FULL_RESEARCH';
   else if (/(?:বাংলা\s*)?(?:অনুবাদ|তরজমা)|translation/u.test(q)) intent = 'TRANSLATION';
   else if (/(?:উচ্চারণ|পাঠ|pronunciation|transliteration)/u.test(q)) intent = 'PRONUNCIATION';
