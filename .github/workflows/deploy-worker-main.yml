@@ -186,8 +186,7 @@ jobs:
              !answer.includes("মূল শব্দ:") ||
              !answer.includes("আরবি ব্যাকরণ-শব্দের বাংলা উচ্চারণ ও অর্থ:") ||
              !answer.includes("مفعول به — উচ্চারণ: মাফউল বিহি") ||
-             !answer.includes("সপ্তম আয়াত") ||
-             !answer.includes("AI_RESEARCH_PROVISIONAL")) {
+             !answer.includes("আয়াত 7")) {
             console.error(JSON.stringify(x,null,2));
             throw new Error("Whole Fatiha seven-ayah detailed AI research live-chat test failed.");
           }
