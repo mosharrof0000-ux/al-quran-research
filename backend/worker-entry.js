@@ -148,8 +148,8 @@ function isFullFatihaReadingRequest(message){
  // A named single ayah must continue through the ordinary ayah route.
  if(/(?:১|1)\s*[:：/]\s*[১-৭1-7]|(?:প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠী?|সপ্তম)\s*(?:নং|নম্বর|নাম্বার)?\s*(?:আয়াত|আয়াত)|(?:আয়াত|আয়াত)\s*(?:(?:নং|নম্বর|নাম্বার)\s*)?[০-৯0-9]+|[০-৯0-9]+\s*(?:(?:নং|নম্বর|নাম্বার)\s*)?(?:তম|ষষ্ঠ|ষ্ঠ)?\s*(?:আয়াত|আয়াত)/.test(text))return false;
  if(/সম্পর্কে|বিষয়ে|বিষয়ে/.test(text)&&!/(?:পুরো|সম্পূর্ণ|সব\s*আয়াত|সাতটি|৭|7)/.test(text))return false;
- // Do not treat the generic verb "দিন" inside a single-ayah research request as a whole-surah cue.
- return /(?:পাঠ|দাও|দেখান|দেখাও|সম্পূর্ণ|পুরো|সাতটি|৭|7|সব\s*আয়াত|আয়াতগুলো)/.test(text);
+ // A generic "দিন" cue is safe here because explicit single-ayah references were excluded above.
+ return /(?:পাঠ|দিন|দাও|দেখান|দেখাও|সম্পূর্ণ|পুরো|সাতটি|৭|7|সব\s*আয়াত|আয়াতগুলো)/.test(text);
 }
 async function storedFatihaReaderResponse(message,mode,origin,env){
  // Explicit whole-surah research must use the versioned AI research records,
