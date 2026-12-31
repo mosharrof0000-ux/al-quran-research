@@ -63,9 +63,7 @@ try{
   assert.equal(approved.response.status,200);
   assert.equal(approved.body.provider,'test-model');
   assert.match(approved.body.answer,/প্রকল্পের সংরক্ষিত গবেষণা রেকর্ডে ফাতিহা বিষয়ে/);
-  assert.match(approved.body.answer,new RegExp(finding.replace(/[.*+?^${}()|[\\]\\]/g,'\\assert.equal(approved.body.answer,finding,'only the exact approved project finding may be returned');
-  assert.equal(approved.body.answer_format,'VERIFIED_PROJECT_QUOTES');
-  assert.equal(approved.body.knowledge_gate.reason,'EXACT_PROJECT_QUOTES');')),'the answer must include the exact approved evidence quote');
+  assert.ok(approved.body.answer.includes(finding),'the answer must include the exact approved evidence quote');
   assert.equal(approved.body.answer_format,'AI_GENERATED_FROM_PROJECT_RECORDS');
   assert.equal(approved.body.knowledge_gate.reason,'GROUNDED_PROJECT_EVIDENCE');
 
