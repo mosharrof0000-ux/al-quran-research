@@ -226,7 +226,7 @@ function isFullFatihaReadingRequest(message){
  const text=String(message||'').normalize('NFKC').toLowerCase();
  if(!/(?:সূরা|সুরা)\s*(?:আল[-\s]?)?ফাত(?:ি|ে)হা(?:র|কে|তে)?/.test(text))return false;
  // A named single ayah must continue through the ordinary ayah route.
- if(/(?:১|1)\s*[:：/]\s*[১-৭1-7]|(?:প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠী?|সপ্তম)\s*(?:নং|নম্বর)?\s*(?:আয়াত|আয়াত)|(?:আয়াত|আয়াত)\s*[০-৯0-9]|[০-৯0-9]+\s*(?:নম্বর|নং|নাম্বার)\s*(?:আয়াত|আয়াত)|[০-৯0-9]+\s*(?:তম|ষ্ঠ)?\s*আয়াত/.test(text))return false;
+ if(/(?:১|1)\s*[:：/]\s*[১-৭1-7]|(?:প্রথম|একটি|এক|দ্বিতীয়|দ্বিতীয়|দুই|তৃতীয়|তৃতীয়|তিন|চতুর্থ|চার|পঞ্চম|পাঁচ|ষষ্ঠী?|ছয়|ছয়|সপ্তম|সাত|১ম|২য়|২য়|৩য়|৩য়|৪র্থ|৫ম|৬ষ্ঠ|৭ম)\s*(?:নং|নম্বর|নাম্বার)?\s*(?:আয়াত|আয়াত)|(?:আয়াত|আয়াত)\s*[০-৯0-9]|[০-৯0-9]+\s*(?:নম্বর|নং|নাম্বার)\s*(?:আয়াত|আয়াত)|[০-৯0-9]+\s*(?:তম|ষ্ঠ)?\s*আয়াত/.test(text))return false;
  const asksWholeResearch=/(?:বিশ্লেষণ|গবেষণা|অনুবাদ|তরজমা|অর্থ|উচ্চারণ|ধাতু|ব্যাকরণ|research|analysis|translation|grammar|morphology|linguistic)/i.test(text);
  const directBookRequest=/(?:সূরা|সুরা)\s*(?:আল[-\s]?)?ফাত(?:ি|ে)হা(?:র|কে|তে)?\s*(?:পাঠ\s*)?(?:দিন|দাও|দেখান|দেখাও)?$/i.test(text);
  return asksWholeResearch||directBookRequest||/(?:পাঠ|সম্পূর্ণ|পুরো|সাতটি|৭|7|সব\s*আয়াত|আয়াতগুলো)/.test(text);
@@ -377,8 +377,9 @@ async function storedDatabaseQuestionResponse(message,mode,origin,env){
  const ayahs=verifiedSurahAyahs(surah);
  if(!ayahs)return projectOnlyRefusal(message,'INCOMPLETE_OR_UNVERIFIED_SURAH_TEXT',origin,mode);
  const name=surah.name_bn||surah.name_transliteration||loaded.target;
- let answer='',analysis=null,recordStatus='VERIFIED_STORED_TEXT';
+ let answer='',analysis=null,recordStatus='STORED_DATASET_ANALYTICS';
  if(query.intent==='SURAH_OVERVIEW'){
+  recordStatus='VERIFIED_STORED_TEXT';
   answer=renderStoredSurahOverview(surah,ayahs);
  }else if(query.intent==='AYAH_COUNT'){
   const result=analyzeStoredSurahAyahCount(surah);if(!result.ok)return projectOnlyRefusal(message,result.reason,origin,mode);

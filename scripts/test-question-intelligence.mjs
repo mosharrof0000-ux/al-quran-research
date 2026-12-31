@@ -10,6 +10,8 @@ const cases = [
   ['সূরা নাস', 'SURAH_OVERVIEW'],
   ['সুরা ফাতেহা 7 নম্বর আয়াত', 'AYAH_LOOKUP'],
   ['সুরা ফাতেহার ষষ্ঠ আয়াত', 'AYAH_LOOKUP'],
+  ['সুরা ফাতেহার ছয় নম্বর আয়াত', 'AYAH_LOOKUP'],
+  ['সুরা ফাতেহা সাত নম্বর আয়াত', 'AYAH_LOOKUP'],
   ['সুরা ফাতেহার সপ্তম আয়াত', 'AYAH_LOOKUP'],
   ['সুরা ফাতেহা 10 নম্বর আয়াত', 'AYAH_LOOKUP'],
   ['সুরা ফাতেহার কয়টি শব্দ', 'WORD_COUNT'],
@@ -28,6 +30,7 @@ for (const [question, intent] of cases) {
 }
 assert.equal(extractRequestedSurahName('সুরা ফাতেহার কয়টি শব্দ'), 'ফাতেহা');
 assert.equal(extractRequestedSurahName('সুরা ফাতেহার ষষ্ঠ আয়াত'), 'ফাতেহা');
+assert.equal(extractRequestedSurahName('সুরা ফাতেহার ছয় নম্বর আয়াত'), 'ফাতেহা');
 assert.equal(extractRequestedSurahName('সূরা আল-ফাতিহা সম্পর্কে তথ্য দিন'), 'আল-ফাতিহা');
 assert.equal(extractRequestedSurahName('সুরা নাস'), 'নাস');
 assert.equal(extractRequestedSurahName('Fatiha'), 'fatiha');
