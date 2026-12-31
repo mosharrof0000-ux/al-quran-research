@@ -139,11 +139,11 @@ function addMessage(text,type){
 }
 async function streamAiResponse(body,text,signal){
  const raw=String(text||'');body.innerHTML='';let partial='';
- for(const token of raw.split(/(\\s+)/)){
+ for(const token of raw.split(/(\s+)/)){
    if(signal?.aborted)throw new DOMException('Aborted','AbortError');
    partial+=token;body.innerHTML=markdownToSafeHtml(partial);
    const cursor=document.createElement('span');cursor.className='ai-stream-cursor';cursor.textContent='▋';body.appendChild(cursor);
-   boxScrollForStreaming(body);await new Promise(r=>setTimeout(r,/\\s+/.test(token)?28:24));
+   boxScrollForStreaming(body);await new Promise(r=>setTimeout(r,/\s+/.test(token)?28:24));
  }
  if(signal?.aborted)throw new DOMException('Aborted','AbortError');
  body.innerHTML=markdownToSafeHtml(raw);
