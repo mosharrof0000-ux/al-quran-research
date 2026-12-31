@@ -94,8 +94,8 @@ export function renderStoredAiResearchAyah(item, glossary=[]){
  const lines=[`আয়াত ${item.ayah_number||''}`,item.arabic_text||'',`বাংলা উচ্চারণ: ${item.proposed_pronunciation_bn}`,item.proposed_translation_bn?`কৃত্রিম বুদ্ধিমত্তার বাংলা অনুবাদ-প্রস্তাব: ${item.proposed_translation_bn}`:'',item.sentence_analysis_bn?`বাক্যগঠন: ${bengaliizeResearchText(item.sentence_analysis_bn)}`:'','শব্দভিত্তিক বিশ্লেষণ:'];
  for(const token of item.tokens){
   const roots=Array.isArray(token.root_candidates)&&token.root_candidates.length?token.root_candidates.join(' / '):'প্রযোজ্য নয়/নির্ধারিত নয়';
-  lines.push(`${token.position||''}. ${token.arabic||''} — ${token.gloss_bn||'অর্থ উল্লেখ নেই'}`);
-  lines.push(`   মূল শব্দ: ${token.lemma||'উল্লেখ নেই'} | ধাতু/মূল অক্ষর: ${roots} (অবস্থা: ${bengaliizeResearchText(token.root_status||'অনির্দিষ্ট')})`);
+  lines.push(`${token.position||''}. ${token.arabic||''} — উচ্চারণ: ${token.pronunciation_bn||'প্রকল্পের ডেটায় নেই'} — অর্থ: ${token.gloss_bn||'অর্থ উল্লেখ নেই'}`);
+  lines.push(`   মূল শব্দ: ${token.lemma||'উল্লেখ নেই'} — উচ্চারণ: ${token.lemma_pronunciation_bn||'প্রকল্পের ডেটায় নেই'} | ধাতু/মূল অক্ষর: ${roots}${token.root_pronunciation_bn?' — উচ্চারণ: '+token.root_pronunciation_bn:''} (অবস্থা: ${bengaliizeResearchText(token.root_status||'অনির্দিষ্ট')})`);
   if(token.morphology_bn)lines.push(`   শব্দের গঠন: ${bengaliizeResearchText(token.morphology_bn)}`);
   if(token.syntax_bn)lines.push(`   বাক্যে ভূমিকা: ${bengaliizeResearchText(token.syntax_bn)}`);
   if(token.confidence)lines.push(`   নিশ্চিততার মাত্রা: ${bengaliizeResearchText(token.confidence)}`);
@@ -190,7 +190,7 @@ async function storedFatihaReaderResponse(message,mode,origin,env){
   answer_format:'STORED_QURAN_BOOK_LAYOUT',
   knowledge_gate:{allowed:true,reason:'EXACT_STORED_PROJECT_RECORDS',external_fallback:false},
   dataset_version:data.dataset_version||null,
-  research_record:{record_id:'AI-RR-S001-FATIHA-001',version:2,status:'AI_RESEARCH_PROVISIONAL',source_file:'data/ai-research/fatiha-ai-research-v2.json'}
+  research_record:{record_id:'AI-RR-S001-FATIHA-001',version:stored[0]?.research?.version||null,status:'AI_RESEARCH_PROVISIONAL',source_file:'data/ai-research/fatiha-ai-research-v2.json',glossary_version:stored[0]?.research?.glossary_version||null}
  },200,origin);
 }
 
