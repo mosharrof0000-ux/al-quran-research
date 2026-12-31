@@ -14,6 +14,17 @@ for path in sorted((ROOT / "migrations").glob("*.sql")):
 
 db.executescript((ROOT / "database" / "pilot_fatiha_v0.1.sql").read_text(encoding="utf-8"))
 
+master_path = ROOT / "data" / "fatiha-master-v1.json"
+master = json.loads(master_path.read_text(encoding="utf-8"))
+if master.get("status") != "PILOT" or len(master.get("ayahs", [])) != 7:
+    raise SystemExit("FAIL first-party master dataset must contain all seven ayahs")
+db.execute("""
+INSERT OR IGNORE INTO master_dataset
+(dataset_version, status, source_file, dataset_json, created_at)
+VALUES (?, ?, ?, ?, ?)
+""", (master["dataset_version"], master["status"], "data/fatiha-master-v1.json",
+      json.dumps(master, ensure_ascii=False), "2026-12-31"))
+
 ai_path = ROOT / "data" / "ai-research" / "fatiha-ai-research-v2.json"
 ai = json.loads(ai_path.read_text(encoding="utf-8"))
 if ai.get("status") != "AI_RESEARCH_PROVISIONAL" or len(ai.get("ayahs", [])) != 7:
@@ -31,7 +42,7 @@ master_tables = [
     "morphology", "grammar_annotation", "syntax_relation", "meaning", "translation_edition",
     "translation", "evidence_source", "evidence_link", "research_claim", "analysis_variant",
     "data_release", "change_log", "metric_definition", "metric_run", "extension_registry",
-    "external_resource", "sync_state", "concept", "concept_relation", "ai_research_dataset",
+    "external_resource", "sync_state", "concept", "concept_relation", "ai_research_dataset", "master_dataset",
 ]
 existing = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
 missing_tables = sorted(set(master_tables) - existing)
@@ -57,7 +68,7 @@ policy = db.execute("SELECT value FROM project_meta WHERE key='research_mode'").
 if not policy or policy[0] != "AI_ONLY_LANGUAGE_BASED":
     raise SystemExit("FAIL project research policy metadata")
 schema_version = db.execute("SELECT value FROM project_meta WHERE key='schema_version'").fetchone()
-if not schema_version or schema_version[0] != "1.3":
+if not schema_version or schema_version[0] != "1.4":
     raise SystemExit("FAIL project schema version metadata")
 
 checks = {
@@ -102,6 +113,10 @@ if db.execute("SELECT COUNT(*) FROM source").fetchone()[0] != 0:
     raise SystemExit("FAIL: external reference source records must not be seeded into the project database")
 if db.execute("SELECT COUNT(*) FROM evidence_source").fetchone()[0] != 0:
     raise SystemExit("FAIL: external evidence sources must not be imported into the project database")
+master_row = db.execute("SELECT status, dataset_json FROM master_dataset WHERE dataset_version=?",
+                        (master["dataset_version"],)).fetchone()
+if not master_row or master_row[0] != "PILOT" or len(json.loads(master_row[1]).get("ayahs", [])) != 7:
+    raise SystemExit("FAIL first-party master dataset missing or incomplete")
 ai_row = db.execute("SELECT status, dataset_json FROM ai_research_dataset WHERE record_id=? AND version=?",
                     (ai["record_id"], ai["version"])).fetchone()
 if not ai_row or ai_row[0] != "AI_RESEARCH_PROVISIONAL":
@@ -109,6 +124,7 @@ if not ai_row or ai_row[0] != "AI_RESEARCH_PROVISIONAL":
 if len(json.loads(ai_row[1]).get("ayahs", [])) != 7:
     raise SystemExit("FAIL AI research D1 payload must contain all seven ayahs")
 
+print("PASS first-party master dataset: 7 ayahs")
 print("PASS AI research dataset: 7 provisional ayahs")
 print("PASS foreign_key_check")
 print("PASS Research API joins")
