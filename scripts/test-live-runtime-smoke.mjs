@@ -63,10 +63,9 @@ async function main() {
   assert.ok(html.length > 100, 'Live Pages HTML response is unexpectedly short');
   console.log('PASS Live Pages: HTTP 200 and HTML document received');
 
-  // This exact prompt is handled by the deployed Worker’s verified-project-data
-  // branch before any Gemini/Cloudflare-AI call. This is a real, non-mock HTTP
-  // round-trip without consuming model-provider quota.
-  const message = 'সূরা ফাতিহা ১ নম্বর আয়াতের প্রতিটি শব্দের মূল ধাতু ও ব্যাকরণ বিশ্লেষণ দিন';
+  // This exact prompt resolves to the stored provisional research record.
+  // The Worker must return the D1-backed record and block all model fallback.
+  const message = 'সূরা ১ আয়াত ২-এর শব্দ, ধাতু, রূপতত্ত্ব, ব্যাকরণ ও আক্ষরিক বাংলা অর্থ ভাষাতাত্ত্বিকভাবে বিশ্লেষণ করুন';
   const chat = await fetchBounded(WORKER, {
     method: 'POST',
     headers: {
@@ -77,11 +76,15 @@ async function main() {
   }, 'Verified Bengali chat round-trip');
   assert.equal(chat.status, 200, `Bengali chat HTTP status was ${chat.status}`);
   const chatBody = await chat.json();
-  assert.equal(chatBody.provider, 'verified-project-data', 'Expected deterministic verified-data route; no model call is permitted in this smoke test');
-  assert.equal(chatBody.language, 'bn');
-  assert.ok(typeof chatBody.answer === 'string' && chatBody.answer.includes(VERIFIED_ARABIC), 'Answer must contain the exact verified Arabic fixture');
-  assert.ok(chatBody.answer.includes('বাংলা উচ্চারণ'), 'Answer must include Bengali word-analysis fields');
-  console.log('PASS live Bengali chat round-trip: verified-project-data route; provider call avoided');
+  assert.equal(chatBody.provider, 'project-ai-research-record', 'Expected exact stored project research record');
+  assert.equal(chatBody.answer_format, 'AI_RESEARCH_PROVISIONAL');
+  assert.equal(chatBody.knowledge_gate?.reason, 'EXACT_STORED_PROJECT_RECORD');
+  assert.equal(chatBody.knowledge_gate?.external_fallback, false);
+  assert.equal(chatBody.model_answer_blocked, true);
+  assert.equal(chatBody.research_context_ref, '1:2');
+  assert.equal(chatBody.research_record?.status, 'AI_RESEARCH_PROVISIONAL');
+  assert.ok(typeof chatBody.answer === 'string' && chatBody.answer.trim().length > 0, 'Stored research answer must be non-empty');
+  console.log('PASS live Bengali chat round-trip: exact D1 research record; model fallback blocked');
   console.log('RESULT: 5/5 live runtime smoke checks passed');
 }
 
