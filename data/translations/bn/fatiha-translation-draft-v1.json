@@ -1,0 +1,130 @@
+{
+  "dataset": "al-quran-research",
+  "schema_version": "1.0",
+  "translation_id": "BN-S001-DRAFT-001",
+  "translation_version": "1.0.0-draft",
+  "language": "bn",
+  "language_name": "বাংলা",
+  "source_dataset": "data/fatiha-master-v1.json",
+  "source_dataset_version": "2026-09-04-fatiha-master-v1",
+  "surah_id": "S001",
+  "surah_name_bn": "সূরা ফাতিহা",
+  "status": "DRAFT_UNREVIEWED",
+  "translation_policy": {
+    "original_arabic_must_remain_unchanged": true,
+    "translation_is_original_project_draft": true,
+    "copy_external_published_translation": false,
+    "ai_output_auto_verified": false,
+    "publish_requires_human_review": true,
+    "sectarian_interpretation": false,
+    "ambiguity_must_be_recorded": true,
+    "meaning_first_natural_bengali": true
+  },
+  "translator_note_bn": "এটি প্রকল্পের নিজস্ব বাংলা অনুবাদের প্রাথমিক কর্মখসড়া। কোনো প্রকাশিত বাংলা অনুবাদ থেকে অনুলিপি করা হয়নি। অর্থ, শব্দচয়ন, আরবি ব্যাকরণ এবং পাঠ-সংস্করণ মানব পর্যালোচনায় যাচাই না হওয়া পর্যন্ত একে চূড়ান্ত বা VERIFIED বলা যাবে না।",
+  "ayahs": [
+    {
+      "ayah_id": "S001-A001",
+      "ayah_number": 1,
+      "arabic_text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+      "translation_bn": "আল্লাহর নামে—যিনি পরম করুণাময়, অতি দয়ালু।",
+      "status": "DRAFT_UNREVIEWED",
+      "translation_notes_bn": [
+        "بِسْمِ: ‘নামে’—আরবি بِـ অব্যয়ের অর্থগত সম্পর্ক বাংলা বাক্যে স্বাভাবিকভাবে প্রকাশ করা হয়েছে।",
+        "الرَّحْمَٰنِ ও الرَّحِيمِ—দুটি গুণবাচক নামের পার্থক্য বজায় রাখতে ‘পরম করুণাময়’ ও ‘অতি দয়ালু’ ব্যবহার করা হয়েছে; এই বাংলা জোড়াটি পর্যালোচনাযোগ্য।"
+      ],
+      "review_flags": ["DIVINE_NAME_RENDERING", "BENGALI_STYLE"]
+    },
+    {
+      "ayah_id": "S001-A002",
+      "ayah_number": 2,
+      "arabic_text": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+      "translation_bn": "সমস্ত প্রশংসা আল্লাহরই, যিনি সকল সৃষ্টিজগতের প্রতিপালক।",
+      "status": "DRAFT_UNREVIEWED",
+      "translation_notes_bn": [
+        "الْحَمْدُ-এ প্রশংসার ব্যাপকতা বোঝাতে ‘সমস্ত প্রশংসা’ রাখা হয়েছে।",
+        "رَبِّ শব্দের ‘প্রতিপালক’ অর্থে পালন, লালন ও কর্তৃত্বের দিক আছে; ‘সৃষ্টিজগত’ الْعَالَمِينَ-এর একটি প্রচলিত অর্থব্যাখ্যামূলক বাংলা রূপ।"
+      ],
+      "review_flags": ["HAMD_SEMANTICS", "RABB_SEMANTICS", "ALAMIN_RENDERING"]
+    },
+    {
+      "ayah_id": "S001-A003",
+      "ayah_number": 3,
+      "arabic_text": "الرَّحْمَٰنِ الرَّحِيمِ",
+      "translation_bn": "যিনি পরম করুণাময়, অতি দয়ালু।",
+      "status": "DRAFT_UNREVIEWED",
+      "translation_notes_bn": [
+        "আগের আয়াতের ‘সকল সৃষ্টিজগতের প্রতিপালক’ বর্ণনার সঙ্গে বাক্যগত সংযোগ ধরে ‘যিনি’ যোগ করা হয়েছে; আরবিতে এখানে আলাদা করে ‘যিনি’ শব্দ নেই।",
+        "বিকল্প আক্ষরিক বিন্যাস: ‘পরম করুণাময়, অতি দয়ালু।’"
+      ],
+      "review_flags": ["ELLIPSIS_AND_SYNTAX", "DIVINE_NAME_RENDERING"]
+    },
+    {
+      "ayah_id": "S001-A004",
+      "ayah_number": 4,
+      "arabic_text": "مَالِكِ يَوْمِ الدِّينِ",
+      "translation_bn": "প্রতিদান দিবসের অধিপতি।",
+      "status": "DRAFT_UNREVIEWED",
+      "translation_notes_bn": [
+        "مَالِكِ-কে ‘অধিপতি’ করা হয়েছে; ‘মালিক’ বা ‘মালিক/অধিকারী’ও বিবেচ্য বাংলা রূপ।",
+        "يَوْمِ الدِّينِ-কে ‘প্রতিদান দিবস’ বলা হয়েছে; ‘বিচার দিবস’ বিকল্প হিসেবে পর্যালোচনা করা প্রয়োজন।",
+        "এখানে আরবি পাঠে مَالِكِ রয়েছে; পাঠভেদ ও কিরাআত-সংক্রান্ত আলোচনা এই অনুবাদ-খসড়ায় নিষ্পত্তি করা হয়নি।"
+      ],
+      "review_flags": ["MALIK_RENDERING", "YAWM_AL_DIN_RENDERING", "QIRAAT_SCOPE"]
+    },
+    {
+      "ayah_id": "S001-A005",
+      "ayah_number": 5,
+      "arabic_text": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+      "translation_bn": "আমরা কেবল তোমারই ইবাদত করি এবং কেবল তোমারই সাহায্য প্রার্থনা করি।",
+      "status": "DRAFT_UNREVIEWED",
+      "translation_notes_bn": [
+        "إِيَّاكَ-এর বাক্যের শুরুতে আসা একান্ততা/সীমাবদ্ধতার জোর বোঝাতে ‘কেবল ... তোমারই’ রাখা হয়েছে।",
+        "نَعْبُدُ-কে ‘ইবাদত করি’ রাখা হয়েছে; ‘উপাসনা করি’ বিকল্পটি বাংলা পাঠকের বোধগম্যতার আলোকে পর্যালোচনাযোগ্য।",
+        "نَسْتَعِينُ-এ সাহায্য চাওয়ার অর্থটি ‘সাহায্য প্রার্থনা করি’ দিয়ে প্রকাশ করা হয়েছে।"
+      ],
+      "review_flags": ["EXCLUSIVITY_EMPHASIS", "IBADAH_RENDERING", "ISTIANAH_RENDERING"]
+    },
+    {
+      "ayah_id": "S001-A006",
+      "ayah_number": 6,
+      "arabic_text": "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",
+      "translation_bn": "আমাদের সরল-সঠিক পথ দেখাও।",
+      "status": "DRAFT_UNREVIEWED",
+      "translation_notes_bn": [
+        "اهْدِنَا একটি আদেশসূচক প্রার্থনা; ‘আমাদের পথ দেখাও’ সরাসরি রূপ।",
+        "الصِّرَاطَ الْمُسْتَقِيمَ-এর জন্য ‘সরল-সঠিক পথ’ রাখা হয়েছে; ‘সোজা পথ’ ও ‘সঠিক পথ’—দুটি দিকের ভারসাম্য মানব পর্যালোচনায় নির্ধারণ করতে হবে।"
+      ],
+      "review_flags": ["HIDAYAH_RENDERING", "SIRAT_MUSTAQIM_RENDERING"]
+    },
+    {
+      "ayah_id": "S001-A007",
+      "ayah_number": 7,
+      "arabic_text": "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",
+      "translation_bn": "তাদের পথ, যাদের তুমি অনুগ্রহ দান করেছ; তাদের পথ নয়, যাদের ওপর ক্রোধ নেমে এসেছে, আর নয় পথভ্রষ্টদের পথ।",
+      "status": "DRAFT_UNREVIEWED",
+      "translation_notes_bn": [
+        "أَنْعَمْتَ عَلَيْهِمْ-এ অনুগ্রহ দানের অর্থ সরাসরি রাখা হয়েছে।",
+        "الْمَغْضُوبِ عَلَيْهِمْ একটি কর্মবাচ্য/কর্তৃবাচ্য-নিরপেক্ষ বর্ণনা; ‘যাদের ওপর ক্রোধ নেমে এসেছে’ দিয়ে তা প্রকাশ করা হয়েছে।",
+        "الضَّالِّينَ-কে ‘পথভ্রষ্ট’ করা হয়েছে। এই আয়াতে কোনো নির্দিষ্ট ঐতিহাসিক বা সম্প্রদায়গত পরিচয় অনুবাদের মধ্যে যোগ করা হয়নি; তাফসিরভিত্তিক আলোচনা আলাদা গবেষণা-রেকর্ডে থাকবে।"
+      ],
+      "review_flags": ["ANAMTA_RENDERING", "MAGHDUB_RENDERING", "DALLIN_RENDERING", "TAFSIR_SEPARATION"]
+    }
+  ],
+  "review": {
+    "human_review_status": "NOT_STARTED",
+    "arabic_source_crosscheck": "PENDING",
+    "grammar_review": "PENDING",
+    "lexical_review": "PENDING",
+    "bengali_readability_review": "PENDING",
+    "independent_reviewer": "PENDING",
+    "approval_status": "NOT_APPROVED",
+    "approved_by": null,
+    "approved_at": null
+  },
+  "change_policy": {
+    "do_not_overwrite_source_arabic": true,
+    "edits_create_new_version": true,
+    "retain_previous_drafts": true,
+    "publish_only_after_explicit_approval": true
+  }
+}
