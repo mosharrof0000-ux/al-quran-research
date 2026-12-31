@@ -21,3 +21,10 @@ The production chat server may answer only from project-owned, approved, scope-m
 ## Operational notes
 - This branch contains code and tests only. It does not deploy the Worker, change secrets, alter D1/R2, or modify `main`.
 - Production promotion requires successful repository checks and explicit approval.
+
+## Output-level boundary
+- The model must return only a JSON array of verbatim evidence quotes.
+- The server extracts only fields allowed for the requested evidence type: verified Arabic text, verified translation fields, verified analysis fields, or findings from fully VERIFIED memory records.
+- Every returned quote must be an exact substring of that approved evidence corpus. Paraphrases, new claims, unsupported explanations, malformed output, and quotes from pending fields are rejected.
+- The user receives only the exact verified source fragments; no model-generated connective explanation is returned.
+- Non-verified memory records are removed from the model prompt entirely.
