@@ -17,6 +17,9 @@ CREATE TABLE IF NOT EXISTS ai_research_dataset (
 CREATE INDEX IF NOT EXISTS idx_ai_research_scope
   ON ai_research_dataset(scope_surah_number, status, version);
 
+UPDATE dataset_release SET schema_version='1.2';
+UPDATE api_schema_version SET schema_version='1.2' WHERE api_version='1.1';
+
 INSERT OR IGNORE INTO schema_migrations(version, applied_at, description)
 VALUES ('1.2', '2026-12-31', 'Versioned AI-only provisional research dataset storage');
 
