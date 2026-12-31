@@ -110,9 +110,22 @@ export function buildStoredWordConcordance(tokenAnalysis) {
   }
   const repeated = [...groups.values()].filter(x => x.occurrences.length > 1)
     .sort((a, b) => b.occurrences.length - a.occurrences.length || a.word.localeCompare(b.word, 'ar'));
-  return { ok: true, groups: repeated, unique_word_count: groups.size,
-    repeated_word_types: repeated.length, status: 'AI_RESEARCH_PROVISIONAL',
-    method: 'সংরক্ষিত AI গবেষণা-রেকর্ডের শব্দ-একক থেকে হরকত বাদ দিয়ে একই লিখিত শব্দের পুনরাবৃত্তি মেলানো হয়েছে; lemma-ভিত্তিক মিল আলাদা বিশ্লেষণ।' };
+  const lemmas = new Map();
+  for (const token of tokenAnalysis.tokens) {
+    if (!token.lemma) continue;
+    const key = String(token.lemma).normalize('NFKC').replace(/[ًٌٍَُِّْٰـ]/g, '');
+    if (!lemmas.has(key)) lemmas.set(key, { lemma: token.lemma, forms: new Set(), occurrences: [] });
+    const group = lemmas.get(key);
+    group.forms.add(token.arabic);
+    group.occurrences.push({ ayah_number: token.ayah_number, position: token.position });
+  }
+  const repeatedLemmas = [...lemmas.values()].filter(x => x.occurrences.length > 1)
+    .map(x => ({ lemma: x.lemma, forms: [...x.forms], occurrences: x.occurrences }))
+    .sort((a, b) => b.occurrences.length - a.occurrences.length || a.lemma.localeCompare(b.lemma, 'ar'));
+  return { ok: true, groups: repeated, lemma_groups: repeatedLemmas, unique_word_count: groups.size,
+    repeated_word_types: repeated.length, repeated_lemma_types: repeatedLemmas.length,
+    status: 'AI_RESEARCH_PROVISIONAL',
+    method: 'সংরক্ষিত AI গবেষণা-রেকর্ডের শব্দ-একক থেকে হরকত বাদ দিয়ে একই লিখিত শব্দ মেলানো হয়েছে; পাশাপাশি একই lemma-তে চিহ্নিত ভিন্ন শব্দরূপ আলাদা গোষ্ঠীতে দেখানো হয়েছে।' };
 }
 
 export function renderStoredSurahOverview(surah, ayahs) {
