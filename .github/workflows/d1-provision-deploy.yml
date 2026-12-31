@@ -30,8 +30,11 @@ jobs:
         with:
           node-version: 22
 
-      - name: Validate migration and seed chain in disposable SQLite
-        run: python3 scripts/test-d1-migrations.py
+      - name: Validate migration, seed and API contracts before remote changes
+        run: |
+          set -euo pipefail
+          python3 scripts/test-d1-migrations.py
+          node scripts/test-research-api-contract.mjs
 
       - name: Normalize and validate Cloudflare token
         shell: bash
@@ -74,7 +77,6 @@ jobs:
 
       - name: Generate D1-bound Wrangler config
         run: node scripts/prepare-d1-wrangler-config.mjs
-          node scripts/test-research-api-contract.mjs
 
       - name: Apply D1 migrations
         working-directory: backend
