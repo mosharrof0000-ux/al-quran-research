@@ -907,6 +907,60 @@
       "pronunciation_bn": "নাফি",
       "meaning_bn": "নাকরণ; কোনো কাজ বা বক্তব্য অস্বীকার করা।",
       "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "فَعْلَان",
+      "pronunciation_bn": "ফা'লান",
+      "meaning_bn": "আরবি শব্দগঠনের একটি ছাঁচ; অনেক সময় প্রবল বা ব্যাপক গুণ বোঝানো বিশেষণ তৈরি করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "فَعِيل",
+      "pronunciation_bn": "ফা'ঈল",
+      "meaning_bn": "আরবি শব্দগঠনের একটি ছাঁচ; গুণ বা বৈশিষ্ট্য বোঝানো বিশেষণ তৈরি করতে পারে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "اِسْتَفْعَلَ",
+      "pronunciation_bn": "ইস্তাফ'আলা",
+      "meaning_bn": "দশম ক্রিয়ারূপের অতীতকালের ছাঁচ; মূল ধাতুর সঙ্গে অতিরিক্ত অক্ষর যোগ করে নতুন অর্থ তৈরি করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "اسم عَلَم",
+      "pronunciation_bn": "ইসমে আলাম",
+      "meaning_bn": "বিশেষ নাম; নির্দিষ্ট ব্যক্তি, স্থান বা সত্তাকে চিহ্নিত করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "فعل أمر",
+      "pronunciation_bn": "ফি'লু আমর",
+      "meaning_bn": "আদেশসূচক ক্রিয়া; কাউকে কোনো কাজ করতে বলা বোঝায়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "فعل ماضٍ",
+      "pronunciation_bn": "ফি'ল মাদি",
+      "meaning_bn": "অতীতকালের ক্রিয়া; সম্পন্ন কাজ বা ঘটনা বোঝায়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "اسم فاعل",
+      "pronunciation_bn": "ইসমে ফা'ইল",
+      "meaning_bn": "কাজ সম্পাদনকারী বা কর্তার বৈশিষ্ট্য বোঝানো শব্দরূপ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "اسم مفعول",
+      "pronunciation_bn": "ইসমে মাফউল",
+      "meaning_bn": "যার ওপর কাজ সংঘটিত হয়েছে, তাকে বোঝানো শব্দরূপ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "وزن",
+      "pronunciation_bn": "ওজন",
+      "meaning_bn": "শব্দের গঠন-ছাঁচ; মূল অক্ষরের সঙ্গে অতিরিক্ত অক্ষরের বিন্যাস বোঝায়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
     }
   ]
 }
