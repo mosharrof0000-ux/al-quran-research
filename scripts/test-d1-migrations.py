@@ -42,7 +42,7 @@ master_tables = [
     "morphology", "grammar_annotation", "syntax_relation", "meaning", "translation_edition",
     "translation", "evidence_source", "evidence_link", "research_claim", "analysis_variant",
     "data_release", "change_log", "metric_definition", "metric_run", "extension_registry",
-    "external_resource", "sync_state", "concept", "concept_relation", "ai_research_dataset", "master_dataset",
+    "external_resource", "sync_state", "concept", "concept_relation", "ai_research_dataset", "master_dataset", "ai_learning_pattern",
 ]
 existing = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
 missing_tables = sorted(set(master_tables) - existing)
@@ -68,7 +68,7 @@ policy = db.execute("SELECT value FROM project_meta WHERE key='research_mode'").
 if not policy or policy[0] != "AI_ONLY_LANGUAGE_BASED":
     raise SystemExit("FAIL project research policy metadata")
 schema_version = db.execute("SELECT value FROM project_meta WHERE key='schema_version'").fetchone()
-if not schema_version or schema_version[0] != "1.4":
+if not schema_version or schema_version[0] != "1.5":
     raise SystemExit("FAIL project schema version metadata")
 
 checks = {
