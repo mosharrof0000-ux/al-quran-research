@@ -107,4 +107,17 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
       }
     }
   }
-  const gemini=await directGemini(request,env,origin);if(gemini)return gemini;const response=await worker.fetch(request.clone(),env,ctx);if(response.status<500)return response;const recovery=await recoverChat(request.clone(),env);if(recovery)return recovery;return response;}};
+  const gemini=await directGemini(request,env,origin);if(gemini)return gemini;
+  // Never fall through to context-free legacy/recovery models for conversational answers.
+  if(request.method==='POST'){
+    let fallbackBody=null;try{fallbackBody=await request.clone().json();}catch{}
+    if(fallbackBody?.message&&String(fallbackBody?.mode||'general')!=='voice'){
+      return json({
+        answer:'প্রকল্পের অনুমোদিত তথ্য পাওয়া গেলেও নিরাপদ উত্তর-সেবা বর্তমানে উপলব্ধ নয়। তাই কোনো বিকল্প AI দিয়ে উত্তর তৈরি করা হয়নি।',
+        mode:String(fallbackBody?.mode||'general'),language:'bn',
+        provider:'project-knowledge-gate',model_answer_blocked:true,
+        knowledge_gate:{allowed:false,reason:'APPROVED_EVIDENCE_PROVIDER_UNAVAILABLE',evidence_refs:[]}
+      },503,origin);
+    }
+  }
+  const response=await worker.fetch(request.clone(),env,ctx);if(response.status<500)return response;const recovery=await recoverChat(request.clone(),env);if(recovery)return recovery;return response;}};
