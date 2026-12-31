@@ -14,7 +14,7 @@ export function parseAyahReference(message) {
     .replace(/[০-৯]/g, ch => String('০১২৩৪৫৬৭৮৯'.indexOf(ch)))
     .replace(/[–—]/g, '-')
     .replace(/[ًٌٍَُِّْٰٱ]/g, '')
-    .replace(/[.,!?;:()[\]{}"'`]/g, ' ')
+    .replace(/[!?;()[\]{}"'`]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
