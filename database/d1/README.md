@@ -47,11 +47,11 @@ Every production Worker deployment workflow must generate `backend/.wrangler-d1.
 
 ## Production activation
 
-1. Create a Cloudflare D1 database.
-2. Add its binding as `DB` to `backend/wrangler.jsonc`.
-3. Apply the schema/migrations remotely with Wrangler.
-4. Load the pilot seed.
-5. Run API smoke tests.
-6. Only then switch the production API to D1-first mode.
+1. Run the guarded `D1 Provision and Deploy` GitHub Actions workflow.
+2. The workflow creates/finds the Cloudflare D1 database and applies migrations 001–006.
+3. It loads the Fatiha pilot, first-party master dataset, and provisional AI research dataset.
+4. It validates schema version 1.4, master-table coverage, foreign keys, and all seven ayah/research API records.
+5. It generates a temporary D1-bound Wrangler config and deploys the Worker.
+6. Later Worker deployments must pass the D1 readiness check before deploying.
 
 Cloudflare recommends using D1 bindings and versioned migrations for Worker applications.
