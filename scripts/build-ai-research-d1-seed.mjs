@@ -9,6 +9,8 @@ if (data.status !== 'AI_RESEARCH_PROVISIONAL') throw new Error('AI research data
 if (!data.record_id || !Number.isInteger(data.version) || data.version < 1) throw new Error('Missing stable record ID/version.');
 if (!Number.isInteger(data.scope?.surah_number) || !data.scope?.dataset_version) throw new Error('Missing dataset scope/version.');
 if (!Array.isArray(data.ayahs) || data.ayahs.length !== Number(data.scope.ayah_count)) throw new Error('AI research ayah count does not match declared scope.');
+if (data.glossary_version !== 'arabic-grammar-bn-v1' || !Array.isArray(data.arabic_grammar_glossary_bn) || data.arabic_grammar_glossary_bn.length < 40) throw new Error('Bengali Arabic grammar glossary is missing or incomplete.');
+for (const term of data.arabic_grammar_glossary_bn) if (!term.term_ar || !term.pronunciation_bn || !term.meaning_bn || term.status !== 'AI_RESEARCH_PROVISIONAL') throw new Error('Every Arabic grammar term must have Arabic text, Bengali pronunciation, Bengali meaning and provisional status.');
 const seen = new Set();
 for (const ayah of data.ayahs) {
   if (!ayah.ayah_id || !Number.isInteger(ayah.ayah_number) || !ayah.arabic_text || ayah.status === 'VERIFIED') {
