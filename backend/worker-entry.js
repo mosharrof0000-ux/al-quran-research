@@ -55,6 +55,7 @@ async function diagnostic(request,env){
 
 
 function normalizeArabicTerm(value){return String(value||'').normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670\\u0640]/g,'').replace(/أ|إ|آ/g,'ا').trim();}
+function normalizeArabicTerm(value){return String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/أ|إ|آ/g,'ا').trim();}
 function bengaliizeResearchText(value){
  return String(value||'')
   .replace(/object pronoun/gi,'কর্মবাচক সর্বনাম')
@@ -91,7 +92,7 @@ export function renderStoredAiResearchAyah(item, glossary=[]){
  if(!item||item.status!=='AI_RESEARCH_PROVISIONAL'||!Array.isArray(item.tokens)||!item.tokens.length)return '';
  if(typeof item.proposed_pronunciation_bn!=='string'||!item.proposed_pronunciation_bn.trim()||item.pronunciation_status!=='AI_RESEARCH_PROVISIONAL')return '';
  const terms=matchingArabicGrammarTerms(item,glossary);
- const lines=[`আয়াত ${item.ayah_number||''}`,item.arabic_text||'',`বাংলা উচ্চারণ: ${item.proposed_pronunciation_bn}`,item.proposed_translation_bn?`বাংলা অনুবাদের AI-প্রস্তাব: ${item.proposed_translation_bn}`:'',item.sentence_analysis_bn?`বাক্যগঠন: ${bengaliizeResearchText(item.sentence_analysis_bn)}`:'','শব্দভিত্তিক বিশ্লেষণ:'];
+ const lines=[`আয়াত ${item.ayah_number||''}`,item.arabic_text||'',`বাংলা উচ্চারণ: ${item.proposed_pronunciation_bn}`,item.proposed_translation_bn?`কৃত্রিম বুদ্ধিমত্তার বাংলা অনুবাদ-প্রস্তাব: ${item.proposed_translation_bn}`:'',item.sentence_analysis_bn?`বাক্যগঠন: ${bengaliizeResearchText(item.sentence_analysis_bn)}`:'','শব্দভিত্তিক বিশ্লেষণ:'];
  for(const token of item.tokens){
   const roots=Array.isArray(token.root_candidates)&&token.root_candidates.length?token.root_candidates.join(' / '):'প্রযোজ্য নয়/নির্ধারিত নয়';
   lines.push(`${token.position||''}. ${token.arabic||''} — ${token.gloss_bn||'অর্থ উল্লেখ নেই'}`);
@@ -121,7 +122,7 @@ function buildStoredAiResearchAnswer(research){
   const whole=ayahs.length===7;
   return [
    whole?'সূরা আল-ফাতিহা — প্রকল্পে সংরক্ষিত AI ভাষাগত গবেষণা':'সূরা আল-ফাতিহা — আয়াতভিত্তিক AI ভাষাগত গবেষণা',
-   'গবেষণার অবস্থা: AI_RESEARCH_PROVISIONAL (AI-উৎপন্ন খসড়া; VERIFIED নয়)।',
+   'গবেষণার অবস্থা: কৃত্রিম বুদ্ধিমত্তার প্রাথমিক গবেষণা-খসড়া; মানব-যাচাইকৃত নয়।',
    'উৎস: '+(envelope.provenance?.source_file||'প্রকল্পের AI গবেষণা রেকর্ড')+'; রেকর্ড: '+(ai.record_id||'AI গবেষণা রেকর্ড')+'; সংস্করণ: '+(ai.version||1),
    ...ayahs.map(item=>renderStoredAiResearchAyah(item,ai.arabic_grammar_glossary_bn)),
    'নীতি: ব্যাকরণ, ধাতু ও অর্থে মতভেদ/অনিশ্চয়তা থাকলে তা আলাদাভাবে দেখানো হয়েছে। এই ফলাফলকে মানব-যাচাইকৃত বা VERIFIED বলা হচ্ছে না।'
