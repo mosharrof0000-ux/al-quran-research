@@ -148,7 +148,7 @@ export async function getResearchContext(message, env, researchApi = handleResea
         ai_research_version: aiResearchVersion
       };
       if (!Array.isArray(arabicGrammarGlossary) || !arabicGrammarGlossary.length) return { context: '', ref, reference_detected: true, used: false, provenance: null };
-      const context = JSON.stringify({ provenance, record: data, ai_research: { status: 'AI_RESEARCH_PROVISIONAL', record_id: 'AI-RR-S001-FATIHA-001', version: aiResearchVersion, glossary_version: glossaryVersion, arabic_grammar_glossary_bn: arabicGrammarGlossary, ayahs: aiAyahs } }, null, 2).slice(0, 30000);
+      const context = JSON.stringify({ provenance, record: data, ai_research: { status: 'AI_RESEARCH_PROVISIONAL', record_id: 'AI-RR-S001-FATIHA-001', version: aiResearchVersion, glossary_version: glossaryVersion, arabic_grammar_glossary_bn: arabicGrammarGlossary, ayahs: aiAyahs } }, null, 2).slice(0, 50000);
       return { context, ref, reference_detected: true, used: true, provenance };
     } catch {
       return { context: '', ref, reference_detected: true, used: false, provenance: null };
@@ -173,7 +173,7 @@ export async function getResearchContext(message, env, researchApi = handleResea
       }
     }catch{}
     const provenance = buildResearchProvenance(data, surah, ayah, aiResearch);
-    const context = JSON.stringify({ provenance, record: data, ai_research: aiResearch }, null, 2).slice(0, 20000);
+    const context = JSON.stringify({ provenance, record: data, ai_research: aiResearch }, null, 2).slice(0, 30000);
     return { context, ref: parsed.ref, reference_detected: true, used: true, provenance };
   } catch {
     return { context: '', ref: parsed.ref, reference_detected: true, used: false, provenance: null };
