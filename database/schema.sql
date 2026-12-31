@@ -66,3 +66,13 @@ CREATE TABLE ai_research_dataset (
  PRIMARY KEY (record_id, version)
 );
 CREATE INDEX idx_ai_research_scope ON ai_research_dataset(scope_surah_number, status, version);
+
+-- First-party master dataset snapshot; runtime reads this table when D1 is configured.
+CREATE TABLE master_dataset (
+ dataset_version TEXT PRIMARY KEY,
+ status TEXT NOT NULL,
+ source_file TEXT NOT NULL,
+ dataset_json TEXT NOT NULL,
+ created_at TEXT NOT NULL
+);
+CREATE INDEX idx_master_dataset_status ON master_dataset(status, created_at);
