@@ -16,39 +16,20 @@ function isVerifiedRecord(record){
 function recordCoversMessage(record,message,reference){
   const scope=record?.scope||{};
   if(reference){
-    const ayahId='S'+String(reference[0]).padStart(3,'0')+'-A'+String(reference[1]).padStart(3,'0');
-    return String(scope.ayah_id||'').toUpperCase()===ayahId;
-  }
-  // An ayah-scoped record cannot substantiate a whole-surah or general claim.
-  if(scope.ayah_id)return false;
-  if(scope.surah_number){
-    const numeric=message.match(/(?:সূরা|সুরা)\s*(\d{1,3})/i);
-    if(numeric)return Number(numeric[1])===Number(scope.surah_number);
-  }
-  const recorded=String(scope.surah_name_bn||scope.surah_name||'').trim().toLowerCase();
-  if(recorded)return message.toLowerCase().includes(recorded);
-  if(/(?:সূরা|সুরা)\s+/i.test(message))return false;
-  return scope.scope_type==='project'&&scope.approval_scope==='CHAT_ANSWER';
-}
-
-export function evaluateProjectKnowledgeGate({message='',research=null,memory=null}={}){
-  const query=String(message||'').trim();
-  if(!query)return {allowed:false,reason:'EMPTY_QUESTION',evidence_refs:[]};
-  const reference=research?.reference_detected&&Array.isArray(research.ref)?research.ref:null;
-  if(research?.reference_detected&&!research?.used){
-    return {allowed:false,reason:'REQUESTED_AYAH_RECORD_MISSING',evidence_refs:[]};
-  }
-
-  const approvedMemory=(Array.isArray(memory?.records)?memory.records:[])
-    .filter(isVerifiedRecord)
-    .filter(record=>recordCoversMessage(record,query,reference));
-
-  if(reference){
     const p=research?.provenance||{};
     const textVerified=p.text_status==='VERIFIED';
     const translationVerified=p.translation_status==='VERIFIED';
     const analysisVerified=p.analysis_status==='VERIFIED';
     const approvedAyahMemory=approvedMemory.length>0;
+    // AI may perform language-only research from verified Arabic text.
+    // Such output is always provisional and is never promoted to VERIFIED.
+    const languageResearchRequested=TRANSLATION_QUERY.test(query)||ANALYSIS_QUERY.test(query);
+    if(languageResearchRequested&&textVerified){
+      return {allowed:true,reason:'AI_RESEARCH_ALLOWED_PROVISIONAL',evidence_refs:[
+        ...(p.source_file?[p.source_file]:[]),
+        ...approvedMemory.map(r=>r.record_id)
+      ]};
+    }
     if(TRANSLATION_QUERY.test(query)&&!translationVerified&&!approvedAyahMemory){
       return {allowed:false,reason:'TRANSLATION_NOT_APPROVED',evidence_refs:[]};
     }
