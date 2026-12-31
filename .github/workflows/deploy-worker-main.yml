@@ -155,7 +155,7 @@ jobs:
              !answer.includes("বাংলা উচ্চারণ: ইহদিনাস সিরাতাল মুস্তাকীম") ||
              !answer.includes("কৃত্রিম বুদ্ধিমত্তার বাংলা অনুবাদ-প্রস্তাব:") ||
              !answer.includes("| আরবি শব্দ | বাংলা উচ্চারণ | বাংলা অর্থ |") ||\n             !answer.includes("| اهْدِنَا | ইহদিনা |") ||
-             !answer.includes("مفعول به — উচ্চারণ: মাফউল বিহি")) {
+             !answer.includes("| مفعول به | মাফউল বিহি |")) {
             console.error(JSON.stringify(x,null,2));
             throw new Error("Single-ayah Fatiha 1:6 pronunciation/translation live-chat test failed.");
           }
