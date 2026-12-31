@@ -183,7 +183,7 @@ async function directGemini(request,env,origin){
  if(!aiResearchAllowed&&!evidenceStrings.length){
    return json({answer:projectKnowledgeRefusal('NO_APPROVED_PROJECT_EVIDENCE'),mode,language:'bn',provider:'project-knowledge-gate',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'EMPTY_APPROVED_EVIDENCE_CONTEXT',evidence_refs:[]}},200,origin);
  }
- const quoteOnlyInstruction='কঠোর উত্তর-সীমা: তুমি কেবল নিচে দেওয়া প্রকল্পের অনুমোদিত Research Record এবং versioned Research Memory থেকে হুবহু উদ্ধৃতি নির্বাচন করবে। নিজের সাধারণ জ্ঞান, বাইরের তথ্য, ব্যাখ্যা, সারসংক্ষেপ, নতুন বাক্য বা অনুমান যোগ করবে না। উত্তর অবশ্যই একটি JSON object হবে: {"quotes":["উৎস থেকে হুবহু কপি করা বাক্য"]}। প্রতিটি quote অবশ্যই প্রকল্পের evidence text-এর ভেতরে অবিকল substring হতে হবে। কোনো উপযুক্ত quote না থাকলে {"quotes":[]} দেবে। JSON-এর বাইরে কোনো লেখা দেবে না।';
+ const quoteOnlyInstruction='প্রশ্নের উদ্দেশ্য বুঝে প্রকল্পের অনুমোদিত রেকর্ডগুলো মিলিয়ে সহজ বাংলায় ব্যাখ্যা তৈরি করো। কেবল PROJECT MASTER DATASET এবং VERIFIED, scope-matched project memory-তে থাকা তথ্য ব্যবহার করবে; নিজের প্রশিক্ষণ-স্মৃতি, সাধারণ জ্ঞান, বাইরের উৎস, অনুমান বা অপ্রদত্ত তথ্য ব্যবহার করবে না। কেবল প্রকল্পের রেকর্ডে থাকা তথ্য দিয়ে উত্তর দেওয়া সম্ভব না হলে status=INSUFFICIENT_PROJECT_EVIDENCE দেবে এবং কোন তথ্য/রেকর্ড অনুপস্থিত তা বলবে। উত্তর JSON হবে: {"answer":"...","evidence_quotes":["প্রকল্পের রেকর্ড থেকে হুবহু উদ্ধৃতি"],"status":"AI_GENERATED_FROM_PROJECT_RECORDS"}। প্রতিটি গুরুত্বপূর্ণ তথ্যের জন্য অন্তত একটি হুবহু evidence quote দেবে; quote-গুলো অবশ্যই সরবরাহ করা project evidence-এর exact substring হবে। status কেবল AI_GENERATED_FROM_PROJECT_RECORDS অথবা INSUFFICIENT_PROJECT_EVIDENCE। আরবি মূল পাঠ/আয়াত নিজে থেকে পুনর্লিখবে না; দরকার হলে হুবহু সংরক্ষিত পাঠ উদ্ধৃত করবে। JSON-এর বাইরে কিছু লিখবে না।';
  const aiResearchInstruction='তুমি এখন AI_RESEARCH মোডে কাজ করবে। context-এ একই আয়াতের ai_research থাকলে সেটি পূর্ববর্তী AI-উৎপন্ন provisional গবেষণা; master VERIFIED তথ্য নয়। সেটিকে সমালোচনামূলকভাবে পরীক্ষা করে প্রয়োজনমতো সংশোধন করবে, অন্ধভাবে অনুলিপি করবে না। কেবল আরবি ভাষাতাত্ত্বিক বিশ্লেষণ করবে: শব্দবিভাগ, সম্ভাব্য lemma/root, morphology, i\u2018rab/grammar, বাক্যগঠন, আক্ষরিক অর্থ ও বাংলা অনুবাদ-প্রস্তাব। কোনো আকিদা, মাজহাব, ধর্মীয় মতবাদ, তাফসিরি মত বা মতাদর্শ গ্রহণ/প্রাধান্য দেবে না। প্রতিটি অনিশ্চিত বা বিতর্কিত বিশ্লেষণ স্পষ্টভাবে চিহ্নিত করবে; confidence দেবে; অনুমানকে প্রতিষ্ঠিত তথ্য বলবে না। কেবল প্রকল্পের দেওয়া আরবি পাঠকে আয়াতের পাঠ হিসেবে ধরবে; পাঠের বাইরে নতুন আয়াত/শব্দ যোগ করবে না। উত্তর বাংলায় একটি JSON object: {"answer":"সম্পূর্ণ গবেষণা","uncertainties":["অনিশ্চয়তা"],"status":"AI_RESEARCH_PROVISIONAL"}। AI_RESEARCH-কে VERIFIED বলবে না।';
  const outputInstruction=aiResearchAllowed?aiResearchInstruction:quoteOnlyInstruction;
  const prompt=brain.prompt+'\n\nফ্রন্টএন্ডের মোড: '+mode+'\n\nপ্রকল্পের file-based context (নীতি/স্থাপত্য; এটি নিজে উত্তর-প্রমাণ নয়):\n'+projectContext+'\n\nপ্রকল্পের read-only research record ও provenance:\n'+research.context+'\n\nপূর্ববর্তী versioned research memory (read-only):\n'+memory.context+provenanceInstruction+'\n\n'+outputInstruction;
@@ -205,17 +205,20 @@ async function directGemini(request,env,origin){
      gateReason='AI_RESEARCH_ALLOWED_PROVISIONAL';
      recordProposal={record_type:'AI_RESEARCH',status:'AI_RESEARCH_PROVISIONAL',persisted:false,scope:{ayah_id:research.provenance?.ayah_id||null},source_file:research.provenance?.source_file||null,dataset_version:research.provenance?.dataset_version||null,question:message,findings:[{text:answer,status:'AI_RESEARCH_PROVISIONAL'}],uncertainties:parsed.uncertainties,created_at:new Date().toISOString(),save_policy:'AI_RESEARCH_MUST_REMAIN_SEPARATE_FROM_VERIFIED_MASTER'};
    }else{
-     const validated=validateQuotedAnswer(rawAnswer,evidenceStrings);
+     const validated=validateGroundedAnswer(rawAnswer,evidenceStrings);
      if(!validated.ok){outputRejected=true;continue;}
-     answer=validated.quotes.join('\n\n');
-     answerFormat='VERIFIED_PROJECT_QUOTES';
-     gateReason='EXACT_PROJECT_QUOTES';
+     if(validated.status==='INSUFFICIENT_PROJECT_EVIDENCE'){
+       return json({answer:validated.answer,mode,language:'bn',provider:'project-knowledge-gate',answer_format:'INSUFFICIENT_PROJECT_EVIDENCE',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'INSUFFICIENT_MATCHING_PROJECT_RECORDS',evidence_refs:[]}},200,origin);
+     }
+     answer=validated.answer+'\\n\\nপ্রকল্পের সংরক্ষিত প্রমাণ:\\n'+validated.evidence_quotes.map((quote,index)=>(index+1)+'. “'+quote+'”').join('\\n');
+     answerFormat='AI_GENERATED_FROM_PROJECT_RECORDS';
+     gateReason='GROUNDED_PROJECT_EVIDENCE';
      recordProposal=buildResearchRecordProposal({message,answer,researchProvenance:research.provenance,memoryRecords:memory.records});
    }
    return json({answer,mode,language:'bn',provider:model,answer_format:answerFormat,knowledge_gate:{allowed:true,reason:gateReason,evidence_refs:[...(research.provenance?.source_file?[research.provenance.source_file]:[]),...memory.records.filter(r=>r.status==='VERIFIED').map(r=>r.record_id)]},brain_version:BRAIN_VERSION,research_output_style_version:RESEARCH_OUTPUT_STYLE_VERSION,intent:brain.type,research_routing:routing,research_context_used:research.used,research_reference_detected:research.reference_detected,research_context_ref:research.ref?String(research.ref[0])+':'+String(research.ref[1]):null,research_memory_used:memory.used,research_memory_records:memory.records.map(r=>({record_id:r.record_id,version:r.version,status:r.status,ayah_id:r.scope?.ayah_id||null})),project_context_loaded:Boolean(projectContext),research_provenance:research.provenance,research_record_proposal:recordProposal},200,origin);
  }catch{}}
  if(outputRejected){
-   return json({answer:'AI-এর তৈরি উত্তরটি প্রকল্পের অনুমোদিত নথি থেকে হুবহু উদ্ধৃতি হিসেবে যাচাই করা যায়নি। তাই সেটি প্রকাশ করা হয়নি।',mode,language:'bn',provider:'project-knowledge-gate',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'OUTPUT_NOT_VERIFIABLE',evidence_refs:[]}},200,origin);
+   return json({answer:'AI-এর তৈরি উত্তরটি প্রকল্পের সংরক্ষিত প্রমাণের সঙ্গে মেলানো যায়নি। তাই সেটি প্রকাশ করা হয়নি।',mode,language:'bn',provider:'project-knowledge-gate',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'OUTPUT_NOT_VERIFIABLE',evidence_refs:[]}},200,origin);
  }
  return null;
 }
