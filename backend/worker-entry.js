@@ -145,6 +145,24 @@ export function renderStoredAiResearchAyah(item, glossary=[]){
  }
  return lines.filter(Boolean).join('\n\n');
 }
+
+function isTranslationOnlyRequest(message){
+ const q=String(message||'').normalize('NFKC').toLowerCase();
+ const asksTranslation=/(?:বাংলা\s*(?:অনুবাদ|তরজমা)|অনুবাদ\s*(?:দিন|দাও|চাই|করুন)?|তরজমা|translate\s+into\s+bengali|bengali\s+translation)/i.test(q);
+ const asksDeepResearch=/(?:ধাতু|ব্যাকরণ|শব্দরূপ|রূপতত্ত্ব|প্রতিটি\s*শব্দ|শব্দে\s*শব্দে|ভাষাতাত্ত্বিক|ভাষাগত\s*বিশ্লেষণ|গবেষণা|বিশ্লেষণ|morphology|grammar|root\s+analysis)/i.test(q);
+ return asksTranslation&&!asksDeepResearch;
+}
+function buildStoredAiTranslationAnswer(research){
+ try{
+  const envelope=JSON.parse(research?.context||'{}');
+  const ai=envelope?.ai_research;
+  const item=Array.isArray(ai?.ayahs)?ai.ayahs[0]:ai;
+  const translation=String(item?.proposed_translation_bn||'').trim();
+  if(!translation||item?.translation_status!=='AI_RESEARCH_PROVISIONAL')return '';
+  return 'বাংলা অনুবাদ: '+translation+'\\n\\n*অবস্থা: AI_RESEARCH_PROVISIONAL — প্রাথমিক AI গবেষণা; মানব-যাচাইকৃত নয়।*';
+ }catch{return '';}
+}
+
 function buildStoredAiResearchAnswer(research){
  try{
   const envelope=JSON.parse(research?.context||'{}');
@@ -348,6 +366,11 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
       const projectResearch=await getResearchContext(projectOnlyMessage,env);
       if(!projectResearch?.used||!projectResearch?.reference_detected){
         return json({answer:'আপনার প্রশ্নের উদ্দেশ্য বুঝেছি, কিন্তু এই প্রশ্নের নির্দিষ্ট প্রকল্প-রেকর্ড শনাক্ত করা যায়নি। সূরা ও আয়াত উল্লেখ করুন। প্রকল্পের ডেটাবেজে তথ্য না থাকলে উত্তর দেওয়া হবে না; বাইরের উৎস বা AI-এর নিজস্ব জ্ঞান ব্যবহার করা হবে না।',mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-database-only',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'PROJECT_RECORD_NOT_RESOLVED',external_fallback:false}},200,origin);
+      }
+      if(isTranslationOnlyRequest(projectOnlyMessage)){
+        const translationAnswer=buildStoredAiTranslationAnswer(projectResearch);
+        if(!translationAnswer)return json({answer:'এই আয়াতের সংরক্ষিত বাংলা অনুবাদ পাওয়া যায়নি। তাই অনুমান করে অনুবাদ দেওয়া হচ্ছে না।',mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-database-only',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'STORED_TRANSLATION_NOT_FOUND',external_fallback:false}},200,origin);
+        return json({answer:translationAnswer,mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-ai-research-record',answer_format:'AI_RESEARCH_PROVISIONAL_TRANSLATION_ONLY',knowledge_gate:{allowed:true,reason:'EXACT_STORED_TRANSLATION_ONLY',external_fallback:false,evidence_refs:[projectResearch.provenance?.source_file||'project-database',projectResearch.provenance?.ai_research_record_id].filter(Boolean)},research_context_used:true,research_context_ref:projectResearch.ref?String(projectResearch.ref[0])+':'+String(projectResearch.ref[1]):null,research_provenance:projectResearch.provenance,research_record:{record_id:projectResearch.provenance?.ai_research_record_id,status:'AI_RESEARCH_PROVISIONAL'}},200,origin);
       }
       const storedAnswer=buildStoredAiResearchAnswer(projectResearch);
       if(!storedAnswer){
