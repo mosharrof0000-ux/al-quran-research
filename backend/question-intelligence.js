@@ -35,7 +35,7 @@ export function classifyStoredQuestion(message) {
   else if (/(কয়টি|কয়টি|কতটি|কত)\s*(?:টি\s*)?(?:আয়াত|আয়াত)|(?:আয়াত|আয়াত)\s*(?:সংখ্যা|কয়টি|কয়টি)|how many verses|verse count/u.test(q)) intent = 'AYAH_COUNT';
   else if (/(?:কয়টি|কয়টি|কত|মোট|সংখ্যা|গণনা|count|how many)\s*(?:টি\s*)?(?:আরবি\s*)?শব্দ|(?:শব্দ)\s*(?:কয়টি|কয়টি|সংখ্যা|গণনা|count)|word count/u.test(q)) intent = 'WORD_COUNT';
   else if (/(?:আরবি\s*)?(?:হরফ|বর্ণ|অক্ষর)\s*(?:কয়টি|কয়টি|কত|সংখ্যা|গণনা)|(?:কয়টি|কয়টি|কত)\s*(?:আরবি\s*)?(?:হরফ|বর্ণ|অক্ষর)|letter count/u.test(q)) intent = 'ARABIC_LETTER_COUNT';
-  else if (/(?:সিরিয়াল|সিরিয়াল|ক্রম|সাজিয়ে|সাজিয়ে|বর্ণানুক্রম|alphabetical|sort)/u.test(q) && /শব্দ|শক্ত\s*ভিত্তিক/u.test(q)) intent = 'SORTED_WORDS';
+  else if (/(?:সিরিয়াল|সিরিয়াল|ক্রম|সাজিয়ে|সাজিয়ে|বর্ণানুক্রম|alphabetical|sort)/u.test(q) && /শব্দ|শক্ত\s*ভিত্তিক/u.test(q) && !/(?:টেবিল|সারণি|table)/u.test(q)) intent = 'SORTED_WORDS';
   else if (/(?:একই|একইরকম|একই রকম|পুনরাবৃত্ত|বারবার|কোন শব্দ.*(?:মিলে|একই)|concordance|repeated|frequency)/u.test(q)) intent = 'WORD_CONCORDANCE';
   else if (/(?:শব্দভিত্তিক|শব্দ\s*ভিত্তিক|টেবিল|সারণি|table)/u.test(q)) intent = 'WORD_TABLE';
   else if (/(?:বিশ্লেষণ|গবেষণা|ব্যাকরণ|ধাতু|শব্দরূপ|রূপতত্ত্ব|ভাষাগত|ভাষাতাত্ত্বিক|analysis|research|grammar|morphology)/u.test(q)) intent = 'FULL_RESEARCH';
