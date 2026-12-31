@@ -88,6 +88,16 @@ try{
     assert.ok(complete.body.answer.includes('অনুবাদ-'+i));
   }
   assert.ok(complete.body.answer.indexOf('**'+baseAyahs[0].arabic_text+'**')<complete.body.answer.indexOf('উচ্চারণ-1'));
+
+  const translationOnly=await ask('সূরা ফাতিহার বাংলা অনুবাদ');
+  assert.equal(translationOnly.body.answer_format,'AI_RESEARCH_PROVISIONAL_TRANSLATION_ONLY');
+  assert.ok(translationOnly.body.answer.includes('অনুবাদ-1'));
+  assert.ok(!translationOnly.body.answer.includes('উচ্চারণ:'));
+
+  const pronunciationOnly=await ask('সূরা ফাতিহার বাংলা উচ্চারণ');
+  assert.equal(pronunciationOnly.body.answer_format,'AI_RESEARCH_PROVISIONAL_PRONUNCIATION_ONLY');
+  assert.ok(pronunciationOnly.body.answer.includes('উচ্চারণ-1'));
+  assert.ok(!pronunciationOnly.body.answer.includes('অনুবাদ:'));
   assert.equal(modelCalls,0);
 
   aiResearchData.arabic_grammar_glossary_bn=[
