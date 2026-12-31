@@ -39,6 +39,24 @@ function mockDb({ missingAyah = false, failStatus = false } = {}) {
           if (sql.includes('FROM api_schema_version')) {
             return { api_version: '1.1', schema_version: '1.0', status: 'ACTIVE' };
           }
+          if (sql.includes('FROM ai_research_dataset')) {
+            return { dataset_json: JSON.stringify({
+              record_id: 'AI-RR-S001-FATIHA-001',
+              version: 2,
+              status: 'AI_RESEARCH_PROVISIONAL',
+              scope: { surah_number: 1, dataset_version: '2026-09-04-fatiha-master-v1' },
+              ayahs: [{
+                ayah_id: 'S001-A001',
+                ayah_number: 1,
+                arabic_text: VERIFIED_ARABIC,
+                proposed_translation_bn: 'পরম দয়াময়, অতি করুণাময় আল্লাহর নামে।',
+                proposed_pronunciation_bn: 'বিসমিল্লাহ',
+                translation_status: 'AI_RESEARCH_PROVISIONAL',
+                pronunciation_status: 'AI_RESEARCH_PROVISIONAL',
+                tokens: [{ position: 1, arabic: 'بِسْمِ' }]
+              }]
+            }) };
+          }
           if (sql.includes('FROM surah WHERE')) {
             return { surah_id: 'S001', surah_number: 1, name_ar: 'الفاتحة', name_transliteration: 'Al-Fatihah', status: 'ACTIVE', version: 1 };
           }
@@ -122,6 +140,17 @@ const tests = [
     assert.equal(body.dataset_version, '2026-09-04-fatiha-master-v1');
     assert.equal(body.tokens.length, 1);
     assert.equal(body.tokens[0].token_id, 'S001-A001-T001');
+  }],
+  ['AI research endpoint reads the exact provisional record from D1', async () => {
+    const { response, body } = await request('/api/v1/ai-research/1/1');
+    assert.equal(response.status, 200);
+    assert.equal(body.record_id, 'AI-RR-S001-FATIHA-001');
+    assert.equal(body.version, 2);
+    assert.equal(body.status, 'AI_RESEARCH_PROVISIONAL');
+    assert.equal(body.ayah_id, 'S001-A001');
+    assert.equal(body.translation_status, 'AI_RESEARCH_PROVISIONAL');
+    assert.equal(body.pronunciation_status, 'AI_RESEARCH_PROVISIONAL');
+    assert.equal(body.tokens.length, 1);
   }],
   ['invalid ayah reference fails closed before querying a record', async () => {
     const { response, body } = await request('/api/v1/ayah/1/0');
