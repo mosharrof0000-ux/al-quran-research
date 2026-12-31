@@ -10,59 +10,57 @@ function isValidAyahReference(ref) {
 export function parseAyahReference(message) {
   const raw = String(message || '').trim();
   const text = raw
+    .toLocaleLowerCase()
     .replace(/[০-৯]/g, ch => String('০১২৩৪৫৬৭৮৯'.indexOf(ch)))
     .replace(/[–—]/g, '-')
-    .replace(/\s+/g, ' ');
+    .replace(/[ًٌٍَُِّْٰٱ]/g, '')
+    .replace(/[!?;()[\]{}"'`]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 
-  const numeric = text.match(/(?:সূরা|সুরা)\s*(\d{1,3})\s*(?:[:/.-]\s*|(?:এর\s*)?(?:আয়াত|আয়াত|ayat|verse)\s*(?:নম্বর|নং|নাম্বার)?\s*)(\d{1,3})/i);
-  if (numeric) {
-    const ref = [Number(numeric[1]), Number(numeric[2])];
+  const surahPatterns = [
+    [/(?:সূরা|সুরা)\s*(?:আল[-\s]?)?বাকারা(?:র|কে|তে)?|(?:^|\s)(?:আল[-\s]?)?বাকারা(?:র|কে|তে)?|(?:^|\s)(?:surah\s+)?al[-\s]?baqarah(?:'s)?|(?:^|\s)baqarah(?:'s)?/i, 2],
+    [/(?:সূরা|সুরা)\s*(?:আল[-\s]?)?ফাত(?:ি|ে)হা(?:র|কে|তে)?|(?:^|\s)(?:আল[-\s]?)?ফাত(?:ি|ে)হা(?:র|কে|তে)?|(?:^|\s)(?:surah\s+)?al[-\s]?(?:fatiha|fatihah|fateha)(?:'s)?|(?:^|\s)(?:fatiha|fatihah|fateha)(?:'s)?/i, 1]
+  ];
+  let surahNumber = null;
+  let surahFound = false;
+  for (const [pattern, number] of surahPatterns) {
+    if (pattern.test(text)) { surahNumber = number; surahFound = true; break; }
+  }
+
+  const numericPair = text.match(/(?:সূরা|সুরা|surah)\s*(\d{1,3})\s*(?:[:/.-]\s*|(?:এর\s*)?(?:আয়াত|আয়াত|ayat|verse)\s*(?:নম্বর|নং|নাম্বার|number|no\.?)?\s*)(\d{1,3})/i);
+  if (numericPair) {
+    const ref = [Number(numericPair[1]), Number(numericPair[2])];
     return { ref: isValidAyahReference(ref) ? ref : null, detected: true };
   }
 
-  const nameMap = [
-    [/(?:সূরা|সুরা)\s*(?:আল[-\s]?)?বাকারা(?:র|কে|তে)?/i, 2],
-    [/(?:সূরা|সুরা)\s*(?:আল[-\s]?)?ফাত(?:ি|ে)হা(?:র|কে|তে)?/i, 1],
-    [/(?:^|\s)(?:আল[-\s]?)?বাকারা(?:র|কে|তে)?/i, 2],
-    [/(?:^|\s)(?:আল[-\s]?)?ফাত(?:ি|ে)হা(?:র|কে|তে)?/i, 1]
-  ];
+  const ordinalMap = {
+    'প্রথম': 1, '১ম': 1, 'first': 1,
+    'দ্বিতীয়': 2, 'দ্বিতীয়': 2, '২য়': 2, '২য়': 2, 'second': 2,
+    'তৃতীয়': 3, 'তৃতীয়': 3, '৩য়': 3, '৩য়': 3, 'third': 3,
+    'চতুর্থ': 4, '৪র্থ': 4, 'fourth': 4,
+    'পঞ্চম': 5, '৫ম': 5, 'fifth': 5,
+    'ষষ্ঠ': 6, '৬ষ্ঠ': 6, 'sixth': 6,
+    'সপ্তম': 7, '৭ম': 7, 'seventh': 7,
+    'এক': 1, 'একটি': 1, 'দুই': 2, 'দুইই': 2, 'তিন': 3, 'চার': 4,
+    'পাঁচ': 5, 'ছয়': 6, 'ছয়': 6, 'সাত': 7,
+    '1ম': 1, '2য়': 2, '2য়': 2, '3য়': 3, '3য়': 3, '4র্থ': 4, '5ম': 5, '6ষ্ঠ': 6, '7ম': 7
+  };
+  const ordinal = text.match(/(?:^|\s)(প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|একটি|এক|দুইই|দুই|তিন|চার|পাঁচ|ছয়|ছয়|সাত|১ম|২য়|২য়|৩য়|৩য়|৪র্থ|৫ম|৬ষ্ঠ|৭ম|1ম|2য়|2য়|3য়|3য়|4র্থ|5ম|6ষ্ঠ|7ম|first|second|third|fourth|fifth|sixth|seventh)\s*(?:(?:নম্বর|নং|নাম্বার|number|no\.?)\s*)?(?:আয়াত|আয়াত|আয়াতের|আয়াতের|ayat|verse)/i);
+  const numericAyah =
+    text.match(/(?:আয়াত|আয়াত|আয়াতের|আয়াতের|verse|ayat)\s*(?:(?:নম্বর|নং|নাম্বার|number|no\.?)\s*)?(\d{1,3})/i) ||
+    text.match(/(\d{1,3})\s*(?:নম্বর|নং|নাম্বার|number|no\.?)?\s*(?:আয়াত|আয়াত|verse|ayat)/i);
+  const ayahNumber = numericAyah ? Number(numericAyah[1]) : ordinal ? ordinalMap[ordinal[1]] : null;
 
-  for (const [name, surahNumber] of nameMap) {
-    const found = name.exec(text);
-    if (!found) continue;
-    const rest = text.slice(found.index + found[0].length);
-    const number =
-      rest.match(/(?:আয়াত|আয়াত|verse|ayat)\s*(?:নম্বর|নং|নাম্বার)?\s*(\d{1,3})/i) ||
-      rest.match(/(\d{1,3})\s*(?:নম্বর|নং|নাম্বার)?\s*(?:আয়াত|আয়াত|verse|ayat)/i) ||
-      rest.match(/^\s*(?:নম্বর|নং|নাম্বার)?\s*(\d{1,3})(?!\d)/i);
-    if (number) {
-      const ref = [surahNumber, Number(number[1])];
-      return { ref: isValidAyahReference(ref) ? ref : null, detected: true };
-    }
-
-    // Resolve Bengali ordinal wording to a single ayah; do not misroute it
-    // as a whole-surah request.
-    const ordinal = rest.match(/^\s*(প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|এক|দুই|দুইই|তিন|চার|পাঁচ|ছয়|ছয়|সাত|১ম|২য়|২য়|৩য়|৩য়|৪র্থ|৫ম|৬ষ্ঠ|৭ম)\s*(?:নম্বর|নং)?\s*(?:আয়াত|আয়াত|verse|ayat)/i);
-    if (ordinal) {
-      const ordinalMap = {
-        'প্রথম': 1, '১ম': 1,
-        'দ্বিতীয়': 2, 'দ্বিতীয়': 2, '২য়': 2, '২য়': 2,
-        'তৃতীয়': 3, 'তৃতীয়': 3, '৩য়': 3, '৩য়': 3,
-        'চতুর্থ': 4, '৪র্থ': 4, 'পঞ্চম': 5, '৫ম': 5,
-        'ষষ্ঠ': 6, '৬ষ্ঠ': 6, 'সপ্তম': 7, '৭ম': 7,
-        'এক': 1, 'দুই': 2, 'দুইই': 2, 'তিন': 3, 'চার': 4, 'পাঁচ': 5, 'ছয়': 6, 'ছয়': 6, 'সাত': 7
-      };
-      const ref = [surahNumber, ordinalMap[ordinal[1]]];
-      return { ref: isValidAyahReference(ref) ? ref : null, detected: true };
-    }
+  // Accept natural word order either before or after the surah name. Never
+  // guess a surah when the user has not supplied one.
+  if (surahFound && Number.isInteger(ayahNumber)) {
+    const ref = [surahNumber, ayahNumber];
+    return { ref: isValidAyahReference(ref) ? ref : null, detected: true };
   }
 
-  const explicit =
-    (/(?:সূরা|সুরা)/i.test(raw) &&
-      /(?:আয়াত|আয়াত|verse|ayat)/i.test(raw) &&
-      /[0-9০-৯]{1,3}/.test(raw)) ||
-    /(?:সূরা|সুরা)\s*[0-9০-৯]{1,3}\s*[:/.-]\s*[0-9০-৯]{1,3}/i.test(raw);
-  return { ref: null, detected: explicit };
+  const explicitAyah = /(?:আয়াত|আয়াত|আয়াতের|আয়াতের|verse|ayat)/i.test(text);
+  return { ref: null, detected: explicitAyah };
 }
 
 export function formatResearchContextReference(ref) {
@@ -101,7 +99,7 @@ export async function getResearchContext(message, env, researchApi = handleResea
   const parsed = parseAyahReference(message);
   // Whole-surah requests must load the complete project dataset, not be treated as
   // an unscoped question. The current pilot dataset contains all seven Fatiha ayahs.
-  const wholeFatiha = !parsed.detected && /(?:সূরা|সুরা)?\s*(?:আল[-\s]?)?ফাতিহা/i.test(String(message||'')) &&
+  const wholeFatiha = !parsed.ref && /(?:সূরা|সুরা)?\s*(?:আল[-\s]?)?ফাত(?:ি|ে)হা/i.test(String(message||'')) && /(?:সম্পূর্ণ|সমগ্র|পুরো|সব\s*(?:গুলো|আয়াত|আয়াত)|সাতটি|৭টি|whole|entire|complete|all\s+seven)/i.test(String(message||'')) &&
     /(?:বিশ্লেষণ|গবেষণা|অনুবাদ|অর্থ|ব্যাখ্যা|শব্দ|ধাতু|ব্যাকরণ|research|analysis|translation|grammar|morphology|linguistic)/i.test(String(message||''));
   if (!parsed.detected && !wholeFatiha) return { context: '', ref: null, reference_detected: false, used: false, provenance: null };
   if (wholeFatiha) {
