@@ -270,6 +270,7 @@ SET analysis_text_bn = CASE
 END
 WHERE analysis_text_bn IS NULL;
 
+CREATE INDEX IF NOT EXISTS idx_ayah_surah ON ayah(surah_id, ayah_number);
 CREATE INDEX IF NOT EXISTS idx_token_root ON token(root_id);
 CREATE INDEX IF NOT EXISTS idx_token_lemma ON token(lemma_id);
 CREATE INDEX IF NOT EXISTS idx_meaning_token ON meaning(token_id);
