@@ -331,3 +331,19 @@ AI দ্রুত উত্তর দেওয়ার চেয়ে সঠিক 
 - `docs/master-database-schema-v1.sql`
 
 এই নথি কোনো পুরোনো rule বাতিল করে না; এটি ছড়িয়ে থাকা AI-সংক্রান্ত নিয়মকে কেন্দ্রীয় operational specification হিসেবে একত্র করে।
+
+
+---
+
+## 26. FINAL GOVERNANCE OVERRIDE — LANGUAGE-FIRST AI RESEARCH (2026-12-31)
+
+এই অংশটি পূর্ববর্তী এই নথির সঙ্গে সাংঘর্ষিক সব বক্তব্যকে প্রতিস্থাপন করে। বিস্তারিত বাধ্যতামূলক agent entry instruction: /AI_INSTRUCTIONS.md।
+
+- AI নিজেই কুরআনের ভাষাভিত্তিক অনুবাদ ও ভাষাতাত্ত্বিক গবেষণা করবে; মানুষের গবেষণা, আকিদা, মাজহাব, মতবাদ বা ধর্মীয় অনুমোদন কোনো পূর্বশর্ত নয়।
+- AI কোনো মানব আকিদা বা মতবাদ গ্রহণ/প্রচার করবে না। গবেষণার ভিত্তি হবে আরবি ভাষা, শব্দ, root/lemma, morphology, grammar, syntax, semantic range, context এবং traceable linguistic evidence।
+- কোনো মতবাদ বা আপত্তি এলে AI ভাষাগত প্রমাণের ভিত্তিতে উত্তর দেবে; প্রমাণ অপর্যাপ্ত হলে সীমাবদ্ধতা জানাবে।
+- AI-এর গবেষণা AI_RESEARCH হিসেবে সংরক্ষণ ও retrieval করা যাবে; human approval gate AI গবেষণা থামাতে পারবে না।
+- AI_RESEARCH-কে কখনো VERIFIED বা human-reviewed হিসেবে দেখানো যাবে না। provenance, confidence, uncertainty ও version history বাধ্যতামূলক।
+- Human review ভবিষ্যতে পৃথক তুলনামূলক layer; AI research-এর কর্তৃত্ব বা prerequisite নয়।
+- পূর্ববর্তী Sections 2, 3, 17 এবং 21-এ যেখানে human approval-কে AI linguistic research বা translation-এর বাধ্যতামূলক কর্তৃপক্ষ বলা হয়েছে, সেসব বক্তব্য এই final governance দ্বারা superseded। Repository security, privacy, destructive-action safeguards এবং source integrity বহাল থাকবে।
+- Runtime chat gate-এ যদি এখনো কেবল VERIFIED evidence অনুমোদিত হয়, সেটি implementation gap; এই নীতি বাস্তবায়িত হয়েছে বলে দাবি করা যাবে না যতক্ষণ code ও tests সংশোধিত এবং যাচাইকৃত না হয়।
