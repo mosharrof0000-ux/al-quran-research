@@ -16,8 +16,10 @@ export function normalizeQuestionText(value) {
 export function extractRequestedSurahName(message) {
   const q = normalizeQuestionText(message);
   const match = q.match(/(?:সূরা|সুরা|surah)\s+(.+?)(?=\s+(?:এর|র|কে|তে|কয়টি|কয়টি|কত|মোট|কোন|কোনো|কোনটি|কোন্|বিশ্লেষণ|অনুবাদ|অর্থ|উচ্চারণ|শব্দ|আয়াত|আয়াত|আরবি|টেবিল|সাজাও|দেখাও|দেখান|দিন|দাও|করুন|করো|করে|হলো|আছে|হয়|হয়|সম্পর্কে|বিষয়ে|বিষয়ে|তথ্য|$)|[।?!,]|$)/u);
-  if (!match) return null;
-  return match[1].replace(/(?:এর|র|কে|তে)$/u, '').trim() || null;
+  const known = q.match(/(?:^|\s)(ফাত(?:ি|ে)হা|নাস|আন[- ]নাস|বাকারা|বাকারাহ|fatiha|fatihah|fateha|nas|annas|an-nas|baqarah|al-baqarah|الفاتحة|الناس|البقرة)(?=\s|$)/iu);
+  const value = match?.[1] || known?.[1];
+  if (!value) return null;
+  return value.replace(/(?:এর|র|কে|তে)$/u, '').trim() || null;
 }
 
 export function classifyStoredQuestion(message) {
