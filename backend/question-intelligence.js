@@ -89,11 +89,12 @@ export function analyzeStoredSurahWordTokens(aiAyahs) {
   for (const ayah of aiAyahs) {
     if (ayah?.status && ayah.status !== 'AI_RESEARCH_PROVISIONAL') return { ok: false, reason: 'AI_WORD_RECORD_NOT_PROVISIONAL' };
     if (!Array.isArray(ayah?.tokens) || !ayah.tokens.length || !ayah.arabic_text) return { ok: false, reason: 'AI_WORD_RECORD_INCOMPLETE' };
-    const expectedWords = String(ayah.arabic_text).trim().split(/\s+/u).filter(Boolean);
     const orderedTokens = [...ayah.tokens].sort((a, b) => Number(a?.position) - Number(b?.position));
-    const normalizeSurface = value => String(value || '').normalize('NFKC').replace(/[ًٌٍَُِّْٰـ]/g, '');
-    if (orderedTokens.length !== expectedWords.length || orderedTokens.some((token, index) =>
-      Number(token?.position) !== index + 1 || normalizeSurface(token?.arabic) !== normalizeSurface(expectedWords[index]))) {
+    const normalizeSurface = value => String(value || '').normalize('NFKC').replace(/[ًٌٍَُِّْٰـ]/g, '').replace(/\s+/gu, '');
+    const reconstructed = orderedTokens.map(token => normalizeSurface(token?.arabic)).join('');
+    const storedText = normalizeSurface(ayah.arabic_text);
+    if (orderedTokens.some((token, index) => Number(token?.position) !== index + 1 || !token?.arabic) ||
+        reconstructed !== storedText) {
       return { ok: false, reason: 'AI_WORD_TOKENS_DO_NOT_MATCH_STORED_AYAH_TEXT' };
     }
     for (const token of orderedTokens) {
