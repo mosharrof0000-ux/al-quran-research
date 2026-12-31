@@ -40,6 +40,9 @@ jobs:
       - name: Validate D1 migrations and pilot seed in disposable SQLite
         run: python3 scripts/test-d1-migrations.py
 
+      - name: Run D1-backed Research API contract tests
+        run: node scripts/test-research-api-contract.mjs
+
       - name: Validate AI research D1 seed generation
         run: node scripts/build-ai-research-d1-seed.mjs data/ai-research/fatiha-ai-research-v2.json /tmp/ai-research-d1-seed.sql
       - name: Validate Wrangler configuration
