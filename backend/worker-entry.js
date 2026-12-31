@@ -103,25 +103,47 @@ export function renderStoredAiResearchAyah(item, glossary=[]){
  if(!item||item.status!=='AI_RESEARCH_PROVISIONAL'||!Array.isArray(item.tokens)||!item.tokens.length)return '';
  if(typeof item.proposed_pronunciation_bn!=='string'||!item.proposed_pronunciation_bn.trim()||item.pronunciation_status!=='AI_RESEARCH_PROVISIONAL')return '';
  const terms=matchingArabicGrammarTerms(item,glossary);
- const lines=[`আয়াত ${item.ayah_number||''}`,item.arabic_text||'',`বাংলা উচ্চারণ: ${item.proposed_pronunciation_bn}`,item.proposed_translation_bn?`কৃত্রিম বুদ্ধিমত্তার বাংলা অনুবাদ-প্রস্তাব: ${item.proposed_translation_bn}`:'',item.sentence_analysis_bn?`বাক্যগঠন: ${bengaliizeResearchText(item.sentence_analysis_bn)}`:'','শব্দভিত্তিক বিশ্লেষণ:'];
- for(const token of item.tokens){
-  const roots=Array.isArray(token.root_candidates)&&token.root_candidates.length?token.root_candidates.join(' / '):'প্রযোজ্য নয়/নির্ধারিত নয়';
-  lines.push(`${token.position||''}. ${token.arabic||''} — উচ্চারণ: ${token.pronunciation_bn||'প্রকল্পের ডেটায় নেই'} — অর্থ: ${token.gloss_bn||'অর্থ উল্লেখ নেই'}`);
-  lines.push(`   মূল শব্দ: ${token.lemma||'উল্লেখ নেই'} — উচ্চারণ: ${token.lemma_pronunciation_bn||'প্রকল্পের ডেটায় নেই'} | ধাতু/মূল অক্ষর: ${roots}${token.root_pronunciation_bn?' — উচ্চারণ: '+token.root_pronunciation_bn:''} (অবস্থা: ${bengaliizeResearchText(token.root_status||'অনির্দিষ্ট')})`);
-  if(token.morphology_bn)lines.push(`   শব্দের গঠন: ${bengaliizeResearchText(token.morphology_bn)}`);
-  if(token.syntax_bn)lines.push(`   বাক্যে ভূমিকা: ${bengaliizeResearchText(token.syntax_bn)}`);
-  if(token.confidence)lines.push(`   নিশ্চিততার মাত্রা: ${bengaliizeResearchText(token.confidence)}`);
-  if(token.uncertainty_bn)lines.push(`   অনিশ্চয়তা: ${bengaliizeResearchText(token.uncertainty_bn)}`);
- }
+ const cell=value=>String(value??'—').replace(/\|/g,'\\|').replace(/\r?\n/g,' ').trim()||'—';
+ const table=(headers,rows)=>[
+  '| '+headers.join(' | ')+' |',
+  '| '+headers.map(()=> '---').join(' | ')+' |',
+  ...rows.map(row=>'| '+row.map(cell).join(' | ')+' |')
+ ].join('\n');
+ const lines=[
+  '### আয়াত '+(item.ayah_number||''),
+  '**'+cell(item.arabic_text)+'**',
+  '**বাংলা উচ্চারণ:** '+cell(item.proposed_pronunciation_bn),
+  '**কৃত্রিম বুদ্ধিমত্তার বাংলা অনুবাদ-প্রস্তাব:** '+cell(item.proposed_translation_bn),
+  item.sentence_analysis_bn?'**বাক্যগঠন:** '+cell(bengaliizeResearchText(item.sentence_analysis_bn)):'',
+  '#### ১. শব্দ ও অর্থের তালিকা',
+  table(['আরবি শব্দ','বাংলা উচ্চারণ','বাংলা অর্থ'],item.tokens.map(token=>[
+   token.arabic,token.pronunciation_bn||'প্রকল্পের ডেটায় নেই',token.gloss_bn||'অর্থ উল্লেখ নেই'
+  ])),
+  '#### ২. মূল শব্দ, ধাতু ও শব্দগঠন',
+  table(['আরবি শব্দ','মূল শব্দ','মূল শব্দের উচ্চারণ','ধাতু / মূল অক্ষর','ধাতুর উচ্চারণ','শব্দের গঠন'],item.tokens.map(token=>[
+   token.arabic,token.lemma||'উল্লেখ নেই',token.lemma_pronunciation_bn||'প্রকল্পের ডেটায় নেই',
+   Array.isArray(token.root_candidates)&&token.root_candidates.length?token.root_candidates.join(' / '):'প্রযোজ্য নয়/নির্ধারিত নয়',
+   token.root_pronunciation_bn||'প্রকল্পের ডেটায় নেই',
+   bengaliizeResearchText(token.morphology_bn||'উল্লেখ নেই')+'; অবস্থা: '+bengaliizeResearchText(token.root_status||'অনির্দিষ্ট')
+  ])),
+  '#### ৩. বাক্যে ভূমিকা, নিশ্চিততা ও অনিশ্চয়তা',
+  table(['আরবি শব্দ','ব্যাকরণগত ভূমিকা','নিশ্চিততার মাত্রা','অনিশ্চয়তা / ভাষাগত কারণ'],item.tokens.map(token=>[
+   token.arabic,bengaliizeResearchText(token.syntax_bn||'উল্লেখ নেই'),
+   bengaliizeResearchText(token.confidence||'উল্লেখ নেই'),
+   bengaliizeResearchText(token.uncertainty_bn||'উল্লেখ নেই')
+  ]))
+ ];
  if(terms.length){
-  lines.push('আরবি ব্যাকরণ-শব্দের বাংলা উচ্চারণ ও অর্থ:');
-  for(const term of terms)lines.push(`• ${term.term_ar} — উচ্চারণ: ${term.pronunciation_bn} — অর্থ: ${term.meaning_bn}`);
+  lines.push('#### ৪. আরবি ব্যাকরণ-শব্দের বাংলা উচ্চারণ ও অর্থ');
+  lines.push(table(['আরবি পরিভাষা','বাংলা উচ্চারণ','বাংলা অর্থ'],terms.map(term=>[
+   term.term_ar,term.pronunciation_bn,term.meaning_bn
+  ])));
  }
  if(Array.isArray(item.uncertainties)&&item.uncertainties.length){
-  lines.push('আয়াত-সংক্রান্ত অনিশ্চয়তা:');
-  for(const note of item.uncertainties)lines.push('- '+note);
+  lines.push('#### ৫. আয়াত-সংক্রান্ত অনিশ্চয়তা');
+  lines.push(table(['ক্রম','অনিশ্চয়তা / বিকল্প বিশ্লেষণ'],item.uncertainties.map((note,index)=>[String(index+1),note])));
  }
- return lines.filter(Boolean).join('\n');
+ return lines.filter(Boolean).join('\n\n');
 }
 function buildStoredAiResearchAnswer(research){
  try{
