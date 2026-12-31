@@ -10,7 +10,11 @@ on:
       - 'backend/question-intelligence.js'
       - 'scripts/test-question-intelligence.mjs'
       - 'scripts/test-project-knowledge-gate.mjs'
-      - 'scripts/test-surah-aggregate-analysis.mjs'\n      - 'backend/self-learning-engine.js'\n      - 'scripts/test-self-learning-engine.mjs'\n      - 'migrations/007_ai_learning_pattern_registry.sql'\n      - 'scripts/test-d1-migrations.py'
+      - 'scripts/test-surah-aggregate-analysis.mjs'
+      - 'backend/self-learning-engine.js'
+      - 'scripts/test-self-learning-engine.mjs'
+      - 'migrations/007_ai_learning_pattern_registry.sql'
+      - 'scripts/test-d1-migrations.py'
       - 'scripts/test-project-chat-enforcement.mjs'
       - 'scripts/test-fatiha-book-reader-gate.mjs'
       - 'ui/home-v1/home-v1.js'
@@ -34,7 +38,9 @@ jobs:
         run: |
           node --check ui/home-v1/home-v1.js
           node --check ui/home-v1/home-v1-core-clarification.js
-      - name: Run safe self-learning engine tests\n        run: node --experimental-default-type=module scripts/test-self-learning-engine.mjs\n      - name: Run stored Surah aggregate analysis tests
+      - name: Run safe self-learning engine tests
+        run: node --experimental-default-type=module scripts/test-self-learning-engine.mjs
+      - name: Run stored Surah aggregate analysis tests
         run: node --experimental-default-type=module scripts/test-surah-aggregate-analysis.mjs
       - name: Run natural-language question intelligence tests
         run: node --experimental-default-type=module scripts/test-question-intelligence.mjs
