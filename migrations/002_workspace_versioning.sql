@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS correction_proposal (
   reviewed_at TEXT,
   created_at TEXT NOT NULL,
   FOREIGN KEY(workspace_id) REFERENCES workspace(workspace_id),
-  FOREIGN KEY(evidence_id) REFERENCES evidence_source(evidence_id)
+  FOREIGN KEY(evidence_id) REFERENCES evidence(evidence_id)
 );
 
 CREATE TABLE IF NOT EXISTS workspace_entity_version (
