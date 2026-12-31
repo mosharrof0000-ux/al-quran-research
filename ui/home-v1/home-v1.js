@@ -1,6 +1,6 @@
 /* AQR home-v1 loader — loads known-good core then applies scroll fix */
 (function () {
-  var CORE = 'https://cdn.jsdelivr.net/gh/mosharrof0000-ux/al-quran-research@272a7d0d285d5942ca83ccd0a1751bc7a2921d7e/ui/home-v1/home-v1.js';
+  var CORE = 'https://cdn.jsdelivr.net/gh/mosharrof0000-ux/al-quran-research@888dba393d4b191f90568438cd0038245dec31f0/ui/home-v1/home-v1-core-clarification.js';
   function patch(code) {
     code = code.replace(
       /if\(type\.includes\('user'\)\)\{\s*const targetTop=Math\.max\(0,el\.offsetTop-78\);\s*box\.scrollTop=targetTop;\s*\}else\{\s*box\.scrollTop=box\.scrollHeight;\s*\}\s*return el\s*\}/,
