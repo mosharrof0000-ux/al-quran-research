@@ -36,6 +36,12 @@ const post=async body=>{
 };
 
 try{
+  const governance=await post({message:'এই প্রকল্পের মূল ধারা কি',mode:'general'});
+  assert.equal(governance.response.status,200);
+  assert.equal(governance.body.provider,'project-governance-policy');
+  assert.equal(governance.body.governance_policy,'AI_INSTRUCTIONS.md');
+  assert.match(governance.body.answer,/AI নিজেই কুরআনের আরবি ভাষাভিত্তিক গবেষণা/);
+  assert.equal(providerCalls,0,'governance questions must be answered from policy without calling a model');
   const broad=await post({message:'সূরা আল-ফাতিহা সম্পর্কে তথ্য দিন',mode:'general'});
   assert.equal(broad.response.status,200);
   assert.equal(broad.body.provider,'project-knowledge-gate');
