@@ -37,7 +37,7 @@ export default {
       let body = null;
       try { body = await request.clone().json(); } catch {}
       const rawMessage = String(body?.message || '').toLowerCase().replace(/[’‘]/g, "'");
-      const message = rawMessage.normalize('NFKC').replace(/[\\s\\p{P}\\p{S}\\u200b-\\u200f\\ufeff]+/gu, '');
+      const message = rawMessage.normalize('NFKC').replace(/[\s\p{P}\p{S}\u200b-\u200f\ufeff]+/gu, '');
       // Accept the standalone Qur'an keyword even when the browser inserts
       // invisible separators, punctuation, or formatting around the text.
       if (/^(?:quran|qur'an|alquran|কুরআন|আলকুরআন)$/.test(message)) {
