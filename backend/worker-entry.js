@@ -83,17 +83,20 @@ function bengaliizeResearchText(value){
 }
 function matchingArabicGrammarTerms(item, glossary){
  const source=normalizeArabicTerm([item.sentence_analysis_bn||'',...(item.tokens||[]).flatMap(t=>[t.morphology_bn||'',t.syntax_bn||'',t.uncertainty_bn||''])].join(' '));
+ const isArabicChar=ch=>Boolean(ch)&&/[\u0600-\u06FF]/u.test(ch);
+ const containsWholeTerm=term=>{
+  const needle=normalizeArabicTerm(term);
+  let at=source.indexOf(needle);
+  while(at>=0){
+   const before=at>0?source[at-1]:'';
+   const after=source[at+needle.length]||'';
+   if(!isArabicChar(before)&&!isArabicChar(after))return true;
+   at=source.indexOf(needle,at+1);
+  }
+  return false;
+ };
  return (Array.isArray(glossary)?glossary:[])
-  .filter(entry=>{
-   if(!entry||typeof entry.term_ar!=='string')return false;
-   const term=normalizeArabicTerm(entry.term_ar).replace(/[.*+?^${}()|[\]\\]/g,'\\function matchingArabicGrammarTerms(item, glossary){
- const source=[item.sentence_analysis_bn||'',...(item.tokens||[]).flatMap(t=>[t.morphology_bn||'',t.syntax_bn||'',t.uncertainty_bn||''])].join(' ');
- return (Array.isArray(glossary)?glossary:[])
-  .filter(entry=>entry&&typeof entry.term_ar==='string'&&normalizeArabicTerm(source).includes(normalizeArabicTerm(entry.term_ar)))
-  .sort((a,b)=>b.term_ar.length-a.term_ar.length);
-}');
-   return new RegExp('(?:^|[^\\u0600-\\u06FF])'+term+'(?=$|[^\\u0600-\\u06FF])').test(source);
-  })
+  .filter(entry=>entry&&typeof entry.term_ar==='string'&&containsWholeTerm(entry.term_ar))
   .sort((a,b)=>b.term_ar.length-a.term_ar.length);
 }
 export function renderStoredAiResearchAyah(item, glossary=[]){
