@@ -32,3 +32,13 @@ jobs:
             --data '{"message":"বাংলায় একটি সংক্ষিপ্ত উত্তর দিন: ২+২ কত?","mode":"general","language":"bn"}' \
             'https://al-quran-research.mosharrof0000.workers.dev/' | tee chat.json
           node -e 'const x=require("./chat.json"); if(!x.answer || x.provider!=="project-knowledge-gate" || x.knowledge_gate?.allowed!==false || x.knowledge_gate?.reason!=="NO_APPROVED_PROJECT_EVIDENCE" || x.model_answer_blocked!==true) { console.error(x); process.exit(1); } console.log("PASS: unsupported question refused; no model-knowledge or external fallback.")'
+
+      - name: Check natural-language whole-Surah database analytics
+        run: |
+          set -e
+          curl -fsS --retry 3 --retry-delay 2 \
+            -X POST \
+            -H 'Content-Type: application/json' \
+            --data '{"message":"সুরা ফাতেহা কয়টি শব্দ","mode":"general","language":"bn"}' \
+            'https://al-quran-research.mosharrof0000.workers.dev/' | tee surah-analytics.json
+          node -e 'const x=require("./surah-analytics.json"); if(x.provider!=="project-database-analysis" || x.answer_format!=="STORED_DATASET_ANALYTICS" || x.analysis?.word_count!==29 || x.analysis?.ayah_count!==7 || JSON.stringify(x.analysis?.per_ayah?.map(a=>a.count))!==JSON.stringify([4,4,2,3,4,3,9]) || x.knowledge_gate?.external_fallback!==false) { console.error(x); process.exit(1); } console.log("PASS: Bengali whole-Surah word-count question analyzed from stored VERIFIED project data: 29 words across seven ayahs.");'
