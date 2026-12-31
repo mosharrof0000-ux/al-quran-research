@@ -153,7 +153,7 @@ function isFullFatihaReadingRequest(message){
 async function storedFatihaReaderResponse(message,mode,origin,env){
  // Explicit whole-surah research must use the versioned AI research records,
  // including per-word analysis and the Bengali Arabic-grammar glossary.
- const asksForResearch=/(?:গবেষণা|বিশ্লেষণ|শব্দভিত্তিক|শব্দের\s*(?:গঠন|বিশ্লেষণ)|ধাতু|ব্যাকরণ|রূপতত্ত্ব|ভাষাতাত্ত্বিক|ভাষাগত)/i.test(String(message||''));
+ const asksForResearch=/(?:গবেষণা|বিশ্লেষণ|শব্দভিত্তিক|শব্দের\s*(?:গঠন|বিশ্লেষণ)|ধাতু|ব্যাকরণ|রূপতত্ত্ব|ভাষাতাত্ত্বিক|ভাষাগত|research|analysis|translation|grammar|morphology|linguistic)/i.test(String(message||''));
  if(asksForResearch){
   const research=await getResearchContext(message,env);
   if(!research?.used||!research.reference_detected||research.ref?.[0]!==1||research.ref?.[1]!==0||
