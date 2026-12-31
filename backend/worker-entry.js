@@ -388,7 +388,7 @@ async function storedDatabaseQuestionResponse(message,mode,origin,env){
  }else if(query.intent==='WORD_COUNT'){
   const result=analyzeStoredSurahWordCount(surah);if(!result.ok)return projectOnlyRefusal(message,result.reason,origin,mode);
   answer=renderStoredSurahWordCount({...result,surah_name:name});
-  analysis={metric:'orthographic_word_count',count:result.word_count,method:result.counting_method,per_ayah:result.per_ayah,dataset_version:result.dataset_version};
+  analysis={metric:'orthographic_word_count',count:result.word_count,word_count:result.word_count,ayah_count:result.ayah_count,method:result.counting_method,per_ayah:result.per_ayah,dataset_version:result.dataset_version};
  }else if(query.intent==='ARABIC_LETTER_COUNT'){
   const result=analyzeStoredSurahArabicLetters(surah);if(!result.ok)return projectOnlyRefusal(message,result.reason,origin,mode);
   answer=name+'-এর আরবি পাঠে মোট '+result.count+'টি আরবি অক্ষর পাওয়া গেছে।\n\nআয়াতভিত্তিক সংখ্যা: '+result.per_ayah.map(x=>'আয়াত '+x.ayah_number+': '+x.count).join(' | ')+'।\n\nগণনার নিয়ম: '+result.method+'\nডেটাসেট: '+(result.dataset_version||'সংস্করণ উল্লেখ নেই');
