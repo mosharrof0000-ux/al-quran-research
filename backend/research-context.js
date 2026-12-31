@@ -60,7 +60,7 @@ export function parseAyahReference(message) {
   }
 
   const explicitAyah = /(?:আয়াত|আয়াত|আয়াতের|আয়াতের|verse|ayat)/i.test(text);
-  return { ref: null, detected: explicitAyah || explicitSurah };
+  return { ref: null, detected: explicitAyah };
 }
 
 export function formatResearchContextReference(ref) {
