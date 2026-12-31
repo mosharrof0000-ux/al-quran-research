@@ -220,6 +220,15 @@ jobs:
             curl -fsS --connect-timeout 8 --max-time 20 -H "Origin: $ORIGIN" "$URL/api/v1/ayah/1/$n" -o "/tmp/ayah-$n.json"
             node -e 'const x=require(process.argv[1]); if(!x.arabic_text || x.source!=="D1") throw new Error("D1 ayah record missing");' "/tmp/ayah-$n.json"
           done
+          echo "Checking the complete D1 surah response..."
+          curl -fsS --connect-timeout 8 --max-time 20 -H "Origin: $ORIGIN" "$URL/api/v1/surah/1" -o /tmp/surah-1.json
+          node -e 'const x=require("/tmp/surah-1.json"); if(x.ayahs?.length!==7 || x.dataset_version!=="2026-09-04-fatiha-master-v1") throw new Error("D1 surah record incomplete"); console.log("D1 surah 1: seven ayahs OK")'
+          echo "Checking word, morphology and root joins..."
+          curl -fsS --connect-timeout 8 --max-time 20 -H "Origin: $ORIGIN" "$URL/api/v1/word/S001-A001-T001" -o /tmp/word-1.json
+          node -e 'const x=require("/tmp/word-1.json"); if(!x.token_id || !x.lemma || !x.root_form || !x.part_of_speech) throw new Error("D1 word joins incomplete"); console.log("D1 word/root/morphology OK")'
+          echo "Checking D1 Arabic search..."
+          curl -fsS --get --data-urlencode 'q=بسم' -H "Origin: $ORIGIN" "$URL/api/v1/search" -o /tmp/search.json
+          node -e 'const x=require("/tmp/search.json"); if(x.source!=="D1" || !x.count) throw new Error("D1 search failed"); console.log("D1 search OK",x.count)'
           echo "Checking all seven AI research records are served from D1..."
           for n in 1 2 3 4 5 6 7; do
             curl -fsS --connect-timeout 8 --max-time 20 -H "Origin: $ORIGIN" "$URL/api/v1/ai-research/1/$n" -o "/tmp/ai-research-$n.json"
@@ -231,3 +240,6 @@ jobs:
           echo "Checking real POST chat path..."
           curl -fsS --connect-timeout 8 --max-time 45 -H "Origin: $ORIGIN" -H 'Content-Type: application/json' --data '{"message":"আপনি কেমন আছেন","mode":"general","language":"bn"}' "$URL/"
           echo
+          echo "Checking complete Fatiha book response uses only stored D1 records..."
+          curl -fsS --connect-timeout 8 --max-time 90 -H "Origin: $ORIGIN" -H 'Content-Type: application/json' --data '{"message":"quran সূরা ফাতিহার সাতটি আয়াতের সম্পূর্ণ ভাষাগত বিশ্লেষণ দিন","mode":"general","language":"bn"}' "$URL/" -o /tmp/fatiha-book.json
+          node -e 'const x=require("/tmp/fatiha-book.json"); if(x.provider!=="project-database-only" || x.answer_format!=="STORED_QURAN_BOOK_LAYOUT" || x.knowledge_gate?.external_fallback!==false || x.research_record?.status!=="AI_RESEARCH_PROVISIONAL" || !String(x.answer||"").includes("الضَّالِّينَ") || !String(x.answer||"").includes("সপ্তম আয়াত")) throw new Error("D1-only complete Fatiha chat failed"); console.log("D1-only Fatiha book chat PASS")'
