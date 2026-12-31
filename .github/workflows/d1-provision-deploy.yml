@@ -76,6 +76,8 @@ jobs:
           echo "DB_ID=$DB_ID" >> "$GITHUB_ENV"
 
       - name: Generate D1-bound Wrangler config
+        env:
+          D1_ALLOW_UNMIGRATED: "true"
         run: node scripts/prepare-d1-wrangler-config.mjs
 
       - name: Apply D1 migrations
