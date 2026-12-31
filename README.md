@@ -19,6 +19,7 @@
 - `docs/master-database-schema-v1.sql` — SQLite-compatible master schema
 - `docs/website-data-map-v1.md` — বর্তমান website UI থেকে database/API mapping
 - `data/fatiha.json` — Pilot data foundation; অসম্পূর্ণ অংশ verified না হওয়া পর্যন্ত verified হিসেবে গণ্য নয়
+- `data/ai-research/fatiha-ai-research-v1.json` — সাত আয়াতের ৩১টি শব্দের AI_RESEARCH_PROVISIONAL ভাষাগত বিশ্লেষণ; master VERIFIED data থেকে আলাদা
 - `docs/research-laboratory-vision-v1.md` — ভবিষ্যৎ বৃহৎ Research Laboratory, Tool, Workspace ও Universal Chat Controller-এর Vision
 - `docs/AI_RESEARCH_BRAIN_V1.md` — AI-এর কেন্দ্রীয় দায়িত্ব, গবেষণা-ক্ষমতা, evidence, memory, verification, Tool/Voice control ও বাস্তবায়ন roadmap
 - `docs/backup-restore-policy-v1.md` — প্রতিটি গুরুত্বপূর্ণ কাজের version, backup, known-good reference ও দ্রুত restore-এর স্থায়ী নীতি
