@@ -345,3 +345,16 @@ Compare branch with `main`, run syntax/build checks, review UI behavior, then ob
 ## 2026-11-17 — Worker Bundle Dry-Run CI
 - Added a Wrangler v4 `deploy --dry-run` build workflow for backend changes.
 - The workflow uses read-only repository permissions and no Cloudflare API token; it validates bundling only and cannot deploy.
+
+
+## 2026-12-31 — Structured Linguistic Research Output v2 (Safety Branch)
+
+### Changed
+- `backend/ai-research-brain.js`: advanced AI Research Brain to v1.3 with a fixed research sequence, per-token field contract, ayah-level syntax/translation workflow, evidence/provenance requirements, consistency audit and NEEDS_REVISION recommendations.
+- `backend/research-output-style.js`: advanced output style to v1.1 with stable Bengali report headings, per-ayah structure, alternatives, uncertainty and three-tier conclusions.
+
+### Safety boundaries
+- Work is isolated on `feature/structured-linguistic-research-v2`; production `main` and the live Worker were not changed or deployed.
+- Existing Fatiha records and master dataset were not overwritten.
+- AI confidence remains distinct from verification; no AI result is promoted to VERIFIED or HUMAN_VERIFIED.
+- Production promotion remains subject to branch review, automated checks and the controlled promotion rule.
