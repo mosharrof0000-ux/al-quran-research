@@ -6,7 +6,7 @@
 
 const DATA_URL='https://raw.githubusercontent.com/mosharrof0000-ux/al-quran-research/main/data/fatiha-master-v1.json';
 const CACHE_KEY='al-quran-research:master:v1';
-const AI_RESEARCH_URL='https://raw.githubusercontent.com/mosharrof0000-ux/al-quran-research/main/data/ai-research/fatiha-ai-research-v1.json';
+const AI_RESEARCH_URL='https://raw.githubusercontent.com/mosharrof0000-ux/al-quran-research/main/data/ai-research/fatiha-ai-research-v2.json';
 const AI_RESEARCH_CACHE_KEY='al-quran-research:ai-research:fatiha:v1';
 
 function apiJson(data,status=200){
@@ -59,7 +59,18 @@ async function d1Surah(env,n){
   const surah=await env.DB.prepare('SELECT surah_id,surah_number,name_ar,name_transliteration,status,version FROM surah WHERE surah_number=? AND status=?').bind(n,'ACTIVE').first();
   if(!surah)return null;
   const {results}=await env.DB.prepare('SELECT ayah_id,ayah_number,arabic_text,text_version,status FROM ayah WHERE surah_id=? AND status=? ORDER BY ayah_number').bind(surah.surah_id,'ACTIVE').all();
-  return {...surah,ayahs:results||[]};
+  const master=await loadJsonDataset();
+  const masterSurah=fallbackSurahs(master).find(item=>Number(item.surah_number)===n);
+  const ayahs=(results||[]).map(row=>{
+    const sourceAyah=masterSurah?.ayahs?.find(item=>Number(item.ayah_number)===Number(row.ayah_number));
+    const exactMatch=Boolean(sourceAyah&&sourceAyah.ayah_id===row.ayah_id&&sourceAyah.arabic_text===row.arabic_text);
+    return {
+      ...row,
+      text_status:exactMatch&&sourceAyah.text_status==='VERIFIED'?'VERIFIED':'PENDING',
+      source_file:exactMatch?'data/fatiha-master-v1.json':null
+    };
+  });
+  return {...surah,dataset_version:master?.dataset_version||null,dataset_status:master?.status||null,source_file:'data/fatiha-master-v1.json',ayahs};
 }
 async function d1Ayah(env,surahNumber,ayahNumber){
   const row=await env.DB.prepare(`SELECT s.surah_number,s.name_ar,s.name_transliteration,a.ayah_id,a.ayah_number,a.arabic_text,a.text_version,a.status
