@@ -41,6 +41,65 @@ jobs:
             exit 1
           }
 
+      - name: Validate D1 migrations and seed inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/test-d1-migrations.py
+          node scripts/test-research-api-contract.mjs
+          node --check scripts/build-master-dataset-d1-seed.mjs
+          node --check scripts/build-ai-research-d1-seed.mjs
+
+      - name: Provision and migrate the production D1 database
+        shell: bash
+        env:
+          ENABLE_D1_PROVISION_DEPLOY: ${{ vars.ENABLE_D1_PROVISION_DEPLOY }}
+        run: |
+          set -euo pipefail
+          if [ "$ENABLE_D1_PROVISION_DEPLOY" != "true" ]; then
+            echo "::error::Set repository Actions variable ENABLE_D1_PROVISION_DEPLOY=true to authorize D1 provisioning."
+            exit 1
+          fi
+          LIST_JSON="$(npx --yes wrangler@latest d1 list --json)"
+          DB_ID="$(printf '%s' "$LIST_JSON" | node -e '
+            let s="";
+            process.stdin.on("data",d=>s+=d).on("end",()=>{
+              const x=JSON.parse(s);
+              const rows=Array.isArray(x)?x:(x.result||x.databases||[]);
+              const r=rows.find(v=>v.name===process.env.DB_NAME);
+              process.stdout.write(r?.uuid||r?.database_id||"");
+            });
+          ')"
+          if [ -z "$DB_ID" ]; then
+            echo "Creating production D1 database $DB_NAME"
+            OUT="$(npx --yes wrangler@latest d1 create "$DB_NAME" --location apac)"
+            printf '%s\n' "$OUT"
+            DB_ID="$(printf '%s\n' "$OUT" | grep -Eo '[0-9a-fA-F]{8}-[0-9a-fA-F-]{27,}' | head -n1 || true)"
+          fi
+          if ! [[ "$DB_ID" =~ ^[0-9a-fA-F-]{36}$ ]]; then
+            echo "::error::Could not determine the production D1 database ID."
+            exit 1
+          fi
+          echo "DB_ID=$DB_ID" >> "$GITHUB_ENV"
+          D1_ALLOW_UNMIGRATED=true DB_ID="$DB_ID" node scripts/prepare-d1-wrangler-config.mjs
+          npx --yes wrangler@latest d1 migrations apply "$DB_NAME" --remote --config backend/.wrangler-d1.jsonc
+          COUNT="$(npx --yes wrangler@latest d1 execute "$DB_NAME" --remote --config backend/.wrangler-d1.jsonc --json --command 'SELECT COUNT(*) AS c FROM surah' | node -e '
+            let s="";
+            process.stdin.on("data",d=>s+=d).on("end",()=>{
+              const x=JSON.parse(s);
+              const row=(x[0]?.results||x.result?.[0]?.results||[])[0]||{};
+              process.stdout.write(String(row.c??0));
+            });
+          ')"
+          if [ "$COUNT" = "0" ]; then
+            npx --yes wrangler@latest d1 execute "$DB_NAME" --remote --config backend/.wrangler-d1.jsonc --file database/pilot_fatiha_v0.1.sql --yes
+          fi
+          node scripts/build-master-dataset-d1-seed.mjs data/fatiha-master-v1.json /tmp/master-dataset-d1-seed.sql
+          npx --yes wrangler@latest d1 execute "$DB_NAME" --remote --config backend/.wrangler-d1.jsonc --file /tmp/master-dataset-d1-seed.sql --yes
+          node scripts/build-ai-research-d1-seed.mjs data/ai-research/fatiha-ai-research-v2.json /tmp/ai-research-d1-seed.sql
+          npx --yes wrangler@latest d1 execute "$DB_NAME" --remote --config backend/.wrangler-d1.jsonc --file /tmp/ai-research-d1-seed.sql --yes
+          echo "Production D1 migrations and first-party seed records applied."
+
       - name: Prepare persistent D1 binding
         run: node scripts/prepare-d1-wrangler-config.mjs
 
