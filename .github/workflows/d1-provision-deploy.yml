@@ -227,7 +227,7 @@ jobs:
           curl -fsS --connect-timeout 8 --max-time 20 -H "Origin: $ORIGIN" "$URL/api/v1/word/S001-A001-T001" -o /tmp/word-1.json
           node -e 'const x=require("/tmp/word-1.json"); if(!x.token_id || !x.lemma || !x.root_form || !x.part_of_speech) throw new Error("D1 word joins incomplete"); console.log("D1 word/root/morphology OK")'
           echo "Checking D1 Arabic search..."
-          curl -fsS --get --data-urlencode 'q=بسم' -H "Origin: $ORIGIN" "$URL/api/v1/search" -o /tmp/search.json
+          curl -fsS --get --data-urlencode 'q=بِسْمِ' -H "Origin: $ORIGIN" "$URL/api/v1/search" -o /tmp/search.json
           node -e 'const x=require("/tmp/search.json"); if(x.source!=="D1" || !x.count) throw new Error("D1 search failed"); console.log("D1 search OK",x.count)'
           echo "Checking all seven AI research records are served from D1..."
           for n in 1 2 3 4 5 6 7; do
