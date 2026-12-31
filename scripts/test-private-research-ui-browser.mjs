@@ -40,7 +40,7 @@ try {
   let coreServed = false;
   page.on('pageerror', (error) => pageErrors.push(String(error?.message || error)));
   page.on('requestfailed', (request) => failedRequests.push(request.url() + ': ' + (request.failure()?.errorText || 'failed')));
-  await page.route('**/al-quran-research@272a7d0d285d5942ca83ccd0a1751bc7a2921d7e/ui/home-v1/home-v1.js*', async (route) => {
+  await page.route('**/al-quran-research@253b9380739d79fa6243a043b4559042d78143dd/ui/home-v1/home-v1-core-clarification.js*', async (route) => {
     coreServed = true;
     await route.fulfill({ status: 200, contentType: 'text/javascript', body: coreFixture });
   });
