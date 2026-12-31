@@ -83,22 +83,39 @@ export function projectKnowledgeRefusal(reason='NO_APPROVED_PROJECT_EVIDENCE'){
   return messages[reason]||messages.NO_APPROVED_PROJECT_EVIDENCE;
 }
 
-function collectStringLeaves(value,out=[],depth=0){
+function collectKeyedStrings(value,out=[],keyPath='',depth=0,allow=()=>true){
   if(depth>16||value===null||value===undefined)return out;
-  if(typeof value==='string'){out.push(value);return out;}
-  if(Array.isArray(value)){for(const item of value)collectStringLeaves(item,out,depth+1);return out;}
-  if(typeof value==='object'){for(const item of Object.values(value))collectStringLeaves(item,out,depth+1);}
+  if(typeof value==='string'){if(allow(keyPath)&&value.trim())out.push(value.trim());return out;}
+  if(Array.isArray(value)){for(const item of value)collectKeyedStrings(item,out,keyPath,depth+1,allow);return out;}
+  if(typeof value==='object'){
+    for(const [key,item] of Object.entries(value)){
+      const next=keyPath?keyPath+'.'+key:key;
+      collectKeyedStrings(item,out,next,depth+1,allow);
+    }
+  }
   return out;
 }
 
-export function extractApprovedEvidenceStrings({research=null,memory=null}={}){
+export function extractApprovedEvidenceStrings({research=null,memory=null,message=''}={}){
   const values=[];
-  for(const raw of [research?.context,memory?.context]){
-    if(typeof raw!=='string'||!raw.trim())continue;
-    try{collectStringLeaves(JSON.parse(raw),values);}catch{}
+  let envelope=null;
+  try{if(typeof research?.context==='string')envelope=JSON.parse(research.context);}catch{}
+  const record=envelope?.record;
+  const provenance=envelope?.provenance||research?.provenance||{};
+  const query=String(message||'');
+  if(record&&TRANSLATION_QUERY.test(query)&&provenance.translation_status==='VERIFIED'){
+    collectKeyedStrings(record,values,'',0,key=>/(?:translation|tarjama|bengali_translation|bn_translation|অনুবাদ|তরজমা)/i.test(key));
+  }else if(record&&ANALYSIS_QUERY.test(query)&&provenance.analysis_status==='VERIFIED'){
+    collectKeyedStrings(record,values,'',0,key=>provenance.translation_status==='VERIFIED'||!/(?:translation|tarjama|bengali_translation|bn_translation|অনুবাদ|তরজমা)/i.test(key));
+  }else if(record&&TEXT_QUERY.test(query)&&provenance.text_status==='VERIFIED'){
+    collectKeyedStrings(record,values,'',0,key=>/(?:arabic_text|surface_form|ayah_id|surah_name|surah_number|ayah_number)/i.test(key));
   }
-  if(Array.isArray(memory?.records))collectStringLeaves(memory.records,values);
-  return [...new Set(values.map(value=>String(value).trim()).filter(Boolean))];
+  if(Array.isArray(memory?.records)){
+    for(const item of memory.records.filter(isVerifiedRecord)){
+      for(const finding of item.findings)if(finding.status==='VERIFIED'&&typeof finding.text==='string')values.push(finding.text.trim());
+    }
+  }
+  return [...new Set(values.filter(Boolean))];
 }
 
 export function validateQuotedAnswer(rawAnswer,evidenceStrings=[]){
