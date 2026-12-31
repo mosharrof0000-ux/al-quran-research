@@ -26,6 +26,40 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?)
       ai["scope"]["surah_number"], "data/ai-research/fatiha-ai-research-v2.json",
       json.dumps(ai, ensure_ascii=False), ai["created_at"]))
 
+master_tables = [
+    "project_meta", "schema_migrations", "surah", "ayah", "token", "root", "lemma",
+    "morphology", "grammar_annotation", "syntax_relation", "meaning", "translation_edition",
+    "translation", "evidence_source", "evidence_link", "research_claim", "analysis_variant",
+    "data_release", "change_log", "metric_definition", "metric_run", "extension_registry",
+    "external_resource", "sync_state", "concept", "concept_relation", "ai_research_dataset",
+]
+existing = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+missing_tables = sorted(set(master_tables) - existing)
+if missing_tables:
+    raise SystemExit(f"FAIL missing master research tables: {missing_tables}")
+print("PASS master research tables:", len(master_tables))
+
+required_columns = {
+    "surah": {"name_bn", "ayah_count"},
+    "ayah": {"text_normalized", "text_hash", "text_status", "version"},
+    "token": {"arabic", "normalized_arabic", "bengali_pronunciation", "lemma_id", "root_id", "morphology_id"},
+    "root": {"root_ar", "root_bn", "note"},
+    "morphology": {"pattern_ar", "analysis_text_bn", "certainty"},
+}
+for table, required in required_columns.items():
+    actual = {row[1] for row in db.execute(f"PRAGMA table_info({table})")}
+    absent = sorted(required - actual)
+    if absent:
+        raise SystemExit(f"FAIL {table} missing master columns: {absent}")
+print("PASS master column compatibility")
+
+policy = db.execute("SELECT value FROM project_meta WHERE key='research_mode'").fetchone()
+if not policy or policy[0] != "AI_ONLY_LANGUAGE_BASED":
+    raise SystemExit("FAIL project research policy metadata")
+schema_version = db.execute("SELECT value FROM project_meta WHERE key='schema_version'").fetchone()
+if not schema_version or schema_version[0] != "1.3":
+    raise SystemExit("FAIL project schema version metadata")
+
 checks = {
     "surah": 1,
     "ayah": 7,
