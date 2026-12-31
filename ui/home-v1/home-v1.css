@@ -238,3 +238,20 @@ body.night .chat-message.ai{background:transparent;border:0;color:#f1f5f3}
 
 /* Respect the hidden state despite the flex layout rule above. */
 #privateResearchUnlock[hidden]{display:none}
+
+
+/* PWA install lives in the navigation drawer, never in the chat composer. */
+#aqrMenuInstall{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:0;border-radius:10px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+#aqrMenuInstall:active{background:var(--soft)}
+#aqrMenuInstall[hidden]{display:none!important}
+
+/* Keep composer controls stable on narrow screens and while typing. */
+.composer{display:flex;flex-wrap:nowrap;min-width:0;gap:6px}
+.composer-left,.composer-right{flex:0 0 auto;min-width:max-content}
+.composer textarea{flex:1 1 0%;width:0;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.composer-right .send,.composer-right .small-btn{flex:0 0 34px}
+@media(max-width:380px){
+ .chat{padding-left:7px;padding-right:7px}
+ .composer{gap:3px;padding-left:8px;padding-right:7px}
+ .composer-left .small-btn,.composer-right .small-btn,.composer-right .send{width:32px;height:32px;flex-basis:32px}
+}
