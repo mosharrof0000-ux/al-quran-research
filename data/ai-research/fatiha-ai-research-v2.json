@@ -961,6 +961,66 @@
       "pronunciation_bn": "ওজন",
       "meaning_bn": "শব্দের গঠন-ছাঁচ; মূল অক্ষরের সঙ্গে অতিরিক্ত অক্ষরের বিন্যাস বোঝায়।",
       "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "بِـ",
+      "pronunciation_bn": "বি",
+      "meaning_bn": "'দিয়ে', 'সঙ্গে' বা 'দ্বারা' বোঝানো অব্যয়-উপসর্গ; পরের শব্দের সঙ্গে যুক্ত হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "لِـ",
+      "pronunciation_bn": "লি",
+      "meaning_bn": "'জন্য', 'অধিকার' বা 'প্রাপ্যতা' বোঝানো অব্যয়-উপসর্গ; পরের শব্দের সঙ্গে যুক্ত হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "وَ",
+      "pronunciation_bn": "ওয়াও",
+      "meaning_bn": "'এবং' বা 'আর' অর্থে সংযোজক অব্যয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "لَا",
+      "pronunciation_bn": "লা",
+      "meaning_bn": "নাকরণসূচক অব্যয়; 'না' বা 'নয়' অর্থ প্রকাশ করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "نَا",
+      "pronunciation_bn": "না",
+      "meaning_bn": "'আমাদের/আমাদেরকে' বোঝানো সংযুক্ত সর্বনাম।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "كَ",
+      "pronunciation_bn": "কা",
+      "meaning_bn": "প্রসঙ্গ অনুযায়ী 'তুমি/তোমাকে/তোমার' বোঝানো সংযুক্ত সর্বনাম।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "تَ",
+      "pronunciation_bn": "তা",
+      "meaning_bn": "ক্রিয়ার সঙ্গে যুক্ত হলে 'তুমি' কর্তা বোঝাতে পারে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "نـ",
+      "pronunciation_bn": "নূন",
+      "meaning_bn": "ক্রিয়ার শুরুতে এলে অনেক ক্ষেত্রে 'আমরা' কর্তা বোঝানো উপসর্গ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "أنت",
+      "pronunciation_bn": "আন্তা",
+      "meaning_bn": "'তুমি' অর্থের স্বতন্ত্র সর্বনাম; পুরুষ একবচন সম্বোধন।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "نحن",
+      "pronunciation_bn": "নাহনু",
+      "meaning_bn": "'আমরা' অর্থের স্বতন্ত্র সর্বনাম।",
+      "status": "AI_RESEARCH_PROVISIONAL"
     }
   ]
 }
