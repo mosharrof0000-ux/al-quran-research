@@ -49,6 +49,15 @@ export function evaluateProjectKnowledgeGate({message='',research=null,memory=nu
     const translationVerified=p.translation_status==='VERIFIED';
     const analysisVerified=p.analysis_status==='VERIFIED';
     const approvedAyahMemory=approvedMemory.length>0;
+    // AI may perform language-only research from verified Arabic text.
+    // Such output is always provisional and is never promoted to VERIFIED.
+    const languageResearchRequested=TRANSLATION_QUERY.test(query)||ANALYSIS_QUERY.test(query);
+    if(languageResearchRequested&&textVerified){
+      return {allowed:true,reason:'AI_RESEARCH_ALLOWED_PROVISIONAL',evidence_refs:[
+        ...(p.source_file?[p.source_file]:[]),
+        ...approvedMemory.map(r=>r.record_id)
+      ]};
+    }
     if(TRANSLATION_QUERY.test(query)&&!translationVerified&&!approvedAyahMemory){
       return {allowed:false,reason:'TRANSLATION_NOT_APPROVED',evidence_refs:[]};
     }
