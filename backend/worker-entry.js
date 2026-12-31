@@ -54,9 +54,10 @@ async function diagnostic(request,env){
 }
 
 
-function renderStoredAiResearchAyah(item){
+export function renderStoredAiResearchAyah(item){
  if(!item||item.status!=='AI_RESEARCH_PROVISIONAL'||!Array.isArray(item.tokens)||!item.tokens.length)return '';
- const lines=[`আয়াত ${item.ayah_number||''}`,item.arabic_text||'',item.proposed_translation_bn?`AI-গবেষণার বাংলা প্রস্তাব: ${item.proposed_translation_bn}`:'',item.sentence_analysis_bn?`বাক্যগঠন: ${item.sentence_analysis_bn}`:'','শব্দভিত্তিক বিশ্লেষণ:'];
+ if(typeof item.proposed_pronunciation_bn!=='string'||!item.proposed_pronunciation_bn.trim()||item.pronunciation_status!=='AI_RESEARCH_PROVISIONAL')return '';
+ const lines=[`আয়াত ${item.ayah_number||''}`,item.arabic_text||'',`বাংলা উচ্চারণ: ${item.proposed_pronunciation_bn}`,item.proposed_translation_bn?`AI-গবেষণার বাংলা প্রস্তাব: ${item.proposed_translation_bn}`:'',item.sentence_analysis_bn?`বাক্যগঠন: ${item.sentence_analysis_bn}`:'','শব্দভিত্তিক বিশ্লেষণ:'];
  for(const token of item.tokens){
   const roots=Array.isArray(token.root_candidates)&&token.root_candidates.length?token.root_candidates.join(' / '):'প্রযোজ্য নয়/নির্ধারিত নয়';
   lines.push(`${token.position||''}. ${token.arabic||''} — ${token.gloss_bn||'অর্থ উল্লেখ নেই'}`);
