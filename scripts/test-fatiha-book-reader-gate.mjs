@@ -103,7 +103,8 @@ try{
   assert.equal(wholeResearch.body.research_context_ref,'1:0');
   assert.equal(wholeResearch.body.research_record.glossary_version,'arabic-grammar-bn-v1');
   assert.equal(wholeResearch.body.knowledge_gate.allowed,true);
-  assert.match(wholeResearch.body.answer,/শব্দ ও অর্থের তালিকা/);\n  assert.match(wholeResearch.body.answer,/\\| আরবি শব্দ \\| বাংলা উচ্চারণ \\| বাংলা অর্থ \\|/);
+  assert.match(wholeResearch.body.answer,/শব্দ ও অর্থের তালিকা/);
+  assert.match(wholeResearch.body.answer,/\\| আরবি শব্দ \\| বাংলা উচ্চারণ \\| বাংলা অর্থ \\|/);
   assert.match(wholeResearch.body.answer,/আয়াত 7/);
   assert.match(wholeResearch.body.answer,/\\| مفعول به \\| মাফউল বিহি \\| ক্রিয়ার সরাসরি কর্ম \\|/);
   assert.equal(modelCalls,0,'whole-surah stored research must not call a model');
