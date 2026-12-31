@@ -61,9 +61,11 @@ assert.ok(research.answer.includes('শব্দ ও অর্থের তা�
 const ordinalAyah = await ask('সুরা ফাতেহার ষষ্ঠ আয়াতের বাংলা উচ্চারণ');
 assert.equal(ordinalAyah.answer_format, 'AI_RESEARCH_PROVISIONAL_PRONUNCIATION_ONLY');
 assert.ok(ordinalAyah.answer.includes('বাংলা উচ্চারণ:'));
+assert.ok(!ordinalAyah.answer.includes('আয়াত 1'), 'ordinal ayah request must not return the whole Surah');
 
 const numberWordAyah = await ask('সুরা ফাতেহার ছয় নম্বর আয়াতের বাংলা উচ্চারণ');
 assert.equal(numberWordAyah.answer_format, 'AI_RESEARCH_PROVISIONAL_PRONUNCIATION_ONLY');
+assert.ok(!numberWordAyah.answer.includes('আয়াত 1'), 'Bengali number-word ayah request must not return the whole Surah');
 
 const invalidAyah = await ask('সুরা ফাতেহা 10 নম্বর আয়াত');
 assert.equal(invalidAyah.model_answer_blocked, true);
