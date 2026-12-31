@@ -148,8 +148,8 @@ export function renderStoredAiResearchAyah(item, glossary=[]){
 
 export function isPronunciationOnlyRequest(message){
  const q=String(message||'').normalize('NFKC').toLowerCase();
- const asksPronunciation=/(?:আরবি|আরবী)\\s*(?:উচ্চারণ|পাঠ)|(?:উচ্চারণ|পাঠ)\\s*(?:দিন|দাও|চাই|করুন)?|pronunciation|transliteration/i.test(q);
- const asksOtherTask=/(?:বাংলা\\s*(?:অনুবাদ|তরজমা)|অনুবাদ|তরজমা|ধাতু|ব্যাকরণ|শব্দরূপ|রূপতত্ত্ব|প্রতিটি\\s*শব্দ|শব্দে\\s*শব্দে|ভাষাতাত্ত্বিক|ভাষাগত\\s*বিশ্লেষণ|গবেষণা|বিশ্লেষণ|morphology|grammar|root\\s+analysis)/i.test(q);
+ const asksPronunciation=/(?:আরবি|আরবী)\s*(?:উচ্চারণ|পাঠ)|(?:উচ্চারণ|পাঠ)\s*(?:দিন|দাও|চাই|করুন)?|pronunciation|transliteration/i.test(q);
+ const asksOtherTask=/(?:বাংলা\s*(?:অনুবাদ|তরজমা)|অনুবাদ|তরজমা|ধাতু|ব্যাকরণ|শব্দরূপ|রূপতত্ত্ব|প্রতিটি\s*শব্দ|শব্দে\s*শব্দে|ভাষাতাত্ত্বিক|ভাষাগত\s*বিশ্লেষণ|গবেষণা|বিশ্লেষণ|morphology|grammar|root\s+analysis)/i.test(q);
  return asksPronunciation&&!asksOtherTask;
 }
 export function buildStoredAiPronunciationAnswer(research){
@@ -160,7 +160,7 @@ export function buildStoredAiPronunciationAnswer(research){
   const arabic=String(item?.arabic_text||'').trim();
   const pronunciation=String(item?.proposed_pronunciation_bn||'').trim();
   if(!arabic||!pronunciation||item?.pronunciation_status!=='AI_RESEARCH_PROVISIONAL')return '';
-  return 'আরবি আয়াত: '+arabic+'\\n\\nবাংলা উচ্চারণ: '+pronunciation+'\\n\\n*অবস্থা: AI_RESEARCH_PROVISIONAL — প্রাথমিক AI গবেষণা; মানব-যাচাইকৃত নয়।*';
+  return 'আরবি আয়াত: '+arabic+'\n\nবাংলা উচ্চারণ: '+pronunciation+'\n\n*অবস্থা: AI_RESEARCH_PROVISIONAL — প্রাথমিক AI গবেষণা; মানব-যাচাইকৃত নয়।*';
  }catch{return '';}
 }
 export function isTranslationOnlyRequest(message){
