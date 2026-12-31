@@ -1,10 +1,10 @@
 # সূরা ফাতিহা — Database-only Book Reader v1
 
-Status: IMPLEMENTED ON ISOLATED BRANCH — TESTING REQUIRED
+Status: IMPLEMENTED ON ISOLATED BRANCH — CI/LIVE VERIFICATION PENDING
 
 ## User-facing output contract
 
-When a user requests the complete Surah Al-Fatihah, the chat response must render seven ayahs in canonical order. Each ayah is presented as:
+When a user requests the complete Surah Al-Fatihah, the chat response renders seven ayahs in canonical order. Each ayah is presented as:
 1. Arabic original text
 2. Bengali pronunciation
 3. Bengali translation
@@ -13,25 +13,28 @@ The layout uses a title and clear verse separators suitable for a printed/book-l
 
 ## Data authority and fail-closed rules
 
-- The only content source is the project's own Research API and its canonical project dataset/D1 records.
-- The reader must not fetch Quran text, Bengali pronunciation, or translation from a third-party website, external API, browser reader proxy, or AI model.
-- Every ayah must have a matching sequence number and a VERIFIED Arabic text record.
-- Every ayah must have a non-empty Bengali pronunciation field with pronunciation_status=VERIFIED.
-- Every ayah must have a non-empty Bengali translation field with translation_status=VERIFIED.
-- All seven records must be present. A partial surah is not displayed as a complete surah.
-- If any field is missing, unverified, out of order, or the dataset cannot be loaded, the chat returns a clear missing-data notice. It must not fill gaps from model knowledge or external sources.
-- Display formatting may add headings/separators only; stored Arabic, pronunciation and translation strings are emitted verbatim.
+- Arabic text comes only from the project's canonical master dataset/D1 Research API.
+- Bengali pronunciation and Bengali translation come only from the project's separately stored, versioned AI research record.
+- The reader must not fetch Quran text, Bengali pronunciation, or translation from a third-party website, external API, browser reader proxy, or conversational AI provider at request time.
+- Every AI research ayah must match the master ayah ID and Arabic text exactly.
+- All seven records must be present and in order. A partial surah is not displayed as a complete surah.
+- If any field is missing, mismatched, or the dataset cannot be loaded, the chat returns a missing-data notice. It must not fill gaps from model knowledge or external sources.
+- Display formatting adds headings/separators only; stored Arabic, pronunciation and translation strings are emitted verbatim.
 - This reader route returns before Gemini/other conversational providers and identifies itself as project-database-only.
 
-## Current dataset limitation
+## Stored data and status
 
-At the time of implementation, `data/fatiha-master-v1.json` contains seven Arabic ayah strings with `text_status=VERIFIED`, but it does not contain the full-surah Bengali pronunciation or Bengali translation fields required by this reader. The current D1 schema has token-level pronunciation rows for part of ayah 1 with PROPOSED status and no approved full-ayah translation decisions. Therefore the reader is expected to fail closed until the missing project-owned records are populated and marked VERIFIED through the project's source/provenance and review workflow.
+- Arabic master source: `data/fatiha-master-v1.json`, dataset version `2026-09-04-fatiha-master-v1`, with seven ayahs marked `text_status=VERIFIED`.
+- Bengali translation proposals and Bengali pronunciation proposals: `data/ai-research/fatiha-ai-research-v2.json`, record `AI-RR-S001-FATIHA-001`, version 2, status `AI_RESEARCH_PROVISIONAL`.
+- The v2 record preserves the previous version and records `supersedes`; the master Arabic dataset is not changed.
+- Bengali pronunciation and translation are AI-generated stored proposals, not human-verified or master-VERIFIED data. The response labels the displayed version `AI_RESEARCH_PROVISIONAL`.
 
 ## Implementation
 
-- `backend/worker-entry.js`: detects full-Surah Fatiha reading requests, loads `/api/v1/surah/1`, validates all seven records and fields, formats only stored strings, and blocks external/model fallback.
-- `scripts/test-fatiha-book-reader-gate.mjs`: verifies incomplete data is blocked, complete VERIFIED project fixtures render in order, single-ayah requests are not expanded, and no model call occurs.
+- `backend/worker-entry.js`: detects whole-Surah Fatiha reading requests, loads the master surah and seven matching AI research records, validates IDs/text/status, formats only stored strings, and blocks external/model fallback.
+- `backend/research-api.js`: exposes the v2 AI research record and uses a v2 cache key; D1 surah Arabic rows are reconciled against the canonical master dataset for text status.
+- `scripts/test-fatiha-book-reader-gate.mjs`: verifies incomplete stored data is blocked, complete stored provisional records render in book order, single-ayah requests are not expanded, and no model call occurs.
 
 ## Safety
 
-This change does not modify or overwrite the canonical master dataset, the D1 database, source registry, or existing Reader sources. No new Quran text, pronunciation, or translation content is inserted by this change.
+This change does not overwrite the canonical master dataset or prior AI research version. No third-party Quran data is fetched by the whole-Surah chat response route.
