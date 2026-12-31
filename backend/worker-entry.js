@@ -172,6 +172,7 @@ async function directGemini(request,env,origin){
 export default {async fetch(request,env,ctx){const origin=request.headers.get('Origin')||'';
   // Defense in depth: remove the optional "quran" project label even if a request
   // reaches this entrypoint without passing through the outer CORS wrapper.
+  // Live deployment checks cover bare keyword routing and all seven Fatiha ayahs.
   if(request.method==='POST'){
     let taggedBody=null;try{taggedBody=await request.clone().json();}catch{}
     if(typeof taggedBody?.message==='string'){
