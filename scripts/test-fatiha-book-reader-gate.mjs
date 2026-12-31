@@ -6,7 +6,7 @@ const pronunciationFixture={
   proposed_pronunciation_bn:'ইহদিনাস সিরাতাল মুস্তাকীম',pronunciation_status:'AI_RESEARCH_PROVISIONAL',
   proposed_translation_bn:'আমাদের সঠিক পথ দেখাও।',tokens:[{position:1,arabic:'اهْدِنَا',gloss_bn:'আমাদের পথ দেখাও'}]
 };
-const grammarGlossary=[{term_ar:'مفعول به',pronunciation_bn:'মাফউল বিহি',meaning_bn:'ক্রিয়ার সরাসরি কর্ম',status:'AI_RESEARCH_PROVISIONAL'},{term_ar:'مجرور',pronunciation_bn:'মাজরুর',meaning_bn:'কাসরা-যুক্ত পদ',status:'AI_RESEARCH_PROVISIONAL'}];
+const grammarGlossary=[{term_ar:'مفعول به',pronunciation_bn:'মাফউল বিহি',meaning_bn:'ক্রিয়ার সরাসরি কর্ম',status:'AI_RESEARCH_PROVISIONAL'},{term_ar:'مجرور',pronunciation_bn:'মাজরুর',meaning_bn:'কাসরা-যুক্ত পদ',status:'AI_RESEARCH_PROVISIONAL'},{term_ar:'وَ',pronunciation_bn:'ওয়া',meaning_bn:'এবং',status:'AI_RESEARCH_PROVISIONAL'}];
 pronunciationFixture.tokens[0].syntax_bn='مفعول به; منصوب নয়, مجرور।';
 pronunciationFixture.tokens[0].pronunciation_bn='ইহদিনা';
 pronunciationFixture.tokens[0].lemma='هَدَى';
@@ -20,6 +20,7 @@ assert.match(singleAyahOutput,/ধাতু\/মূল অক্ষর: প্�
 assert.match(singleAyahOutput,/কৃত্রিম বুদ্ধিমত্তার বাংলা অনুবাদ-প্রস্তাব: আমাদের সঠিক পথ দেখাও।/);
 assert.match(singleAyahOutput,/مفعول به — উচ্চারণ: মাফউল বিহি — অর্থ: ক্রিয়ার সরাসরি কর্ম/);
 assert.match(singleAyahOutput,/مجرور — উচ্চারণ: মাজরুর — অর্থ: কাসরা-যুক্ত পদ/);
+assert.doesNotMatch(singleAyahOutput,/وَ — উচ্চারণ: ওয়া/,'single-letter Arabic conjunction must not match inside another Arabic word');
 assert.doesNotMatch(singleAyahOutput,/Lemma:|Root:|Confidence:|object pronoun|relative pronoun|HIGH|DISPUTED/);
 assert.equal(renderStoredAiResearchAyah({...pronunciationFixture,proposed_pronunciation_bn:''},grammarGlossary),'','missing pronunciation must fail closed');
 assert.equal(renderStoredAiResearchAyah({...pronunciationFixture,pronunciation_status:'PENDING'},grammarGlossary),'','non-provisional pronunciation must fail closed');
