@@ -142,7 +142,7 @@ async function storedFatihaReaderResponse(message,mode,origin,env){
  if(missing.length||stored.length!==7){
   const unique=[...new Set(missing)];
   return json({
-   answer:'প্রকল্পের নিজস্ব ডেটাবেসে সূরা আল-ফাতিহার সম্পূর্ণ বইয়ের বিন্যাসে পাঠ দেওয়ার জন্য প্রয়োজনীয় সব সংরক্ষিত রেকর্ড পাওয়া যায়নি। তাই বাইরের উৎস বা AI-এর তাৎক্ষণিক জ্ঞান থেকে কোনো তথ্য এনে পূরণ করা হয়নি।\\n\\nঅনুপস্থিত/মিল-যাচাই অসম্পূর্ণ: '+(unique.join('؛ ')||'সাতটি সম্পূর্ণ রেকর্ড')+'।',
+   answer:'প্রকল্পের নিজস্ব ডেটাবেসে সূরা আল-ফাতিহার সম্পূর্ণ বইয়ের বিন্যাসে পাঠ দেওয়ার জন্য প্রয়োজনীয় সব সংরক্ষিত রেকর্ড পাওয়া যায়নি। তাই বাইরের উৎস বা AI-এর তাৎক্ষণিক জ্ঞান থেকে কোনো তথ্য এনে পূরণ করা হয়নি।\n\nঅনুপস্থিত/মিল-যাচাই অসম্পূর্ণ: '+(unique.join('؛ ')||'সাতটি সম্পূর্ণ রেকর্ড')+'।',
    mode,language:'bn',provider:'project-database-only',model_answer_blocked:true,
    answer_format:'STORED_QURAN_BOOK_LAYOUT',knowledge_gate:{allowed:false,reason:'INCOMPLETE_PROJECT_SURAH_RECORD',external_fallback:false,missing_fields:unique}
   },200,origin);
@@ -157,7 +157,7 @@ async function storedFatihaReaderResponse(message,mode,origin,env){
   lines.push('');
  }
  return json({
-  answer:lines.join('\\n\\n'),mode,language:'bn',provider:'project-database-only',
+  answer:lines.join('\n\n'),mode,language:'bn',provider:'project-database-only',
   answer_format:'STORED_QURAN_BOOK_LAYOUT',
   knowledge_gate:{allowed:true,reason:'EXACT_STORED_PROJECT_RECORDS',external_fallback:false},
   dataset_version:data.dataset_version||null,
