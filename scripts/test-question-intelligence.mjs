@@ -17,7 +17,9 @@ const cases = [
   ['সুরা ফাতেহার কোন শব্দের সাথে একই রকম শব্দ আছে', 'WORD_CONCORDANCE'],
   ['সুরা ফাতেহা শব্দভিত্তিকভাবে সিরিয়ালে সাজিয়ে দাও', 'SORTED_WORDS'],
   ['সুরা ফাতেহা শক্ত ভিত্তিকভাবে সিরিয়ালে সাজিয়ে দাও', 'SORTED_WORDS'],
-  ['সুরা ফাতেহা কয়টি আয়াত', 'AYAH_COUNT']
+  ['সুরা ফাতেহা কয়টি আয়াত', 'AYAH_COUNT'],
+  ['সুরা ফাতেহার বাংলা অনুবাদ', 'TRANSLATION'],
+  ['সুরা ফাতেহার অর্থ', 'TRANSLATION']
 ];
 for (const [question, intent] of cases) {
   assert.equal(classifyStoredQuestion(question).intent, intent, question);
