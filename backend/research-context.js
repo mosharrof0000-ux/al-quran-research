@@ -119,7 +119,7 @@ export async function getResearchContext(message, env, researchApi = handleResea
         analysis_status: 'AI_RESEARCH_PROVISIONAL',
         ai_research_status: 'AI_RESEARCH_PROVISIONAL',
         ai_research_record_id: 'AI-RR-S001-FATIHA-001',
-        ai_research_version: 1
+        ai_research_version: 2
       };
       const context = JSON.stringify({ provenance, record: data, ai_research: { status: 'AI_RESEARCH_PROVISIONAL', record_id: 'AI-RR-S001-FATIHA-001', version: 1, ayahs: aiAyahs } }, null, 2).slice(0, 30000);
       return { context, ref, reference_detected: true, used: true, provenance };
