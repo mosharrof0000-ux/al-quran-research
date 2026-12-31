@@ -83,7 +83,50 @@ function buildResearchProvenance(data, surah, ayah, aiResearch=null) {
 
 export async function getResearchContext(message, env, researchApi = handleResearchApi) {
   const parsed = parseAyahReference(message);
-  if (!parsed.detected) return { context: '', ref: null, reference_detected: false, used: false, provenance: null };
+  // Whole-surah requests must load the complete project dataset, not be treated as
+  // an unscoped question. The current pilot dataset contains all seven Fatiha ayahs.
+  const wholeFatiha = !parsed.detected && /(?:সূরা|সুরা)?\\s*(?:আল[-\\s]?)?ফাতিহা/i.test(String(message||'')) &&
+    /(?:বিশ্লেষণ|গবেষণা|অনুবাদ|অর্থ|ব্যাখ্যা|শব্দ|ধাতু|ব্যাকরণ|তথ্য|ডেটা|কি আছে|কী আছে)/i.test(String(message||''));
+  if (!parsed.detected && !wholeFatiha) return { context: '', ref: null, reference_detected: false, used: false, provenance: null };
+  if (wholeFatiha) {
+    const ref = [1, 0];
+    try {
+      const response = await researchApi(new Request('https://research.local/api/v1/surah/1', { method: 'GET' }), env);
+      if (!response?.ok) return { context: '', ref, reference_detected: true, used: false, provenance: null };
+      const data = await response.json();
+      if (!Array.isArray(data?.ayahs) || data.ayahs.length !== 7 || data.ayahs.some(x => x?.text_status !== 'VERIFIED')) {
+        return { context: '', ref, reference_detected: true, used: false, provenance: null };
+      }
+      const aiAyahs = [];
+      for (let ayah = 1; ayah <= 7; ayah++) {
+        const aiResponse = await researchApi(new Request('https://research.local/api/v1/ai-research/1/' + ayah, { method: 'GET' }), env);
+        if (!aiResponse?.ok) return { context: '', ref, reference_detected: true, used: false, provenance: null };
+        const item = await aiResponse.json();
+        if (item?.status !== 'AI_RESEARCH_PROVISIONAL' || item?.ayah_id !== data.ayahs[ayah - 1]?.ayah_id) {
+          return { context: '', ref, reference_detected: true, used: false, provenance: null };
+        }
+        aiAyahs.push(item);
+      }
+      const provenance = {
+        source_type: 'PROJECT_MASTER_DATASET',
+        source_file: 'data/fatiha-master-v1.json',
+        dataset_version: data.dataset_version || 'unknown',
+        dataset_status: data.status || 'PILOT',
+        ayah_id: 'S001',
+        record_scope: 'surah=1, ayahs=1-7',
+        text_status: 'VERIFIED',
+        translation_status: 'AI_RESEARCH_PROVISIONAL',
+        analysis_status: 'AI_RESEARCH_PROVISIONAL',
+        ai_research_status: 'AI_RESEARCH_PROVISIONAL',
+        ai_research_record_id: 'AI-RR-S001-FATIHA-001',
+        ai_research_version: 1
+      };
+      const context = JSON.stringify({ provenance, record: data, ai_research: { status: 'AI_RESEARCH_PROVISIONAL', record_id: 'AI-RR-S001-FATIHA-001', version: 1, ayahs: aiAyahs } }, null, 2).slice(0, 30000);
+      return { context, ref, reference_detected: true, used: true, provenance };
+    } catch {
+      return { context: '', ref, reference_detected: true, used: false, provenance: null };
+    }
+  }
   if (!parsed.ref) return { context: '', ref: null, reference_detected: true, used: false, provenance: null };
 
   const [surah, ayah] = parsed.ref;
