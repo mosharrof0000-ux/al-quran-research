@@ -8,6 +8,8 @@ const cases = [
   ['সূরা ফাতিহার ষষ্ঠ আয়াত বিশ্লেষণ', { ref: [1, 6], detected: true }],
   ['সূরা আল-ফাতিহার সপ্তম আয়াত', { ref: [1, 7], detected: true }],
   ['সূরা ফাতিহার ৬ষ্ঠ আয়াত', { ref: [1, 6], detected: true }],
+  ['সুরা ফাতেহা ছয় নম্বর আয়াত বাংলা অনুবাদ', { ref: [1, 6], detected: true }],
+  ['সূরা ফাতেহার ছয় নম্বর আয়াত', { ref: [1, 6], detected: true }],
   ['সূরা 1:1', { ref: [1, 1], detected: true }],
   ['সূরা ২:২৫৫', { ref: [2, 255], detected: true }],
   ['সূরা 0:1', { ref: null, detected: true }],
