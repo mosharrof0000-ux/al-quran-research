@@ -7,7 +7,7 @@
 const DATA_URL='https://raw.githubusercontent.com/mosharrof0000-ux/al-quran-research/main/data/fatiha-master-v1.json';
 const CACHE_KEY='al-quran-research:master:v1';
 const AI_RESEARCH_URL='https://raw.githubusercontent.com/mosharrof0000-ux/al-quran-research/main/data/ai-research/fatiha-ai-research-v2.json';
-const AI_RESEARCH_CACHE_KEY='al-quran-research:ai-research:fatiha:v1';
+const AI_RESEARCH_CACHE_KEY='al-quran-research:ai-research:fatiha:v2';
 
 function apiJson(data,status=200){
   return new Response(JSON.stringify(data),{
