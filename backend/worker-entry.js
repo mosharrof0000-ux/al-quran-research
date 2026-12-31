@@ -43,7 +43,7 @@ async function diagnostic(request,env){
    const surah=Number(url.searchParams.get('surah')||1);
    const ayah=Number(url.searchParams.get('ayah')||1);
    try{
-     const response=await handleResearchApi(new Request(`https://research.local/api/v1/ayah/${surah}/${ayah}`,{method:'GET'}));
+     const response=await handleResearchApi(new Request(`https://research.local/api/v1/ayah/${surah}/${ayah}`,{method:'GET'}),env);
      const data=response?await response.json():null;
      return json({ok:Boolean(response?.ok),research_api_status:response?.status||null,requested:{surah,ayah},record_found:Boolean(response?.ok&&data&&!data.error),dataset_version:data?.dataset_version||'embedded-in-record',surah_number:data?.surah_number||null,ayah_number:data?.ayah_number||null,arabic_text:data?.arabic_text||null,analysis_status:data?.analysis_status||null,token_count:Array.isArray(data?.tokens)?data.tokens.length:null},200,origin);
    }catch(e){return json({ok:false,error:'RESEARCH_DIAGNOSTIC_FAILED',detail:String(e?.message||e).slice(0,300)},200,origin);}
