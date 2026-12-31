@@ -1,0 +1,30 @@
+name: Project Knowledge Gate Tests
+
+on:
+  pull_request:
+    paths:
+      - 'backend/project-knowledge-gate.js'
+      - 'backend/worker-entry.js'
+      - 'backend/research-context.js'
+      - 'scripts/test-project-knowledge-gate.mjs'
+      - 'scripts/test-project-chat-enforcement.mjs'
+      - '.github/workflows/project-knowledge-gate-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  project-knowledge-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run evidence gate unit tests
+        run: node --experimental-default-type=module scripts/test-project-knowledge-gate.mjs
+      - name: Run chat provider enforcement integration test
+        run: node --experimental-default-type=module scripts/test-project-chat-enforcement.mjs
+      - name: Run research context regression tests
+        run: node --experimental-default-type=module scripts/test-research-context-routing.mjs
