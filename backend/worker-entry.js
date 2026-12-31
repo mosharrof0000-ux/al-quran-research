@@ -146,20 +146,20 @@ export function renderStoredAiResearchAyah(item, glossary=[]){
  return lines.filter(Boolean).join('\n\n');
 }
 
-function isTranslationOnlyRequest(message){
+export function isTranslationOnlyRequest(message){
  const q=String(message||'').normalize('NFKC').toLowerCase();
  const asksTranslation=/(?:বাংলা\s*(?:অনুবাদ|তরজমা)|অনুবাদ\s*(?:দিন|দাও|চাই|করুন)?|তরজমা|translate\s+into\s+bengali|bengali\s+translation)/i.test(q);
  const asksDeepResearch=/(?:ধাতু|ব্যাকরণ|শব্দরূপ|রূপতত্ত্ব|প্রতিটি\s*শব্দ|শব্দে\s*শব্দে|ভাষাতাত্ত্বিক|ভাষাগত\s*বিশ্লেষণ|গবেষণা|বিশ্লেষণ|morphology|grammar|root\s+analysis)/i.test(q);
  return asksTranslation&&!asksDeepResearch;
 }
-function buildStoredAiTranslationAnswer(research){
+export function buildStoredAiTranslationAnswer(research){
  try{
   const envelope=JSON.parse(research?.context||'{}');
   const ai=envelope?.ai_research;
   const item=Array.isArray(ai?.ayahs)?ai.ayahs[0]:ai;
   const translation=String(item?.proposed_translation_bn||'').trim();
   if(!translation||item?.translation_status!=='AI_RESEARCH_PROVISIONAL')return '';
-  return 'বাংলা অনুবাদ: '+translation+'\\n\\n*অবস্থা: AI_RESEARCH_PROVISIONAL — প্রাথমিক AI গবেষণা; মানব-যাচাইকৃত নয়।*';
+  return 'বাংলা অনুবাদ: '+translation+'\n\n*অবস্থা: AI_RESEARCH_PROVISIONAL — প্রাথমিক AI গবেষণা; মানব-যাচাইকৃত নয়।*';
  }catch{return '';}
 }
 
