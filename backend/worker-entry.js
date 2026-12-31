@@ -109,7 +109,7 @@ export function renderStoredAiResearchAyah(item, glossary=[]){
   lines.push('আয়াত-সংক্রান্ত অনিশ্চয়তা:');
   for(const note of item.uncertainties)lines.push('- '+note);
  }
- return lines.filter(Boolean).join('\\n');
+ return lines.filter(Boolean).join('\n');
 }
 function buildStoredAiResearchAnswer(research){
  try{
@@ -125,7 +125,7 @@ function buildStoredAiResearchAnswer(research){
    'উৎস: '+(envelope.provenance?.source_file||'প্রকল্পের AI গবেষণা রেকর্ড')+'; রেকর্ড: '+(ai.record_id||'AI গবেষণা রেকর্ড')+'; সংস্করণ: '+(ai.version||1),
    ...ayahs.map(item=>renderStoredAiResearchAyah(item,ai.arabic_grammar_glossary_bn)),
    'নীতি: ব্যাকরণ, ধাতু ও অর্থে মতভেদ/অনিশ্চয়তা থাকলে তা আলাদাভাবে দেখানো হয়েছে। এই ফলাফলকে মানব-যাচাইকৃত বা VERIFIED বলা হচ্ছে না।'
-  ].join('\\n\\n');
+  ].join('\n\n');
  }catch{return '';}
 }
 
