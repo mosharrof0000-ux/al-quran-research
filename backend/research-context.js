@@ -45,17 +45,14 @@ export function parseAyahReference(message) {
     'এক': 1, 'একটি': 1, 'দুই': 2, 'দুইই': 2, 'তিন': 3, 'চার': 4,
     'পাঁচ': 5, 'ছয়': 6, 'ছয়': 6, 'সাত': 7
   };
-  const ordinalWords = Object.keys(ordinalMap).sort((a,b)=>b.length-a.length).join('|');
-  const ordinalPattern = new RegExp('(?:^|\\\\s)(' + ordinalWords + ')\\\\s*(?:(?:নম্বর|নং|নাম্বার|number|no\\\\.?)\\\\s*)?(?:নম্বর\\\\s*)?(?:আয়াত|আয়াত|আয়াতের|আয়াতের|ayat|verse)\\\\b?', 'i');
-  const ordinal = ordinalPattern.exec(text);
+  const ordinal = text.match(/(?:^|\s)(প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|একটি|এক|দুইই|দুই|তিন|চার|পাঁচ|ছয়|ছয়|সাত|১ম|২য়|২য়|৩য়|৩য়|৪র্থ|৫ম|৬ষ্ঠ|৭ম|first|second|third|fourth|fifth|sixth|seventh)\s*(?:(?:নম্বর|নং|নাম্বার|number|no\.?)\s*)?(?:আয়াত|আয়াত|আয়াতের|আয়াতের|ayat|verse)/i);
   const numericAyah =
-    text.match(/(?:আয়াত|আয়াত|আয়াতের|আয়াতের|verse|ayat)\\s*(?:(?:নম্বর|নং|নাম্বার|number|no\\.?)\\s*)?(\\d{1,3})/i) ||
-    text.match(/(\\d{1,3})\\s*(?:নম্বর|নং|নাম্বার|number|no\\.?)?\\s*(?:আয়াত|আয়াত|verse|ayat)/i) ||
-    text.match(/(?:^|\\s)(?:নম্বর|নং|নাম্বার|number|no\\.?)\\s*(\\d{1,3})(?:\\s|$)/i);
-  let ayahNumber = numericAyah ? Number(numericAyah[1]) : ordinal ? ordinalMap[ordinal[1]] : null;
+    text.match(/(?:আয়াত|আয়াত|আয়াতের|আয়াতের|verse|ayat)\s*(?:(?:নম্বর|নং|নাম্বার|number|no\.?)\s*)?(\d{1,3})/i) ||
+    text.match(/(\d{1,3})\s*(?:নম্বর|নং|নাম্বার|number|no\.?)?\s*(?:আয়াত|আয়াত|verse|ayat)/i);
+  const ayahNumber = numericAyah ? Number(numericAyah[1]) : ordinal ? ordinalMap[ordinal[1]] : null;
 
-  // Accept natural word order: "sixth ayah ... of Surah Fatiha" as well as
-  // "Surah Fatiha's sixth ayah". Never guess a surah when it is omitted.
+  // Accept natural word order either before or after the surah name. Never
+  // guess a surah when the user has not supplied one.
   if (surahFound && Number.isInteger(ayahNumber)) {
     const ref = [surahNumber, ayahNumber];
     return { ref: isValidAyahReference(ref) ? ref : null, detected: true };
@@ -63,8 +60,7 @@ export function parseAyahReference(message) {
 
   const explicitAyah = /(?:আয়াত|আয়াত|আয়াতের|আয়াতের|verse|ayat)/i.test(text);
   const explicitSurah = /(?:সূরা|সুরা|surah)/i.test(text);
-  const explicitNumericPair = /(?:সূরা|সুরা|surah)\\s*\\d{1,3}\\s*[:/.-]\\s*\\d{1,3}/i.test(text);
-  return { ref: null, detected: explicitNumericPair || (explicitSurah && explicitAyah) || (surahFound && explicitAyah) };
+  return { ref: null, detected: explicitSurah && explicitAyah };
 }
 
 export function formatResearchContextReference(ref) {
