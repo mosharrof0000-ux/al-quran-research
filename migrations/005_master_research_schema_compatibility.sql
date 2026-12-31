@@ -41,6 +41,8 @@ INSERT OR IGNORE INTO project_meta(key, value) VALUES
   ('schema_version', '1.3'),
   ('architecture', 'Master Research Schema + D1 + Research API + Website + AI'),
   ('research_mode', 'AI_ONLY_LANGUAGE_BASED'),
+  ('doctrinal_policy', 'linguistic-evidence-only; no sectarian or aqidah adoption'),
+  ('human_approval_required', 'false'),
   ('raw_data_policy', 'append-only/versioned'),
   ('ai_verification_policy', 'AI output is never automatically verified');
 
