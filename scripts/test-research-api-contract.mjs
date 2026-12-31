@@ -6,6 +6,25 @@ import { handleResearchApi } from '../backend/research-api.js';
 
 const VERIFIED_ARABIC = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
 
+// D1's current schema omits text_status, so reconcile the exact Arabic row
+// against the versioned master JSON before marking it VERIFIED.
+globalThis.caches = { default: { match: async () => null, put: async () => {} } };
+globalThis.fetch = async (url) => {
+  assert.match(String(url), /fatiha-master-v1\.json$/);
+  return new Response(JSON.stringify({
+    dataset_version: '2026-09-04-fatiha-master-v1',
+    status: 'PILOT',
+    surah: { surah_number: 1, name_bn: 'সূরা আল-ফাতিহা' },
+    ayahs: [{
+      ayah_id: 'S001-A001',
+      ayah_number: 1,
+      arabic_text: VERIFIED_ARABIC,
+      text_status: 'VERIFIED',
+      analysis_status: 'ANALYSIS_PENDING'
+    }]
+  }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+};
+
 function mockDb({ missingAyah = false, failStatus = false } = {}) {
   return {
     prepare(sql) {
@@ -76,6 +95,10 @@ const tests = [
     assert.equal(body.arabic_text, VERIFIED_ARABIC);
     assert.equal(body.ayah_id, 'S001-A001');
     assert.equal(body.source, 'D1');
+    assert.equal(body.text_status, 'VERIFIED', 'D1 Arabic text must be reconciled to the verified master record');
+    assert.equal(body.master_text_match, true);
+    assert.equal(body.source_file, 'data/fatiha-master-v1.json');
+    assert.equal(body.dataset_version, '2026-09-04-fatiha-master-v1');
     assert.equal(body.tokens.length, 1);
     assert.equal(body.tokens[0].token_id, 'S001-A001-T001');
   }],
