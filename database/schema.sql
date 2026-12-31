@@ -52,3 +52,17 @@ CREATE INDEX idx_token_ayah ON token(ayah_id);
 CREATE INDEX idx_lexeme_root ON lexeme(root_id);
 CREATE INDEX idx_question_status ON research_question(status);
 CREATE INDEX idx_calculation_metric ON calculation_run(metric_id);
+
+-- Versioned AI-only language research records. All generated findings stay provisional.
+CREATE TABLE ai_research_dataset (
+ record_id TEXT NOT NULL,
+ version INTEGER NOT NULL CHECK (version >= 1),
+ status TEXT NOT NULL CHECK (status = 'AI_RESEARCH_PROVISIONAL'),
+ dataset_version TEXT NOT NULL,
+ scope_surah_number INTEGER NOT NULL CHECK (scope_surah_number BETWEEN 1 AND 114),
+ source_file TEXT NOT NULL,
+ dataset_json TEXT NOT NULL,
+ created_at TEXT NOT NULL,
+ PRIMARY KEY (record_id, version)
+);
+CREATE INDEX idx_ai_research_scope ON ai_research_dataset(scope_surah_number, status, version);
