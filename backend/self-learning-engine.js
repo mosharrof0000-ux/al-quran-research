@@ -97,8 +97,8 @@ export async function recordLearningObservation(env, {
         suggested_questions_json=excluded.suggested_questions_json,
         source_dataset_version=excluded.source_dataset_version,
         engine_version=excluded.engine_version,last_seen_at=excluded.last_seen_at`)
-      .bind(patternKey, String(intent), String(scope), JSON.stringify(questions.slice(0, 3)),
-        datasetVersion, SELF_LEARNING_ENGINE_VERSION, now, now).run();
+      .bind(patternKey, String(intent), String(scope), evaluation.passed ? 1 : 0, evaluation.passed ? 0 : 1,
+        JSON.stringify(questions.slice(0, 3)), datasetVersion, SELF_LEARNING_ENGINE_VERSION, now, now).run();
     return { persisted: true, pattern_key: patternKey, stored_raw_question: false };
   } catch {
     // Learning telemetry is best-effort and must never change the answer path.
