@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { evaluateProjectKnowledgeGate, projectKnowledgeRefusal, extractApprovedEvidenceStrings, validateQuotedAnswer, projectGovernanceAnswer } from '../backend/project-knowledge-gate.js';
+import { evaluateProjectKnowledgeGate, projectKnowledgeRefusal, extractApprovedEvidenceStrings, validateQuotedAnswer, validateGroundedAnswer, approvedMemoryRecordsForMessage, projectGovernanceAnswer } from '../backend/project-knowledge-gate.js';
 
 const noEvidence=evaluateProjectKnowledgeGate({message:'সূরা আল-ফাতিহা সম্পর্কে বলুন',research:{reference_detected:false,used:false},memory:{records:[]}});
 assert.equal(noEvidence.allowed,false);
@@ -66,3 +66,23 @@ assert.match(projectGovernanceAnswer('এই প্রকল্পের মূ�
 assert.match(projectGovernanceAnswer('প্রকল্পের প্রধান নীতি কী?'),/কোনো মানুষের আকিদা/);
 assert.equal(projectGovernanceAnswer('সূরা ফাতিহা আয়াত ১-এর অনুবাদ দিন'),null);
 console.log('PASS: project knowledge gate blocks missing, pending and out-of-scope evidence; allows AI_RESEARCH_PROVISIONAL language work from VERIFIED Arabic text.');
+
+const scopedOnly=approvedMemoryRecordsForMessage([approvedAnalysis,wholeSurah],'সূরা ফাতিহা আয়াত ১-এর ব্যাখ্যা',[1,1]);
+assert.deepEqual(scopedOnly.map(item=>item.record_id),['RR-Q001001'],'memory evidence must match the exact ayah scope');
+const grounded=validateGroundedAnswer(JSON.stringify({
+  answer:'রেকর্ড অনুযায়ী সংরক্ষিত তথ্যটি হলো approved ayah finding।',
+  evidence_quotes:['approved ayah finding'],
+  status:'AI_GENERATED_FROM_PROJECT_RECORDS'
+}),['approved ayah finding']);
+assert.equal(grounded.ok,true);
+assert.equal(grounded.status,'AI_GENERATED_FROM_PROJECT_RECORDS');
+assert.equal(validateGroundedAnswer(JSON.stringify({
+  answer:'বাইরের একটি দাবি',
+  evidence_quotes:['এই বাক্য প্রকল্পে নেই'],
+  status:'AI_GENERATED_FROM_PROJECT_RECORDS'
+}),['approved ayah finding']).ok,false,'all evidence anchors must be exact project-record substrings');
+assert.equal(validateGroundedAnswer(JSON.stringify({
+  answer:'এই প্রশ্নের জন্য প্রয়োজনীয় তথ্য প্রকল্পে নেই।',
+  evidence_quotes:[],
+  status:'INSUFFICIENT_PROJECT_EVIDENCE'
+}),[]).ok,true);
