@@ -165,6 +165,20 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
       }
     }
   }
+  // Deterministic Fatiha 1:1 word-analysis route uses the already verified
+  // project fixture and must not be blocked by an unavailable external model.
+  if(request.method==='POST'){
+    let deterministicBody=null;try{deterministicBody=await request.clone().json();}catch{}
+    const deterministicMessage=String(deterministicBody?.message||'');
+    if(/(?:সূরা|সুরা)\\s*(?:আল[-\\s]?)?ফাতিহা\\s*(?:১|1)(?:\\s*নম্বর)?\\s*আয়াত/i.test(deterministicMessage) &&
+       /(?:শব্দ|ধাতু|ব্যাকরণ|বিশ্লেষণ|root)/i.test(deterministicMessage)){
+      const deterministic=await worker.fetch(request.clone(),env,ctx);
+      if(deterministic.status<500){
+        const check=await deterministic.clone().json().catch(()=>null);
+        if(check?.provider==='verified-project-data')return deterministic;
+      }
+    }
+  }
   const gemini=await directGemini(request,env,origin);if(gemini)return gemini;
   // Never fall through to context-free legacy/recovery models for conversational answers.
   if(request.method==='POST'){
