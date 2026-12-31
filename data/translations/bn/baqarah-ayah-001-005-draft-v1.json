@@ -1,0 +1,107 @@
+{
+  "dataset": "al-quran-research",
+  "schema_version": "1.0",
+  "translation_id": "BN-S002-DRAFT-001",
+  "translation_version": "1.0.0-draft",
+  "language": "bn",
+  "language_name": "বাংলা",
+  "surah_id": "S002",
+  "surah_number": 2,
+  "surah_name_bn": "সূরা আল-বাকারা",
+  "ayah_range": {"from": 1, "to": 5},
+  "status": "DRAFT_UNREVIEWED",
+  "source_policy": {
+    "translation_is_original_project_draft": true,
+    "copy_external_published_translation": false,
+    "ai_output_auto_verified": false,
+    "human_review_required": true,
+    "tafsir_must_be_separate_from_translation": true
+  },
+  "arabic_text_policy": {
+    "status": "NOT_IMPORTED",
+    "note_bn": "এই ফাইলে আরবি পাঠ পুনরুৎপাদন করা হয়নি, কারণ রিপোজিটরির বর্তমান main/data-তে সূরা বাকারার আরবি মাস্টার ডেটাসেট পাওয়া যায়নি। আয়াতের স্থায়ী পরিচয় S002-A001 থেকে S002-A005 রাখা হয়েছে। অনুমোদিত Uthmani source থেকে অপরিবর্তিত আরবি পাঠ যুক্ত ও মিলিয়ে নেওয়ার পরেই পূর্ণ ডেটাসেট একীভূত হবে।",
+    "candidate_source": "Tanzil Quran Text (Uthmani)",
+    "candidate_source_url": "https://tanzil.net/",
+    "source_verification": "PENDING",
+    "license_notice_required_if_imported": true
+  },
+  "translator_note_bn": "এটি প্রকল্পের নিজস্ব বাংলা অনুবাদের প্রাথমিক খসড়া; কোনো প্রকাশিত বাংলা অনুবাদ থেকে অনুলিপি করা হয়নি। অনুবাদ, শব্দার্থ, বাক্যগঠন ও প্রাসঙ্গিকতা মানব পর্যালোচনায় যাচাই না হওয়া পর্যন্ত এটি চূড়ান্ত বা VERIFIED নয়।",
+  "ayahs": [
+    {
+      "ayah_id": "S002-A001",
+      "ayah_number": 1,
+      "translation_bn": "আলিফ-লাম-মীম।",
+      "status": "DRAFT_UNREVIEWED",
+      "translation_notes_bn": [
+        "এটি হুরূফে মুকাত্তা'আত। উচ্চারণভিত্তিক বাংলা লিপ্যন্তর রাখা হয়েছে; এর নির্দিষ্ট অর্থ অনুবাদের মধ্যে নির্ধারণ করা হয়নি।",
+        "আরবি অক্ষরের উচ্চারণ ও বাংলা বানান বিশেষজ্ঞ পর্যালোচনায় মিলিয়ে নিতে হবে।"
+      ],
+      "review_flags": ["MUQATTAAT_TRANSLITERATION", "PRONUNCIATION_REVIEW"]
+    },
+    {
+      "ayah_id": "S002-A002",
+      "ayah_number": 2,
+      "translation_bn": "এ সেই কিতাব, যাতে কোনো সন্দেহ নেই; এটি মুত্তাকিদের জন্য পথনির্দেশ।",
+      "status": "DRAFT_UNREVIEWED",
+      "translation_notes_bn": [
+        "ذَٰلِكَ الْكِتَابُ-এর জন্য ‘এ সেই কিতাব’ রাখা হয়েছে; দূরত্বসূচক اسم الإشارة-এর অলংকারিক ব্যবহার বিবেচ্য।",
+        "لَا رَيْبَ فِيهِ-কে ‘যাতে কোনো সন্দেহ নেই’ করা হয়েছে।",
+        "هُدًى لِلْمُتَّقِينَ-এ ‘মুত্তাকি’ শব্দটি রেখে তার ধর্মীয় পরিভাষাগত ব্যাপ্তি অক্ষুণ্ণ রাখা হয়েছে; সাধারণ পাঠকের জন্য শব্দকোষে ব্যাখ্যা প্রয়োজন।"
+      ],
+      "review_flags": ["DHĀLIKA_RENDERING", "LA_RAYBA_RENDERING", "MUTTAQIN_GLOSS"]
+    },
+    {
+      "ayah_id": "S002-A003",
+      "ayah_number": 3,
+      "translation_bn": "যারা অদৃশ্যের প্রতি ঈমান আনে, সালাত কায়েম করে এবং আমি তাদের যে রিজিক দিয়েছি, তা থেকে ব্যয় করে।",
+      "status": "DRAFT_UNREVIEWED",
+      "translation_notes_bn": [
+        "الْغَيْبِ-কে ‘অদৃশ্য’ করা হয়েছে; এর মধ্যে মানুষের ইন্দ্রিয়ের অগোচর বিষয় অন্তর্ভুক্ত—বিস্তারিত ব্যাখ্যা তাফসিরে থাকবে।",
+        "يُقِيمُونَ الصَّلَاةَ-এর জন্য ‘সালাত কায়েম করে’ রাখা হয়েছে; শুধু ‘নামাজ পড়ে’ বললে إقامة-এর বিস্তৃত অর্থ সংকুচিত হতে পারে।",
+        "مِمَّا رَزَقْنَاهُمْ-এ ‘আমি তাদের যে রিজিক দিয়েছি’ ব্যবহার করা হয়েছে; مِنْ-এর অংশবাচক তাৎপর্য ‘তা থেকে’ দিয়ে রাখা হয়েছে।"
+      ],
+      "review_flags": ["GHAYB_RENDERING", "IQAMAT_AS_SALAH", "MIN_MA_RENDERING", "DIVINE_PLURAL_FORM"]
+    },
+    {
+      "ayah_id": "S002-A004",
+      "ayah_number": 4,
+      "translation_bn": "আর যারা তোমার প্রতি যা নাজিল করা হয়েছে এবং তোমার আগে যা নাজিল করা হয়েছে, তাতে ঈমান আনে; আর আখিরাত সম্পর্কে তারা দৃঢ় বিশ্বাস রাখে।",
+      "status": "DRAFT_UNREVIEWED",
+      "translation_notes_bn": [
+        "أُنْزِلَ إِلَيْكَ এবং أُنْزِلَ مِنْ قَبْلِكَ—দুই ক্ষেত্রেই ‘নাজিল করা হয়েছে’ রেখে সমান্তরাল গঠন বজায় রাখা হয়েছে।",
+        "بِالْآخِرَةِ هُمْ يُوقِنُونَ-এ জোরের দিকটি ‘দৃঢ় বিশ্বাস রাখে’ দিয়ে প্রকাশ করা হয়েছে।",
+        "‘তোমার’ সম্বোধনটি আয়াতের আরবি সর্বনাম অনুসারে; পাঠকের সুবিধার জন্য অনুবাদ-নীতিতে সম্বোধনরীতি একরূপ রাখতে হবে।"
+      ],
+      "review_flags": ["REVELATION_TERMINOLOGY", "AKHIRAH_RENDERING", "PRONOUN_STYLE"]
+    },
+    {
+      "ayah_id": "S002-A005",
+      "ayah_number": 5,
+      "translation_bn": "তারাই তাদের প্রতিপালকের পক্ষ থেকে প্রাপ্ত পথনির্দেশের ওপর রয়েছে, আর তারাই সফলকাম।",
+      "status": "DRAFT_UNREVIEWED",
+      "translation_notes_bn": [
+        "أُولَٰئِكَ-এর পুনরাবৃত্তি বাংলায় ‘তারাই’ দিয়ে জোরসহ রাখা হয়েছে।",
+        "عَلَىٰ هُدًى-এর আক্ষরিক ‘পথনির্দেশের ওপর’ গঠনটি বাংলায় স্বাভাবিক পাঠের সঙ্গে ভারসাম্য রেখে রাখা হয়েছে।",
+        "الْمُفْلِحُونَ-কে ‘সফলকাম’ করা হয়েছে; ‘সাফল্য অর্জনকারী’ বিকল্পও পর্যালোচনাযোগ্য।"
+      ],
+      "review_flags": ["ULAika_EMPHASIS", "ALA_HUDA_RENDERING", "MUFLIHUN_RENDERING"]
+    }
+  ],
+  "review": {
+    "human_review_status": "NOT_STARTED",
+    "arabic_source_crosscheck": "PENDING",
+    "grammar_review": "PENDING",
+    "lexical_review": "PENDING",
+    "bengali_readability_review": "PENDING",
+    "independent_reviewer": "PENDING",
+    "approval_status": "NOT_APPROVED",
+    "approved_by": null,
+    "approved_at": null
+  },
+  "progress": {
+    "surah_total_ayahs": 286,
+    "drafted_ayahs_in_this_file": 5,
+    "drafted_range": "2:1-2:5",
+    "remaining_ayahs": 281
+  }
+}
