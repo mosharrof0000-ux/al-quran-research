@@ -52,14 +52,12 @@ jobs:
 
       - name: Provision and migrate the production D1 database
         shell: bash
-        env:
-          ENABLE_D1_PROVISION_DEPLOY: ${{ vars.ENABLE_D1_PROVISION_DEPLOY }}
         run: |
           set -euo pipefail
-          if [ "$ENABLE_D1_PROVISION_DEPLOY" != "true" ]; then
-            echo "::error::Set repository Actions variable ENABLE_D1_PROVISION_DEPLOY=true to authorize D1 provisioning."
+          test -n "${CLOUDFLARE_API_TOKEN:-}" || {
+            echo "::error::CLOUDFLARE_API_TOKEN is required for D1 provisioning."
             exit 1
-          fi
+          }
           LIST_JSON="$(npx --yes wrangler@latest d1 list --json)"
           DB_ID="$(printf '%s' "$LIST_JSON" | node -e '
             let s="";
