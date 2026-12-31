@@ -43,9 +43,10 @@ export function parseAyahReference(message) {
     'ষষ্ঠ': 6, '৬ষ্ঠ': 6, 'sixth': 6,
     'সপ্তম': 7, '৭ম': 7, 'seventh': 7,
     'এক': 1, 'একটি': 1, 'দুই': 2, 'দুইই': 2, 'তিন': 3, 'চার': 4,
-    'পাঁচ': 5, 'ছয়': 6, 'ছয়': 6, 'সাত': 7
+    'পাঁচ': 5, 'ছয়': 6, 'ছয়': 6, 'সাত': 7,
+    '1ম': 1, '2য়': 2, '2য়': 2, '3য়': 3, '3য়': 3, '4র্থ': 4, '5ম': 5, '6ষ্ঠ': 6, '7ম': 7
   };
-  const ordinal = text.match(/(?:^|\s)(প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|একটি|এক|দুইই|দুই|তিন|চার|পাঁচ|ছয়|ছয়|সাত|১ম|২য়|২য়|৩য়|৩য়|৪র্থ|৫ম|৬ষ্ঠ|৭ম|first|second|third|fourth|fifth|sixth|seventh)\s*(?:(?:নম্বর|নং|নাম্বার|number|no\.?)\s*)?(?:আয়াত|আয়াত|আয়াতের|আয়াতের|ayat|verse)/i);
+  const ordinal = text.match(/(?:^|\s)(প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|একটি|এক|দুইই|দুই|তিন|চার|পাঁচ|ছয়|ছয়|সাত|১ম|২য়|২য়|৩য়|৩য়|৪র্থ|৫ম|৬ষ্ঠ|৭ম|1ম|2য়|2য়|3য়|3য়|4র্থ|5ম|6ষ্ঠ|7ম|first|second|third|fourth|fifth|sixth|seventh)\s*(?:(?:নম্বর|নং|নাম্বার|number|no\.?)\s*)?(?:আয়াত|আয়াত|আয়াতের|আয়াতের|ayat|verse)/i);
   const numericAyah =
     text.match(/(?:আয়াত|আয়াত|আয়াতের|আয়াতের|verse|ayat)\s*(?:(?:নম্বর|নং|নাম্বার|number|no\.?)\s*)?(\d{1,3})/i) ||
     text.match(/(\d{1,3})\s*(?:নম্বর|নং|নাম্বার|number|no\.?)?\s*(?:আয়াত|আয়াত|verse|ayat)/i);
@@ -98,7 +99,7 @@ export async function getResearchContext(message, env, researchApi = handleResea
   const parsed = parseAyahReference(message);
   // Whole-surah requests must load the complete project dataset, not be treated as
   // an unscoped question. The current pilot dataset contains all seven Fatiha ayahs.
-  const wholeFatiha = !parsed.detected && /(?:সূরা|সুরা)?\s*(?:আল[-\s]?)?ফাত(?:ি|ে)হা/i.test(String(message||'')) &&
+  const wholeFatiha = !parsed.ref && /(?:সূরা|সুরা)?\s*(?:আল[-\s]?)?ফাত(?:ি|ে)হা/i.test(String(message||'')) && /(?:সম্পূর্ণ|সমগ্র|পুরো|সব\s*(?:গুলো|আয়াত|আয়াত)|সাতটি|৭টি|whole|entire|complete|all\s+seven)/i.test(String(message||'')) &&
     /(?:বিশ্লেষণ|গবেষণা|অনুবাদ|অর্থ|ব্যাখ্যা|শব্দ|ধাতু|ব্যাকরণ|research|analysis|translation|grammar|morphology|linguistic)/i.test(String(message||''));
   if (!parsed.detected && !wholeFatiha) return { context: '', ref: null, reference_detected: false, used: false, provenance: null };
   if (wholeFatiha) {
