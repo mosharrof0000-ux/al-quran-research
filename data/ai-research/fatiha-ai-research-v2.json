@@ -1,0 +1,590 @@
+{
+  "schema_version": "1.0",
+  "record_id": "AI-RR-S001-FATIHA-001",
+  "version": 2,
+  "status": "AI_RESEARCH_PROVISIONAL",
+  "created_at": "2026-12-31",
+  "language": "ar",
+  "output_language": "bn",
+  "policy": {
+    "research_mode": "AI_ONLY_LANGUAGE_BASED",
+    "doctrinal_neutrality": true,
+    "human_approval_required": false,
+    "auto_verified": false,
+    "master_dataset_modified": false,
+    "uncertainty_must_be_explicit": true
+  },
+  "scope": {
+    "surah_id": "S001",
+    "surah_number": 1,
+    "surah_name_ar": "الفاتحة",
+    "surah_name_bn": "সূরা আল-ফাতিহা",
+    "ayah_count": 7,
+    "source_file": "data/fatiha-master-v1.json",
+    "dataset_version": "2026-09-04-fatiha-master-v1"
+  },
+  "method": "প্রকল্পে সংরক্ষিত VERIFIED আরবি পাঠের ভিত্তিতে AI-উৎপন্ন শব্দবিভাগ, সম্ভাব্য lemma/root, রূপতত্ত্ব, ই‘রাব/বাক্যগঠন, অর্থপরিসর ও বাংলা অনুবাদ-প্রস্তাব। এটি AI-গবেষণা; master dataset-এর VERIFIED বিশ্লেষণ নয়। নতুন v2-তে প্রতিটি আয়াতের বাংলা উচ্চারণও প্রকল্পের সংরক্ষিত VERIFIED আরবি পাঠ থেকে AI-উৎপন্ন প্রস্তাব হিসেবে যুক্ত; এটি AI_RESEARCH_PROVISIONAL, VERIFIED নয়।",
+  "ayahs": [
+    {
+      "ayah_id": "S001-A001",
+      "ayah_number": 1,
+      "arabic_text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+      "proposed_translation_bn": "পরম দয়াময়, অতি করুণাময় আল্লাহর নামে।",
+      "sentence_analysis_bn": "بِسْمِ جار ومجرور; এটি উহ্য ক্রিয়া/কাজের সঙ্গে সম্পর্কিত, যেমন أبدأُ (আমি শুরু করছি)—এটি বাক্যগতভাবে অনুমিত, লিখিত পাঠের অংশ নয়। اللَّهِ مضاف إليه مجرور; الرَّحْمَٰنِ ও الرَّحِيمِ আল্লাহ নামের বিশেষণ, উভয়ই مجرور।",
+      "tokens": [
+        {
+          "position": 1,
+          "arabic": "بِسْمِ",
+          "lemma": "اِسْم",
+          "root_candidates": [
+            "س-م-و",
+            "و-س-م"
+          ],
+          "root_status": "DISPUTED",
+          "morphology_bn": "بِـ অব্যয়/حرف جر + اِسْم নামবাচক পদ; بِـ-র কারণে اِسْم مجرور।",
+          "syntax_bn": "جار ومجرور; পরবর্তী اللَّهِ-এর সঙ্গে إضافة-র প্রথম অংশ।",
+          "gloss_bn": "নামে / নামের দ্বারা",
+          "confidence": "HIGH",
+          "uncertainty_bn": "اسم শব্দের ব্যুৎপত্তিগত root নিয়ে প্রাচীন বিশ্লেষণে মতভেদ আছে; একটিকে চূড়ান্ত বলা যায় না।"
+        },
+        {
+          "position": 2,
+          "arabic": "اللَّهِ",
+          "lemma": "اللّٰه",
+          "root_candidates": [
+            "إ-ل-ه (ব্যুৎপত্তিগত সম্পর্ক)"
+          ],
+          "root_status": "DISPUTED",
+          "morphology_bn": "বিশেষ নাম/اسم عَلَم; এখানে কাসরা-যুক্ত مجرور রূপ।",
+          "syntax_bn": "مضاف إليه مجرور; بِسْمِ-এর إضافة-র দ্বিতীয় পদ।",
+          "gloss_bn": "আল্লাহ (বিশেষ নাম)",
+          "confidence": "HIGH",
+          "uncertainty_bn": "নামের ব্যুৎপত্তি নিয়ে মতভেদ আছে; এখানে শব্দের বাক্যগত পরিচয় তুলনামূলকভাবে স্পষ্ট।"
+        },
+        {
+          "position": 3,
+          "arabic": "الرَّحْمَٰنِ",
+          "lemma": "رَحْمَٰن",
+          "root_candidates": [
+            "ر-ح-م"
+          ],
+          "root_status": "ESTABLISHED",
+          "morphology_bn": "الـ + رَحْمَٰن; فَعْلَان ছাঁচের intensive/গুণবাচক রূপ।",
+          "syntax_bn": "اللَّهِ-এর نعت/صفة; مجرور।",
+          "gloss_bn": "অসীম/পরম দয়াশীল",
+          "confidence": "HIGH",
+          "uncertainty_bn": "বাংলায় গুণের ব্যাপ্তি বোঝানোর একাধিক অনুবাদ সম্ভব।"
+        },
+        {
+          "position": 4,
+          "arabic": "الرَّحِيمِ",
+          "lemma": "رَحِيم",
+          "root_candidates": [
+            "ر-ح-م"
+          ],
+          "root_status": "ESTABLISHED",
+          "morphology_bn": "الـ + رَحِيم; فَعِيل ছাঁচের গুণবাচক রূপ।",
+          "syntax_bn": "اللَّهِ-এর দ্বিতীয় نعت/صفة; مجرور।",
+          "gloss_bn": "অতি করুণাময় / সদয়",
+          "confidence": "HIGH",
+          "uncertainty_bn": "রَحْمَٰن ও رَحِيم-এর সূক্ষ্ম অর্থগত পার্থক্য অনুবাদে পুরোপুরি এক-এক শব্দে ধরা কঠিন।"
+        }
+      ],
+      "uncertainties": [
+        "উহ্য ক্রিয়া أبدأُ/نبدأُ ইত্যাদি বাক্যগত ব্যাখ্যা; পাঠে সরাসরি লেখা নেই।",
+        "اسم ও الله-এর root/ব্যুৎপত্তি বিষয়ে মতভেদ রয়েছে।",
+        "দুটি divine epithet-এর অর্থগত সূক্ষ্মতা অনুবাদনির্ভর।"
+      ],
+      "proposed_pronunciation_bn": "বিসমিল্লাহির রাহমানির রাহীম",
+      "pronunciation_status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "ayah_id": "S001-A002",
+      "ayah_number": 2,
+      "arabic_text": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+      "proposed_translation_bn": "সমস্ত প্রশংসা আল্লাহর জন্য—যিনি সকল জগতের প্রতিপালক।",
+      "sentence_analysis_bn": "الْحَمْدُ مبتدأ مرفوع; لِلَّهِ جار ومجرور خبر হিসেবে কাজ করে। رَبِّ সাধারণত اللَّهِ-এর بدل/صفة অথবা প্রশংসার ব্যাখ্যামূলক apposition হিসেবে مجرور; الْعَالَمِينَ তার مضاف إليه।",
+      "tokens": [
+        {
+          "position": 1,
+          "arabic": "الْحَمْدُ",
+          "lemma": "حَمْد",
+          "root_candidates": [
+            "ح-م-د"
+          ],
+          "root_status": "ESTABLISHED",
+          "morphology_bn": "الـ + حَمْد; verbal noun/مصدر; مرفوع (ضمة)।",
+          "syntax_bn": "مبتدأ; পরবর্তী لِلَّهِ তার خبر।",
+          "gloss_bn": "প্রশংসা, স্তুতি, কৃতজ্ঞতাসূচক প্রশংসা",
+          "confidence": "HIGH",
+          "uncertainty_bn": "حمد-এর অর্থে প্রশংসা ও কৃতজ্ঞতার মাত্রা প্রসঙ্গভেদে ভিন্ন হতে পারে।"
+        },
+        {
+          "position": 2,
+          "arabic": "لِلَّهِ",
+          "lemma": "اللّٰه",
+          "root_candidates": [
+            "إ-ل-ه (ব্যুৎপত্তিগত সম্পর্ক)"
+          ],
+          "root_status": "DISPUTED",
+          "morphology_bn": "لِـ حرف جر + اللَّهِ বিশেষ নাম مجرور।",
+          "syntax_bn": "جار ومجرور; الْحَمْدُ-এর خبر।",
+          "gloss_bn": "আল্লাহর জন্য / আল্লাহরই প্রাপ্য",
+          "confidence": "HIGH",
+          "uncertainty_bn": "لِـ-র অর্থ এখানে অধিকার, প্রাপ্যতা বা নির্দিষ্ট সম্বন্ধ—অনুবাদে একাধিক রূপ সম্ভব।"
+        },
+        {
+          "position": 3,
+          "arabic": "رَبِّ",
+          "lemma": "رَبّ",
+          "root_candidates": [
+            "ر-ب-ب"
+          ],
+          "root_status": "ESTABLISHED",
+          "morphology_bn": "اسم; مضاف; কাসরা-যুক্ত مجرور।",
+          "syntax_bn": "اللَّهِ-এর بدل/صفة হিসেবে বিশ্লেষণ সম্ভব; الْعَالَمِينَ-এর مضاف।",
+          "gloss_bn": "প্রতিপালক, পালনকর্তা, অধিপতি",
+          "confidence": "HIGH",
+          "uncertainty_bn": "এখানে সুনির্দিষ্ট ই‘রাব-সম্পর্কে বিকল্প ব্যাকরণিক বিশ্লেষণ প্রচলিত।"
+        },
+        {
+          "position": 4,
+          "arabic": "الْعَالَمِينَ",
+          "lemma": "عَالَم",
+          "root_candidates": [
+            "ع-ل-م (প্রচলিত সম্পর্ক)"
+          ],
+          "root_status": "ESTABLISHED",
+          "morphology_bn": "عَالَم-এর جمع مذكر سالم-সদৃশ বহুবচন; ياء-সহ مجرور।",
+          "syntax_bn": "رَبِّ-এর مضاف إليه مجرور।",
+          "gloss_bn": "জগৎসমূহ, সৃষ্টিজগতসমূহ",
+          "confidence": "MEDIUM",
+          "uncertainty_bn": "عالم শব্দের পরিসর—মানুষ, সৃষ্টিসমূহ বা জগতসমূহ—প্রসঙ্গনির্ভর।"
+        }
+      ],
+      "uncertainties": [
+        "رَبِّ-এর إعراب-সম্পর্কে بدل ও صفة-সহ একাধিক বিশ্লেষণ পাওয়া যায়।",
+        "الْعَالَمِينَ-এর semantic scope অনুবাদে নির্দিষ্ট করে দেওয়া কঠিন।"
+      ],
+      "proposed_pronunciation_bn": "আলহামদু লিল্লাহি রাব্বিল আলামীন",
+      "pronunciation_status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "ayah_id": "S001-A003",
+      "ayah_number": 3,
+      "arabic_text": "الرَّحْمَٰنِ الرَّحِيمِ",
+      "proposed_translation_bn": "পরম দয়াময়, অতি করুণাময়।",
+      "sentence_analysis_bn": "এটি পূর্ববর্তী আয়াতের رَبِّ الْعَالَمِينَ-কে বিশেষিতকারী দুটি বিশেষণ হিসেবে পড়া যায়; উভয় শব্দ مجرور। বৃহত্তর বাক্য-সংযোগ আগের আয়াতের সঙ্গে নির্ভরশীল।",
+      "tokens": [
+        {
+          "position": 1,
+          "arabic": "الرَّحْمَٰنِ",
+          "lemma": "رَحْمَٰن",
+          "root_candidates": [
+            "ر-ح-م"
+          ],
+          "root_status": "ESTABLISHED",
+          "morphology_bn": "الـ + فَعْلَان ছাঁচের গুণবাচক রূপ; مجرور।",
+          "syntax_bn": "রَبِّ (আয়াত ২)-এর صفة/نعت হিসেবে সংযুক্ত।",
+          "gloss_bn": "পরম দয়াশীল",
+          "confidence": "HIGH",
+          "uncertainty_bn": "পৃথক আয়াত-সীমা থাকলেও বাক্যগত সংযোগ পূর্ববর্তী রَبِّ-এর সঙ্গে।"
+        },
+        {
+          "position": 2,
+          "arabic": "الرَّحِيمِ",
+          "lemma": "رَحِيم",
+          "root_candidates": [
+            "ر-ح-م"
+          ],
+          "root_status": "ESTABLISHED",
+          "morphology_bn": "الـ + فَعِيل ছাঁচের গুণবাচক রূপ; مجرور।",
+          "syntax_bn": "الرَّحْمَٰنِ-এর সঙ্গে সমান্তরাল দ্বিতীয় صفة/نعت।",
+          "gloss_bn": "অতি করুণাময়",
+          "confidence": "HIGH",
+          "uncertainty_bn": "দুটি বিশেষণের পার্থক্য বাংলা অনুবাদে সম্পূর্ণ নির্দিষ্ট করা যায় না।"
+        }
+      ],
+      "uncertainties": [
+        "আয়াতটি ব্যাকরণগতভাবে আগের আয়াতের সঙ্গে সংযুক্ত; একে সম্পূর্ণ স্বাধীন বাক্য হিসেবে ধরলে গঠন অসম্পূর্ণ থাকে।",
+        "الرَّحْمَٰن ও الرَّحِيم-এর পার্থক্য নিয়ে অনুবাদে ব্যাখ্যাগত বিকল্প থাকে।"
+      ],
+      "proposed_pronunciation_bn": "আর-রাহমানির রাহীম",
+      "pronunciation_status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "ayah_id": "S001-A004",
+      "ayah_number": 4,
+      "arabic_text": "مَالِكِ يَوْمِ الدِّينِ",
+      "proposed_translation_bn": "বিচার/প্রতিফল দিবসের অধিপতি।",
+      "sentence_analysis_bn": "مَالِكِ আগের رَبِّ-এর সঙ্গে সংযুক্ত আরেকটি বিশেষণ/বদল হিসেবে مجرور। مَالِكِ مضاف; يَوْمِ مضاف إليه এবং একই সঙ্গে مضاف; الدِّينِ তার مضاف إليه।",
+      "tokens": [
+        {
+          "position": 1,
+          "arabic": "مَالِكِ",
+          "lemma": "مَالِك",
+          "root_candidates": [
+            "م-ل-ك"
+          ],
+          "root_status": "ESTABLISHED",
+          "morphology_bn": "اسم فاعل, مَلَكَ ক্রিয়া থেকে; مضاف; مجرور।",
+          "syntax_bn": "আগের رَبِّ/اللَّهِ-এর صفة বা بدل হিসেবে مجرور বিশ্লেষণ করা হয়।",
+          "gloss_bn": "মালিক, অধিপতি, কর্তৃত্বধারী",
+          "confidence": "HIGH",
+          "uncertainty_bn": "কিরাআতভেদে مَالِكِ (মালিক) ও مَلِكِ (রাজা/শাসক) পাঠ-ভিন্নতা পরিচিত; প্রকল্পের সংরক্ষিত পাঠ مَالِكِ।"
+        },
+        {
+          "position": 2,
+          "arabic": "يَوْمِ",
+          "lemma": "يَوْم",
+          "root_candidates": [
+            "ي-و-م"
+          ],
+          "root_status": "ESTABLISHED",
+          "morphology_bn": "সময়/দিনবাচক اسم; مضاف; مجرور।",
+          "syntax_bn": "مَالِكِ-এর مضاف إليه; পরের الدِّينِ-এর مضاف।",
+          "gloss_bn": "দিন",
+          "confidence": "HIGH",
+          "uncertainty_bn": "يوم এখানে সাধারণ দিন নয়; পরবর্তী الدِّينِ দ্বারা নির্দিষ্ট বিশেষ দিন।"
+        },
+        {
+          "position": 3,
+          "arabic": "الدِّينِ",
+          "lemma": "دِين",
+          "root_candidates": [
+            "د-ي-ن"
+          ],
+          "root_status": "ESTABLISHED",
+          "morphology_bn": "الـ + اسم; مجرور।",
+          "syntax_bn": "يَوْمِ-এর مضاف إليه।",
+          "gloss_bn": "প্রতিফল, বিচার, হিসাব/ধর্ম—প্রসঙ্গভেদে",
+          "confidence": "HIGH",
+          "uncertainty_bn": "دِين শব্দের অর্থপরিসরে বিচার, প্রতিদান ও আনুগত্য/ধর্মের ব্যবহার আছে; এখানে প্রসঙ্গ অনুযায়ী বিচার/প্রতিফল দিবস উপযুক্ত।"
+        }
+      ],
+      "uncertainties": [
+        "মَالِكِ ও مَلِكِ—দুটি পরিচিত কিরাআত-রূপের পার্থক্য আছে; এই রেকর্ড কেবল প্রকল্পে সংরক্ষিত مَالِكِ পাঠ বিশ্লেষণ করে।",
+        "الدِّين-এর বাংলা প্রতিশব্দে বিচার, প্রতিফল ও হিসাব—বিকল্প রয়েছে।"
+      ],
+      "proposed_pronunciation_bn": "মালিকি ইয়াওমিদ্দীন",
+      "pronunciation_status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "ayah_id": "S001-A005",
+      "ayah_number": 5,
+      "arabic_text": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+      "proposed_translation_bn": "আমরা কেবল তোমারই ইবাদত করি এবং কেবল তোমারই সাহায্য প্রার্থনা করি।",
+      "sentence_analysis_bn": "إِيَّاكَ object pronoun; ক্রিয়ার আগে এনে مفعول به-কে অগ্রাধিকার দেওয়ায় حصر/বিশেষ সীমাবদ্ধতার অর্থ তৈরি হয়। نَعْبُدُ ও نَسْتَعِينُ প্রথম পুরুষ বহুবচন مضارع। وَ সংযোজক।",
+      "tokens": [
+        {
+          "position": 1,
+          "arabic": "إِيَّاكَ",
+          "lemma": "إِيَّا + كَ",
+          "root_candidates": [],
+          "root_status": "NOT_APPLICABLE",
+          "morphology_bn": "ضمير منفصل منصوب; كَ مخاطَب একবচন পুংলিঙ্গ suffix।",
+          "syntax_bn": "نَعْبُدُ-এর مفعول به مقدم; ক্রিয়ার আগে আসায় সীমাবদ্ধতা/একান্ততার জোর।",
+          "gloss_bn": "তোমাকেই / কেবল তোমাকে",
+          "confidence": "HIGH",
+          "uncertainty_bn": "حصر-এর মাত্রা বাক্যপ্রসঙ্গ ও অলংকারিক বিশ্লেষণনির্ভর।"
+        },
+        {
+          "position": 2,
+          "arabic": "نَعْبُدُ",
+          "lemma": "عَبَدَ",
+          "root_candidates": [
+            "ع-ب-د"
+          ],
+          "root_status": "ESTABLISHED",
+          "morphology_bn": "فعل مضارع, প্রথম পুরুষ বহুবচন; نـ prefix।",
+          "syntax_bn": "فاعل implicit ضمير نحن; إِيَّاكَ-এর ক্রিয়া।",
+          "gloss_bn": "আমরা ইবাদত/উপাসনা করি, সেবা করি",
+          "confidence": "HIGH",
+          "uncertainty_bn": "عَبَدَ-র semantic nuance প্রসঙ্গভেদে উপাসনা, আনুগত্য বা সেবা বোঝাতে পারে।"
+        },
+        {
+          "position": 3,
+          "arabic": "وَ",
+          "lemma": "وَ",
+          "root_candidates": [],
+          "root_status": "NOT_APPLICABLE",
+          "morphology_bn": "حرف عطف।",
+          "syntax_bn": "দুটি ক্রিয়াবাক্য/বক্তব্যকে যুক্ত করে।",
+          "gloss_bn": "এবং",
+          "confidence": "HIGH",
+          "uncertainty_bn": "এখানে উল্লেখযোগ্য অনিশ্চয়তা নেই।"
+        },
+        {
+          "position": 4,
+          "arabic": "إِيَّاكَ",
+          "lemma": "إِيَّا + كَ",
+          "root_candidates": [],
+          "root_status": "NOT_APPLICABLE",
+          "morphology_bn": "ضمير منفصل منصوب; كَ مخاطَب একবচন পুংলিঙ্গ suffix।",
+          "syntax_bn": "نَسْتَعِينُ-এর مفعول به مقدم।",
+          "gloss_bn": "তোমারই / কেবল তোমার কাছেই",
+          "confidence": "HIGH",
+          "uncertainty_bn": "আগের إِيَّاكَ-এর মতোই অগ্রস্থাপনের মাধ্যমে সীমাবদ্ধতার জোর।"
+        },
+        {
+          "position": 5,
+          "arabic": "نَسْتَعِينُ",
+          "lemma": "اِسْتَعَانَ",
+          "root_candidates": [
+            "ع-و-ن"
+          ],
+          "root_status": "ESTABLISHED",
+          "morphology_bn": "Form X (اِسْتَفْعَلَ) مضارع, প্রথম পুরুষ বহুবচন; মূল ধাতু ع-و-ن।",
+          "syntax_bn": "فاعل implicit نحن; إِيَّاكَ-এর ক্রিয়া।",
+          "gloss_bn": "আমরা সাহায্য চাই / সহায়তা প্রার্থনা করি",
+          "confidence": "HIGH",
+          "uncertainty_bn": "কোন ধরনের সহায়তা বোঝানো হচ্ছে তা এই শব্দ একা নির্দিষ্ট করে না।"
+        }
+      ],
+      "uncertainties": [
+        "إِيَّاكَ-এর অগ্রস্থাপন حصر/একান্ততা জোরালো করে; বাংলা 'কেবল' সেই অলংকারিক অর্থের অনুবাদ, আলাদা আরবি শব্দ নয়।",
+        "عَبَدَ ও اِسْتَعَانَ-এর অর্থপরিসর বাংলা এক শব্দে সীমাবদ্ধ নয়।"
+      ],
+      "proposed_pronunciation_bn": "ইয়্যাকা না'বুদু ওয়া ইয়্যাকা নাসতা'ঈন",
+      "pronunciation_status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "ayah_id": "S001-A006",
+      "ayah_number": 6,
+      "arabic_text": "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",
+      "proposed_translation_bn": "আমাদের সরল/সঠিক পথ দেখাও; সেই পথে পরিচালিত করো।",
+      "sentence_analysis_bn": "اهْدِ فعل أمر; مخاطَب একবচন, نَا object pronoun। الصِّرَاطَ مفعول به منصوب; الْمُسْتَقِيمَ الصِّرَاطَ-এর صفة منصوب।",
+      "tokens": [
+        {
+          "position": 1,
+          "arabic": "اهْدِنَا",
+          "lemma": "هَدَى",
+          "root_candidates": [
+            "ه-د-ي"
+          ],
+          "root_status": "ESTABLISHED",
+          "morphology_bn": "فعل أمر, مخاطَب একবচন; نَا ضمير متصل مفعول به (আমাদের)।",
+          "syntax_bn": "ক্রিয়াপদ; কর্তা implicit أنت; নَا object, الصِّرَاطَ দ্বিতীয়/প্রধান object হিসেবে বিশ্লেষিত।",
+          "gloss_bn": "আমাদের পথ দেখাও / পরিচালিত করো",
+          "confidence": "HIGH",
+          "uncertainty_bn": "هداية-র অর্থ শুধু পথ দেখানো নয়; পরিচালনা বা সঠিক পথে পৌঁছে দেওয়ার অর্থও বহন করতে পারে।"
+        },
+        {
+          "position": 2,
+          "arabic": "الصِّرَاطَ",
+          "lemma": "صِرَاط",
+          "root_candidates": [
+            "প্রচলিতভাবে ص-ر-ط; ব্যুৎপত্তিগত বিশ্লেষণে মতভেদ"
+          ],
+          "root_status": "DISPUTED",
+          "morphology_bn": "الـ + اسم; منصوب (فتحة)।",
+          "syntax_bn": "اهْدِ-এর مفعول به।",
+          "gloss_bn": "পথ, চলার রাস্তা",
+          "confidence": "HIGH",
+          "uncertainty_bn": "শব্দটির ব্যুৎপত্তিগত root বিষয়ে বিকল্প মত আছে; শব্দার্থ 'পথ' সুপ্রতিষ্ঠিত।"
+        },
+        {
+          "position": 3,
+          "arabic": "الْمُسْتَقِيمَ",
+          "lemma": "مُسْتَقِيم",
+          "root_candidates": [
+            "ق-و-م"
+          ],
+          "root_status": "ESTABLISHED",
+          "morphology_bn": "Form X اِسْتَقَامَ-এর active participle; منصوب, masculine singular।",
+          "syntax_bn": "الصِّرَاطَ-এর صفة/نعت; তাই منصوب।",
+          "gloss_bn": "সোজা, অবিচল, সঠিক",
+          "confidence": "HIGH",
+          "uncertainty_bn": "'সোজা' আকারগত, 'সঠিক' মূল্যায়নমূলক বাংলা gloss; উভয়ই অর্থপরিসরের অংশ।"
+        }
+      ],
+      "uncertainties": [
+        "الصِّرَاط-এর ব্যুৎপত্তি নিয়ে মতভেদ থাকলেও বাক্যে 'পথ' অর্থ স্পষ্ট।",
+        "اهْدِ ক্রিয়ার অর্থে দিকনির্দেশ, পরিচালনা ও পৌঁছে দেওয়া—একাধিক মাত্রা আছে।"
+      ],
+      "proposed_pronunciation_bn": "ইহদিনাস সিরাতাল মুস্তাকীম",
+      "pronunciation_status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "ayah_id": "S001-A007",
+      "ayah_number": 7,
+      "arabic_text": "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",
+      "proposed_translation_bn": "তাদের পথ, যাদের তুমি অনুগ্রহ করেছ; তাদের পথ নয় যারা ক্রোধের পাত্র হয়েছে, এবং নয় যারা পথভ্রষ্ট।",
+      "sentence_analysis_bn": "صِرَاطَ আগের الصِّرَاطَ-এর apposition/বদল বা ব্যাখ্যামূলক পুনরুক্তি হিসেবে منصوب। الَّذِينَ relative pronoun; أَنْعَمْتَ صلة الموصول, عَلَيْهِمْ তার prepositional complement। غَيْرِ সাধারণত الَّذِينَ/صِرَاطَ-কে ব্যাখ্যা/বিশেষিত করে مجرور (ইضافة গঠনে); الْمَغْضُوبِ مضاف إليه; عَلَيْهِمْ جار ومجرور। وَ সংযোজক; لَا নাকরণ/সংযোজনের কাজ করে; الضَّالِّينَ معطوف مجرور/منصوب? এখানে প্রচলিত পাঠে ياء-যুক্ত রূপ جمع مذكر سالم-এর نصب/جر উভয় চিহ্ন, বাক্যগতভাবে الْمَغْضُوبِ-এর সঙ্গে معطوف এবং مجرور।",
+      "tokens": [
+        {
+          "position": 1,
+          "arabic": "صِرَاطَ",
+          "lemma": "صِرَاط",
+          "root_candidates": [
+            "প্রচলিতভাবে ص-ر-ط; ব্যুৎপত্তিগত বিশ্লেষণে মতভেদ"
+          ],
+          "root_status": "DISPUTED",
+          "morphology_bn": "اسم; منصوب (فتحة); إضافة-র প্রথম পদ।",
+          "syntax_bn": "আগের আয়াতের الصِّرَاطَ-এর بدل/عطف بيان হিসেবে منصوب।",
+          "gloss_bn": "পথ",
+          "confidence": "HIGH",
+          "uncertainty_bn": "এটি আগের আয়াতের 'পথ'-এর ব্যাখ্যামূলক পুনরুল্লেখ।"
+        },
+        {
+          "position": 2,
+          "arabic": "الَّذِينَ",
+          "lemma": "الَّذِي",
+          "root_candidates": [],
+          "root_status": "NOT_APPLICABLE",
+          "morphology_bn": "اسم موصول جمع مذكر; مبني।",
+          "syntax_bn": "صِرَاطَ-এর مضاف إليه; পরবর্তী أَنْعَمْتَ عَلَيْهِمْ তার صلة الموصول।",
+          "gloss_bn": "যারা / যেসব ব্যক্তি",
+          "confidence": "HIGH",
+          "uncertainty_bn": "আরবিতে এটি masculine plural relative pronoun; বাংলায় লিঙ্গ নিরপেক্ষভাবে 'যারা'।"
+        },
+        {
+          "position": 3,
+          "arabic": "أَنْعَمْتَ",
+          "lemma": "أَنْعَمَ",
+          "root_candidates": [
+            "ن-ع-م"
+          ],
+          "root_status": "ESTABLISHED",
+          "morphology_bn": "Form IV অতীত ক্রিয়া; تَ দ্বিতীয় পুরুষ একবচন কর্তা-চিহ্ন।",
+          "syntax_bn": "صلة الموصول-এর ক্রিয়া; فاعل হলো تَ।",
+          "gloss_bn": "তুমি অনুগ্রহ করেছ / নিয়ামত দিয়েছ",
+          "confidence": "HIGH",
+          "uncertainty_bn": "نِعْمَة-সম্পর্কিত অর্থে অনুগ্রহ, কল্যাণ বা দান—বিকল্প gloss সম্ভব।"
+        },
+        {
+          "position": 4,
+          "arabic": "عَلَيْهِمْ",
+          "lemma": "عَلَى + هُمْ",
+          "root_candidates": [],
+          "root_status": "NOT_APPLICABLE",
+          "morphology_bn": "عَلَى حرف جر + هُمْ তৃতীয় পুরুষ বহুবচন সর্বনাম।",
+          "syntax_bn": "أَنْعَمْتَ ক্রিয়ার সঙ্গে যুক্ত جار ومجرور; صلة الموصول-এর অংশ।",
+          "gloss_bn": "তাদের উপর / তাদের প্রতি",
+          "confidence": "HIGH",
+          "uncertainty_bn": "বাংলায় 'তাদের প্রতি অনুগ্রহ' স্বাভাবিক রূপ।"
+        },
+        {
+          "position": 5,
+          "arabic": "غَيْرِ",
+          "lemma": "غَيْر",
+          "root_candidates": [
+            "غ-ي-ر"
+          ],
+          "root_status": "ESTABLISHED",
+          "morphology_bn": "اسم; مضاف; مجرور (كسرة)।",
+          "syntax_bn": "الَّذِينَ বা صِرَاطَ-কে বিশেষিত/ব্যাখ্যা করে; ই‘রাবে একাধিক সম্পর্ক ব্যাখ্যা করা হয়।",
+          "gloss_bn": "ব্যতীত, নয় এমন, ছাড়া",
+          "confidence": "MEDIUM",
+          "uncertainty_bn": "غَيْرِ-এর সুনির্দিষ্ট تعلق/ই‘রাব নিয়ে বিশ্লেষণভেদ আছে।"
+        },
+        {
+          "position": 6,
+          "arabic": "الْمَغْضُوبِ",
+          "lemma": "مَغْضُوب",
+          "root_candidates": [
+            "غ-ض-ب"
+          ],
+          "root_status": "ESTABLISHED",
+          "morphology_bn": "غَضِبَ থেকে passive participle/اسم مفعول; الـ-সহ مجرور।",
+          "syntax_bn": "غَيْرِ-এর مضاف إليه।",
+          "gloss_bn": "যাদের উপর ক্রোধ করা হয়েছে / ক্রোধের পাত্র",
+          "confidence": "HIGH",
+          "uncertainty_bn": "passive গঠনটি কর্তা উল্লেখ না করে ক্রিয়ার ফল/অবস্থা প্রকাশ করে।"
+        },
+        {
+          "position": 7,
+          "arabic": "عَلَيْهِمْ",
+          "lemma": "عَلَى + هُمْ",
+          "root_candidates": [],
+          "root_status": "NOT_APPLICABLE",
+          "morphology_bn": "حرف جر + বহুবচন সর্বনাম।",
+          "syntax_bn": "الْمَغْضُوبِ-এর সঙ্গে جار ومجرور; ক্রোধের সম্পর্ক নির্দেশ করে।",
+          "gloss_bn": "তাদের উপর",
+          "confidence": "HIGH",
+          "uncertainty_bn": "বাক্যগত সম্পর্ক স্পষ্ট; বাংলায় স্বাভাবিক বাক্যগঠন ভিন্ন হতে পারে।"
+        },
+        {
+          "position": 8,
+          "arabic": "وَ",
+          "lemma": "وَ",
+          "root_candidates": [],
+          "root_status": "NOT_APPLICABLE",
+          "morphology_bn": "حرف عطف।",
+          "syntax_bn": "পরবর্তী নাকরণযুক্ত অংশকে আগের অংশের সঙ্গে যুক্ত করে।",
+          "gloss_bn": "এবং",
+          "confidence": "HIGH",
+          "uncertainty_bn": "এখানে উল্লেখযোগ্য অনিশ্চয়তা নেই।"
+        },
+        {
+          "position": 9,
+          "arabic": "لَا",
+          "lemma": "لَا",
+          "root_candidates": [],
+          "root_status": "NOT_APPLICABLE",
+          "morphology_bn": "حرف; এখানে নাকরণ/সংযোজনের ভূমিকা।",
+          "syntax_bn": "الضَّالِّينَ-এর আগে নাকরণ জোরদার/সমন্বয় করে; বিশ্লেষণে অলংকারিক সূক্ষ্মতা থাকতে পারে।",
+          "gloss_bn": "না / নয়",
+          "confidence": "MEDIUM",
+          "uncertainty_bn": "এখানে لَا-এর ব্যাকরণিক শ্রেণিবিভাগ ও সংযোজন-সম্পর্কে বিশ্লেষণভেদ আছে।"
+        },
+        {
+          "position": 10,
+          "arabic": "الضَّالِّينَ",
+          "lemma": "ضَالّ",
+          "root_candidates": [
+            "ض-ل-ل"
+          ],
+          "root_status": "ESTABLISHED",
+          "morphology_bn": "ضَلَّ থেকে active participle; جمع مذكر سالم; ياء-যুক্ত مجرور রূপ।",
+          "syntax_bn": "الْمَغْضُوبِ-এর সঙ্গে معطوف; لَا দ্বারা নাকরণ-সমন্বিত।",
+          "gloss_bn": "পথভ্রষ্টরা / যারা পথ হারিয়েছে",
+          "confidence": "HIGH",
+          "uncertainty_bn": "'পথভ্রষ্ট' ও 'পথ হারানো' উভয়ই অর্থপরিসরের বাংলা রূপ।"
+        }
+      ],
+      "uncertainties": [
+        "غَيْرِ-এর ই‘রাব/সম্পর্ক এবং পূর্ববর্তী الَّذِينَ-এর সঙ্গে তার syntactic attachment-এ বিকল্প বিশ্লেষণ আছে।",
+        "لَا-এর সুনির্দিষ্ট ব্যাকরণিক শ্রেণি ও অলংকারিক কাজ নিয়ে বিশ্লেষণভেদ আছে।",
+        "صِرَاط শব্দের ব্যুৎপত্তি বিতর্কিত; বাক্যগত অর্থ 'পথ' স্পষ্ট।",
+        "এই আয়াতের অনুবাদে relative clause ও passive participle বাংলায় স্বাভাবিকভাবে সাজাতে বাক্যক্রম পরিবর্তিত হয়েছে।"
+      ],
+      "proposed_pronunciation_bn": "সিরাতাল্লাযীনা আন'আমতা আলাইহিম, গাইরিল মাগদূবি আলাইহিম ওয়ালাদ্দল্লীন",
+      "pronunciation_status": "AI_RESEARCH_PROVISIONAL"
+    }
+  ],
+  "overall_uncertainties": [
+    "এটি AI-উৎপন্ন ভাষাগত গবেষণা; কোনো মানব-যাচাইকৃত গবেষণা বা VERIFIED master analysis নয়।",
+    "কিছু root/ব্যুৎপত্তি এবং ই‘রাব বিষয়ে একাধিক প্রাচীন/আধুনিক বিশ্লেষণ সম্ভব; সেগুলো চিহ্নিত করা হয়েছে।",
+    "বাংলা অনুবাদ একমাত্র সম্ভাব্য অনুবাদ নয়; এটি আরবি শব্দার্থ ও বাক্যগঠনের ভিত্তিতে প্রস্তাব।",
+    "কোনো আকিদা, মাজহাব, তাফসিরি মতবাদ বা মতাদর্শকে গবেষণার ভিত্তি করা হয়নি।"
+  ],
+  "provenance": [
+    {
+      "source_file": "data/fatiha-master-v1.json",
+      "dataset_version": "2026-09-04-fatiha-master-v1",
+      "ayah_ids": [
+        "S001-A001",
+        "S001-A002",
+        "S001-A003",
+        "S001-A004",
+        "S001-A005",
+        "S001-A006",
+        "S001-A007"
+      ],
+      "source_fact": "প্রকল্পে সংরক্ষিত আরবি পাঠ; সাত আয়াতের প্রতিটির text_status=VERIFIED"
+    }
+  ],
+  "storage_note": "এই ফাইলটি আলাদা AI_RESEARCH versioned artifact। master dataset-এর analysis_status পরিবর্তন করে না এবং AI নিজে থেকে VERIFIED-এ উন্নীত করে না।",
+  "supersedes": {
+    "record_id": "AI-RR-S001-FATIHA-001",
+    "version": 1,
+    "source_file": "data/ai-research/fatiha-ai-research-v1.json"
+  },
+  "pronunciation_policy": {
+    "field": "proposed_pronunciation_bn",
+    "status": "AI_RESEARCH_PROVISIONAL",
+    "method": "আরবি মূল পাঠ থেকে বাংলা হরফে AI-উৎপন্ন ধ্বনিগত রূপ",
+    "limitations": "বাংলা হরফে আরবি ধ্বনি সম্পূর্ণভাবে প্রকাশ করা যায় না; তাজবিদ/মাখরাজের পূর্ণ বিকল্প নয়।"
+  }
+}
