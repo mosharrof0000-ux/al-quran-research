@@ -6,6 +6,8 @@
 
 const DATA_URL='https://raw.githubusercontent.com/mosharrof0000-ux/al-quran-research/main/data/fatiha-master-v1.json';
 const CACHE_KEY='al-quran-research:master:v1';
+const AI_RESEARCH_URL='https://raw.githubusercontent.com/mosharrof0000-ux/al-quran-research/main/data/ai-research/fatiha-ai-research-v1.json';
+const AI_RESEARCH_CACHE_KEY='al-quran-research:ai-research:fatiha:v1';
 
 function apiJson(data,status=200){
   return new Response(JSON.stringify(data),{
@@ -18,6 +20,18 @@ function apiJson(data,status=200){
 }
 function pathParts(pathname){return pathname.replace(/^\/+|\/+$/g,'').split('/').filter(Boolean);}
 function validNumber(value,min,max){const n=Number(value);return Number.isInteger(n)&&n>=min&&n<=max?n:null;}
+
+async function loadAIResearchDataset(){
+  const key=new Request('https://cache.local/'+AI_RESEARCH_CACHE_KEY);
+  const cached=await caches.default.match(key);
+  if(cached)return cached.json();
+  const response=await fetch(AI_RESEARCH_URL,{headers:{Accept:'application/json'},cf:{cacheTtl:60,cacheEverything:true}});
+  if(!response.ok)throw new Error('AI_RESEARCH_DATASET_FETCH_'+response.status);
+  const data=await response.json();
+  if(data?.status!=='AI_RESEARCH_PROVISIONAL'||!Array.isArray(data.ayahs))throw new Error('AI_RESEARCH_DATASET_INVALID');
+  await caches.default.put(key,new Response(JSON.stringify(data),{headers:{'Content-Type':'application/json'}}));
+  return data;
+}
 
 async function loadJsonDataset(){
   const key=new Request('https://cache.local/'+CACHE_KEY);
@@ -90,6 +104,15 @@ export async function handleResearchApi(request,env={}){
   if(request.method!=='GET')return apiJson({ok:false,error:'METHOD_NOT_ALLOWED'},405);
 
   try{
+    if(parts[2]==='ai-research'&&parts[3]&&parts[4]){
+      const sn=validNumber(parts[3],1,114),an=validNumber(parts[4],1,300);
+      if(!sn||!an)return apiJson({ok:false,error:'INVALID_AYAH_REFERENCE'},400);
+      const dataset=await loadAIResearchDataset();
+      if(Number(dataset.scope?.surah_number)!==sn)return apiJson({ok:false,error:'AI_RESEARCH_NOT_FOUND'},404);
+      const ayah=dataset.ayahs.find(item=>Number(item.ayah_number)===an);
+      return ayah?apiJson({record_id:dataset.record_id,version:dataset.version,status:dataset.status,source_file:'data/ai-research/fatiha-ai-research-v1.json',dataset_version:dataset.scope?.dataset_version,...ayah}):apiJson({ok:false,error:'AI_RESEARCH_NOT_FOUND'},404);
+    }
+
     if(parts[2]==='status'){
       if(dbReady(env))return apiJson(await d1Status(env));
       const db=await loadJsonDataset();
