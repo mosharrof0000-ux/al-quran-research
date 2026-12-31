@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import entry from '../backend/worker-entry.js';
+
+const originalFetch=globalThis.fetch;
+const originalCaches=globalThis.caches;
+let dataset;
+let modelCalls=0;
+globalThis.caches={default:{match:async()=>null,put:async()=>{}}};
+globalThis.fetch=async url=>{
+  const target=String(url);
+  if(target.endsWith('/data/fatiha-master-v1.json')){
+    return new Response(JSON.stringify(dataset),{status:200,headers:{'Content-Type':'application/json'}});
+  }
+  if(target.includes('generativelanguage.googleapis.com')){modelCalls++;throw new Error('Quran reader must never call a model');}
+  throw new Error('Unexpected external source request: '+target);
+};
+async function ask(message){
+  const response=await entry.fetch(new Request('https://worker.test/',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,mode:'general'})
+  }),{GEMINI_API_KEY:'test-only-key'});
+  return {response,body:await response.json()};
+}
+const baseAyahs=[
+  'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+  'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
+  'الرَّحْمَٰنِ الرَّحِيمِ',
+  'مَالِكِ يَوْمِ الدِّينِ',
+  'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ',
+  'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ',
+  'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ'
+].map((arabic_text,i)=>({ayah_id:'S001-A00'+(i+1),ayah_number:i+1,arabic_text,text_status:'VERIFIED'}));
+
+try{
+  dataset={dataset_version:'test-project-db-v1',status:'PILOT',surah:{surah_id:'S001',surah_number:1,name_ar:'الفاتحة',name_bn:'সূরা আল-ফাতিহা',ayah_count:7,status:'ACTIVE'},ayahs:baseAyahs};
+  const incomplete=await ask('সূরা ফাতিহার সাতটি আয়াত দিন');
+  assert.equal(incomplete.response.status,200);
+  assert.equal(incomplete.body.provider,'project-database-only');
+  assert.equal(incomplete.body.knowledge_gate.reason,'INCOMPLETE_PROJECT_SURAH_RECORD');
+  assert.equal(incomplete.body.knowledge_gate.external_fallback,false);
+  assert.equal(incomplete.body.model_answer_blocked,true);
+  assert.match(incomplete.body.answer,/বাইরের উৎস বা AI-এর নিজস্ব জ্ঞান/);
+  assert.equal(modelCalls,0);
+
+  dataset.ayahs=baseAyahs.map((ayah,i)=>({
+    ...ayah,
+    bengali_pronunciation:'উচ্চারণ-'+(i+1),
+    pronunciation_status:'VERIFIED',
+    translation_bn:'অনুবাদ-'+(i+1),
+    translation_status:'VERIFIED'
+  }));
+  const complete=await ask('সূরা ফাতিহা দিন');
+  assert.equal(complete.body.provider,'project-database-only');
+  assert.equal(complete.body.answer_format,'STORED_QURAN_BOOK_LAYOUT');
+  assert.equal(complete.body.knowledge_gate.allowed,true);
+  for(let i=1;i<=7;i++){
+    assert.ok(complete.body.answer.includes('উচ্চারণ-'+i));
+    assert.ok(complete.body.answer.includes('অনুবাদ-'+i));
+  }
+  assert.ok(complete.body.answer.indexOf('**'+baseAyahs[0].arabic_text+'**')<complete.body.answer.indexOf('উচ্চারণ-1'));
+  assert.equal(modelCalls,0);
+
+  const specific=await ask('সূরা ফাতিহার ষষ্ঠী আয়াত দিন');
+  assert.notEqual(specific.body.answer_format,'STORED_QURAN_BOOK_LAYOUT','a single-ayah request must not be expanded into the full surah');
+  console.log('PASS: incomplete stored fields fail closed; complete verified records render in book order; no external Quran source or AI model is used.');
+} finally {
+  globalThis.fetch=originalFetch;
+  if(originalCaches===undefined)delete globalThis.caches;else globalThis.caches=originalCaches;
+}
