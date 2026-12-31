@@ -344,7 +344,7 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
     let projectOnlyBody=null;try{projectOnlyBody=await request.clone().json();}catch{}
     const projectOnlyMessage=String(projectOnlyBody?.message||'').trim();
     const isQuranDomain=/(?:কুরআন|কোরআন|qur['’]?an|সূরা|সুরা|আয়াত|আয়াত|ayat|verse|আরবি পাঠ|arabic text|তিলাওয়াত)/i.test(projectOnlyMessage);
-    if(isQuranDomain){
+    if(isQuranDomain&&!isFullFatihaReadingRequest(projectOnlyMessage)){
       const projectResearch=await getResearchContext(projectOnlyMessage,env);
       if(!projectResearch?.used||!projectResearch?.reference_detected){
         return json({answer:'আপনার প্রশ্নের উদ্দেশ্য বুঝেছি, কিন্তু এই প্রশ্নের নির্দিষ্ট প্রকল্প-রেকর্ড শনাক্ত করা যায়নি। সূরা ও আয়াত উল্লেখ করুন। প্রকল্পের ডেটাবেজে তথ্য না থাকলে উত্তর দেওয়া হবে না; বাইরের উৎস বা AI-এর নিজস্ব জ্ঞান ব্যবহার করা হবে না।',mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-database-only',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'PROJECT_RECORD_NOT_RESOLVED',external_fallback:false}},200,origin);
