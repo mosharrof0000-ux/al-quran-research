@@ -55,6 +55,32 @@ async function diagnostic(request,env){
 
 
 function normalizeArabicTerm(value){return String(value||'').normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670\\u0640]/g,'').replace(/أ|إ|آ/g,'ا').trim();}
+function bengaliizeResearchText(value){
+ return String(value||'')
+  .replace(/object pronoun/gi,'কর্মবাচক সর্বনাম')
+  .replace(/relative pronoun/gi,'সম্পর্কবাচক সর্বনাম')
+  .replace(/prepositional complement/gi,'অব্যয়-সম্পর্কিত অংশ')
+  .replace(/apposition/gi,'ব্যাখ্যামূলক অনুসারী পদ')
+  .replace(/verbal noun/gi,'ক্রিয়াবাচক বিশেষ্য')
+  .replace(/active participle/gi,'কর্তৃবাচক গুণবাচক রূপ')
+  .replace(/passive participle/gi,'কর্মবাচক গুণবাচক রূপ')
+  .replace(/masculine singular/gi,'পুংলিঙ্গ একবচন')
+  .replace(/masculine plural/gi,'পুংলিঙ্গ বহুবচন')
+  .replace(/semantic nuance/gi,'অর্থের সূক্ষ্মতা')
+  .replace(/semantic scope/gi,'অর্থের পরিসর')
+  .replace(/semantic/gi,'অর্থগত')
+  .replace(/intensive/gi,'প্রবলতাসূচক')
+  .replace(/implicit/gi,'উহ্য')
+  .replace(/suffix/gi,'প্রত্যয়')
+  .replace(/prefix/gi,'উপসর্গ')
+  .replace(/Form X/gi,'দশম ক্রিয়ারূপ')
+  .replace(/Form IV/gi,'চতুর্থ ক্রিয়ারূপ')
+  .replace(/object/gi,'কর্ম')
+  .replace(/Confidence/gi,'নিশ্চিততার মাত্রা')
+  .replace(/HIGH/g,'উচ্চ').replace(/MEDIUM/g,'মাঝারি').replace(/LOW/g,'নিম্ন')
+  .replace(/ESTABLISHED/g,'প্রতিষ্ঠিত').replace(/DISPUTED/g,'মতভেদপূর্ণ')
+  .replace(/NOT_APPLICABLE/g,'প্রযোজ্য নয়').replace(/PENDING/g,'অপেক্ষমাণ');
+}
 function matchingArabicGrammarTerms(item, glossary){
  const source=[item.sentence_analysis_bn||'',...(item.tokens||[]).flatMap(t=>[t.morphology_bn||'',t.syntax_bn||'',t.uncertainty_bn||''])].join(' ');
  return (Array.isArray(glossary)?glossary:[])
@@ -65,15 +91,15 @@ export function renderStoredAiResearchAyah(item, glossary=[]){
  if(!item||item.status!=='AI_RESEARCH_PROVISIONAL'||!Array.isArray(item.tokens)||!item.tokens.length)return '';
  if(typeof item.proposed_pronunciation_bn!=='string'||!item.proposed_pronunciation_bn.trim()||item.pronunciation_status!=='AI_RESEARCH_PROVISIONAL')return '';
  const terms=matchingArabicGrammarTerms(item,glossary);
- const lines=[`আয়াত ${item.ayah_number||''}`,item.arabic_text||'',`বাংলা উচ্চারণ: ${item.proposed_pronunciation_bn}`,item.proposed_translation_bn?`বাংলা অনুবাদের AI-প্রস্তাব: ${item.proposed_translation_bn}`:'',item.sentence_analysis_bn?`বাক্যগঠন: ${item.sentence_analysis_bn}`:'','শব্দভিত্তিক বিশ্লেষণ:'];
+ const lines=[`আয়াত ${item.ayah_number||''}`,item.arabic_text||'',`বাংলা উচ্চারণ: ${item.proposed_pronunciation_bn}`,item.proposed_translation_bn?`বাংলা অনুবাদের AI-প্রস্তাব: ${item.proposed_translation_bn}`:'',item.sentence_analysis_bn?`বাক্যগঠন: ${bengaliizeResearchText(item.sentence_analysis_bn)}`:'','শব্দভিত্তিক বিশ্লেষণ:'];
  for(const token of item.tokens){
   const roots=Array.isArray(token.root_candidates)&&token.root_candidates.length?token.root_candidates.join(' / '):'প্রযোজ্য নয়/নির্ধারিত নয়';
   lines.push(`${token.position||''}. ${token.arabic||''} — ${token.gloss_bn||'অর্থ উল্লেখ নেই'}`);
-  lines.push(`   মূল শব্দ: ${token.lemma||'উল্লেখ নেই'} | ধাতু/মূল অক্ষর: ${roots} (${token.root_status||'অনির্দিষ্ট'})`);
-  if(token.morphology_bn)lines.push(`   শব্দের গঠন: ${token.morphology_bn}`);
-  if(token.syntax_bn)lines.push(`   বাক্যে ভূমিকা: ${token.syntax_bn}`);
-  if(token.confidence)lines.push(`   নিশ্চিততার মাত্রা: ${token.confidence}`);
-  if(token.uncertainty_bn)lines.push(`   অনিশ্চয়তা: ${token.uncertainty_bn}`);
+  lines.push(`   মূল শব্দ: ${token.lemma||'উল্লেখ নেই'} | ধাতু/মূল অক্ষর: ${roots} (অবস্থা: ${bengaliizeResearchText(token.root_status||'অনির্দিষ্ট')})`);
+  if(token.morphology_bn)lines.push(`   শব্দের গঠন: ${bengaliizeResearchText(token.morphology_bn)}`);
+  if(token.syntax_bn)lines.push(`   বাক্যে ভূমিকা: ${bengaliizeResearchText(token.syntax_bn)}`);
+  if(token.confidence)lines.push(`   নিশ্চিততার মাত্রা: ${bengaliizeResearchText(token.confidence)}`);
+  if(token.uncertainty_bn)lines.push(`   অনিশ্চয়তা: ${bengaliizeResearchText(token.uncertainty_bn)}`);
  }
  if(terms.length){
   lines.push('আরবি ব্যাকরণ-শব্দের বাংলা উচ্চারণ ও অর্থ:');
