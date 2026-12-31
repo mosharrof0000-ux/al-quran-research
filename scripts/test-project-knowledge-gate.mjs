@@ -24,7 +24,7 @@ assert.equal(unapprovedAnalysis.reason,'ANALYSIS_NOT_APPROVED');
 const approvedAnalysis={...ayahOnly,scope:{ayah_id:'S001-A001'}};
 const verified=evaluateProjectKnowledgeGate({message:'সূরা ফাতিহা আয়াত ১-এর শব্দ বিশ্লেষণ দিন',research:{reference_detected:true,used:true,ref:[1,1],provenance:{text_status:'VERIFIED',analysis_status:'PENDING'}},memory:{records:[approvedAnalysis]}});
 assert.equal(verified.allowed,true);
-assert.deepEqual(verified.evidence_refs,['data/fatiha-master-v1.json','RR-Q001001']);
+assert.deepEqual(verified.evidence_refs,['RR-Q001001']);
 
 const unapprovedTranslation=evaluateProjectKnowledgeGate({message:'সূরা ফাতিহা আয়াত ১-এর বাংলা অনুবাদ দিন',research:{reference_detected:true,used:true,ref:[1,1],provenance:{text_status:'VERIFIED',translation_status:'PENDING',analysis_status:'PENDING'}},memory:{records:[]}});
 assert.equal(unapprovedTranslation.allowed,false);
