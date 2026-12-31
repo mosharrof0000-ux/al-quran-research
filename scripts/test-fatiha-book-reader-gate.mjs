@@ -113,6 +113,14 @@ try{
 
   const specific=await ask('সূরা ফাতিহার ষষ্ঠী আয়াত দিন');
   assert.notEqual(specific.body.answer_format,'STORED_QURAN_BOOK_LAYOUT','a single-ayah request must not be expanded into the full surah');
+  const numberedSingleAyah=await ask('সূরা আল-ফাতিহার ৬ নম্বর আয়াতের প্রতিটি আরবি শব্দের বাংলা উচ্চারণ, ধাতু, শব্দরূপ, ব্যাকরণগত ভূমিকা এবং বাংলা অনুবাদ বিশ্লেষণ করুন। প্রতিটি সিদ্ধান্তের ভাষাগত কারণ দেখান। গবেষণাটি প্রকল্পের সংরক্ষিত তথ্যের ভিত্তিতে দিন এবং AI_RESEARCH_PROVISIONAL হিসেবে চিহ্নিত করুন।');
+  assert.equal(numberedSingleAyah.body.provider,'project-ai-research-record','numbered single-ayah research must use its stored provisional record');
+  assert.equal(numberedSingleAyah.body.research_context_ref,'1:6','the explicit sixth-ayah request must not be routed as whole-surah research');
+  assert.equal(numberedSingleAyah.body.knowledge_gate.allowed,true);
+  assert.match(numberedSingleAyah.body.answer,/আয়াত 6/);
+  assert.doesNotMatch(numberedSingleAyah.body.answer,/আয়াত 7/,'single-ayah research must not expand to the remaining surah');
+  assert.equal(numberedSingleAyah.body.answer_format,'AI_RESEARCH_PROVISIONAL');
+  assert.equal(modelCalls,0,'stored single-ayah research must not require a live model call');
   console.log('PASS: Arabic grammar terms render with Bengali pronunciation and meaning; English labels are removed; missing pronunciation fails closed.');
   assert.equal(aiResearchData.version,3);
   assert.ok(aiResearchData.arabic_grammar_glossary_bn.length>=1);
