@@ -32,9 +32,9 @@ export function parseAyahReference(message) {
     if (!found) continue;
     const rest = text.slice(found.index + found[0].length);
     const number =
-      rest.match(/(?:আয়াত|আয়াত|verse|ayat)\\s*(?:নম্বর|নং|নাম্বার)?\\s*(\\d{1,3})/i) ||
-      rest.match(/(\\d{1,3})\\s*(?:নম্বর|নং|নাম্বার)?\\s*(?:আয়াত|আয়াত|verse|ayat)/i) ||
-      rest.match(/^\\s*(?:নম্বর|নং|নাম্বার)?\\s*(\\d{1,3})(?!\\d)/i);
+      rest.match(/(?:আয়াত|আয়াত|verse|ayat)\s*(?:নম্বর|নং|নাম্বার)?\s*(\d{1,3})/i) ||
+      rest.match(/(\d{1,3})\s*(?:নম্বর|নং|নাম্বার)?\s*(?:আয়াত|আয়াত|verse|ayat)/i) ||
+      rest.match(/^\s*(?:নম্বর|নং|নাম্বার)?\s*(\d{1,3})(?!\d)/i);
     if (number) {
       const ref = [surahNumber, Number(number[1])];
       return { ref: isValidAyahReference(ref) ? ref : null, detected: true };
@@ -42,7 +42,7 @@ export function parseAyahReference(message) {
 
     // Resolve Bengali ordinal wording to a single ayah; do not misroute it
     // as a whole-surah request.
-    const ordinal = rest.match(/^\\s*(প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|১ম|২য়|২য়|৩য়|৩য়|৪র্থ|৫ম|৬ষ্ঠ|৭ম)\\s*(?:নম্বর|নং)?\\s*(?:আয়াত|আয়াত|verse|ayat)/i);
+    const ordinal = rest.match(/^\s*(প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|১ম|২য়|২য়|৩য়|৩য়|৪র্থ|৫ম|৬ষ্ঠ|৭ম)\s*(?:নম্বর|নং)?\s*(?:আয়াত|আয়াত|verse|ayat)/i);
     if (ordinal) {
       const ordinalMap = {
         'প্রথম': 1, '১ম': 1,
