@@ -73,7 +73,26 @@ async function d1Ayah(env,surahNumber,ayahNumber){
     LEFT JOIN pronunciation p ON p.token_id=t.token_id AND p.language_code='bn' AND p.version=(SELECT MAX(p2.version) FROM pronunciation p2 WHERE p2.token_id=t.token_id AND p2.language_code='bn')
     LEFT JOIN morphology m ON m.token_id=t.token_id
     WHERE t.ayah_id=? AND t.status='ACTIVE' ORDER BY t.position`).bind(row.ayah_id).all();
-  return {...row,tokens:results||[],source:'D1'};
+
+  // D1's current core schema stores ACTIVE row status but has no text_status column.
+  // Reconcile the D1 Arabic text against the versioned project master dataset before
+  // exposing VERIFIED text status to the AI-research gate.
+  const master=await loadJsonDataset();
+  const masterSurah=fallbackSurahs(master).find(item=>Number(item.surah_number)===surahNumber);
+  const masterAyah=masterSurah?.ayahs?.find(item=>Number(item.ayah_number)===ayahNumber);
+  const exactMasterMatch=Boolean(masterAyah&&masterAyah.ayah_id===row.ayah_id&&masterAyah.arabic_text===row.arabic_text);
+  return {
+    ...row,
+    tokens:results||[],
+    source:'D1',
+    dataset_version:master?.dataset_version||null,
+    dataset_status:master?.status||null,
+    source_file:exactMasterMatch?'data/fatiha-master-v1.json':null,
+    text_status:exactMasterMatch&&masterAyah.text_status==='VERIFIED'?'VERIFIED':'PENDING',
+    analysis_status:exactMasterMatch?masterAyah.analysis_status||null:null,
+    translation_status:exactMasterMatch?masterAyah.translation_status||null:null,
+    master_text_match:exactMasterMatch
+  };
 }
 async function d1Word(env,tokenId){
   return env.DB.prepare(`SELECT t.token_id,t.position,t.surface_form,t.normalized_form,t.ayah_id,
