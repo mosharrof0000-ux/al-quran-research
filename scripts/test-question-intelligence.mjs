@@ -23,6 +23,8 @@ for (const [question, intent] of cases) {
   assert.equal(classifyStoredQuestion(question).intent, intent, question);
 }
 assert.equal(extractRequestedSurahName('সুরা ফাতেহার কয়টি শব্দ'), 'ফাতেহা');
+assert.equal(extractRequestedSurahName('সূরা আল-ফাতিহা সম্পর্কে তথ্য দিন'), 'আল-ফাতিহা');
+assert.equal(extractRequestedSurahName('সুরা নাস'), 'নাস');
 
 const surah = {
   surah_number: 1, ayah_count: 2, dataset_version: 'test-v1',
