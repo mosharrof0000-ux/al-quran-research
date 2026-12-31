@@ -1,13 +1,18 @@
 # আল-কুরআন ভাষাভিত্তিক গবেষণা — Master Architecture v1.0
 
+<escape>**সকল AI-এর জন্য বাধ্যতামূলক প্রথম পাঠ:** [AI_PROJECT_CONSTITUTION.md](AI_PROJECT_CONSTITUTION.md) — এটিই AI ভাষাভিত্তিক গবেষণা ও অনুবাদের চূড়ান্ত পরিচালনানীতি। কোনো AI কাজ শুরুর আগে এটি পড়বে।</escape>
+
 লক্ষ্য: প্রমাণ-নির্ভর, version-controlled এবং পুনরুৎপাদনযোগ্য কুরআন গবেষণা অবকাঠামো।
 
 মূল নীতি:
+- AI নিজেই কুরআনের ভাষাভিত্তিক গবেষণা ও অনুবাদ বিশ্লেষণ করবে; মানুষের আকিদা, মতবাদ বা অনুমোদন এর ভিত্তি বা পূর্বশর্ত নয়।
+- কোনো AI মানবীয় আকিদা, মাজহাব, সম্প্রদায় বা মতবাদ গ্রহণ করবে না; দাবি এলে ভাষাগত প্রমাণ দিয়ে মূল্যায়ন করবে।
+- AI গবেষণা `AI_RESEARCH` হিসেবে স্পষ্টভাবে চিহ্নিত হবে; human-verified বলে ভুলভাবে দেখানো যাবে না।
 - Raw data overwrite নয়; correction = নতুন version/proposal।
-- AI-generated তথ্য স্বয়ংক্রিয়ভাবে verified নয়।
+- AI-generated তথ্য স্বয়ংক্রিয়ভাবে formally verified নয়; তবে provisional AI research মানব অনুমোদনের অপেক্ষায় আটকে থাকবে না।
 - Published claim-এর traceable evidence থাকতে হবে।
 - Metric-এর definition, formula, dataset/version ও calculation run থাকতে হবে।
-- মতভেদ মুছে না দিয়ে আলাদা analysis হিসেবে সংরক্ষণ করা হবে।
+- ভাষাগত মতভেদ মুছে না দিয়ে আলাদা analysis হিসেবে সংরক্ষণ করা হবে।
 - Website হলো interface; database ও research records হলো মূল সম্পদ।
 - Core data stable IDs দিয়ে সংরক্ষিত হবে; ভবিষ্যৎ extension core identity ভাঙবে না।
 - Schema version, data version এবং website version আলাদা থাকবে।
@@ -15,6 +20,7 @@
 বর্তমান Pilot: সূরা আল-ফাতিহা; প্রথম পরীক্ষা Q001001।
 
 ## Master architecture files
+- `AI_PROJECT_CONSTITUTION.md` — সব AI-এর জন্য বাধ্যতামূলক চূড়ান্ত ভাষাভিত্তিক গবেষণা সংবিধান।
 - `docs/master-architecture-v1.md` — সম্পূর্ণ data/website/backend architecture
 - `docs/master-database-schema-v1.sql` — SQLite-compatible master schema
 - `docs/website-data-map-v1.md` — বর্তমান website UI থেকে database/API mapping
@@ -27,7 +33,7 @@
 `Database -> Research API v1 -> Website -> AI Chat`
 
 ## AI direction
-AI Research Brain হলো model-এর উপরের project-specific intelligence layer। AI model পরিবর্তন করা গেলেও research rules, data, evidence, memory এবং audit history project-এর নিজস্ব সম্পদ হিসেবে থাকবে।
+AI Research Brain হলো model-এর উপরের project-specific intelligence layer। Model পরিবর্তন করা গেলেও research rules, data, evidence, memory এবং audit history project-এর নিজস্ব সম্পদ হিসেবে থাকবে।
 
 কেন্দ্রীয় flow:
 `User -> Chat/Voice -> Intent -> Research/Tool Engine -> Evidence/Analysis -> Status/Verification -> Answer/Record`
