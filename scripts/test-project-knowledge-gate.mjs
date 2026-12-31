@@ -26,6 +26,17 @@ const verified=evaluateProjectKnowledgeGate({message:'সূরা ফাতি�
 assert.equal(verified.allowed,true);
 assert.deepEqual(verified.evidence_refs,['data/fatiha-master-v1.json','RR-Q001001']);
 
+const unapprovedTranslation=evaluateProjectKnowledgeGate({message:'সূরা ফাতিহা আয়াত ১-এর বাংলা অনুবাদ দিন',research:{reference_detected:true,used:true,ref:[1,1],provenance:{text_status:'VERIFIED',translation_status:'PENDING',analysis_status:'PENDING'}},memory:{records:[]}});
+assert.equal(unapprovedTranslation.allowed,false);
+assert.equal(unapprovedTranslation.reason,'TRANSLATION_NOT_APPROVED');
+
+const approvedTranslation=evaluateProjectKnowledgeGate({message:'সূরা ফাতিহা আয়াত ১-এর বাংলা অনুবাদ দিন',research:{reference_detected:true,used:true,ref:[1,1],provenance:{text_status:'VERIFIED',translation_status:'VERIFIED'}},memory:{records:[]}});
+assert.equal(approvedTranslation.allowed,true);
+
+const wholeSurah={record_id:'RR-S001',status:'VERIFIED',scope:{surah_number:1,surah_name_bn:'ফাতিহা'},findings:[{text:'approved surah overview',status:'VERIFIED'}],source_refs:[{source_file:'data/surah-fatiha-research.json'}]};
+const approvedSurah=evaluateProjectKnowledgeGate({message:'সূরা ফাতিহা সম্পর্কে বলুন',research:{reference_detected:false},memory:{records:[wholeSurah]}});
+assert.equal(approvedSurah.allowed,true,'whole-surah questions require whole-surah scoped evidence');
+
 const missingAyah=evaluateProjectKnowledgeGate({message:'সূরা বাকারা আয়াত ৫ সম্পর্কে বলুন',research:{reference_detected:true,used:false,ref:[2,5]},memory:{records:[]}});
 assert.equal(missingAyah.allowed,false);
 assert.equal(missingAyah.reason,'REQUESTED_AYAH_RECORD_MISSING');
