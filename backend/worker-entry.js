@@ -338,6 +338,25 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
     const governanceAnswer=projectGovernanceAnswer(governanceMessage);
     if(governanceAnswer)return json({answer:governanceAnswer,mode:String(governanceBody?.mode||'general'),language:'bn',provider:'project-governance-policy',governance_policy:'AI_INSTRUCTIONS.md',governance_policy_version:'FINAL-LANGUAGE-FIRST-2026-12-31',model_answer_blocked:false},200,origin);
   }
+  // STRICT PROJECT-ONLY ANSWER BOUNDARY: understand the request, but never let a model
+  // supply Quran facts. All Quran-domain answers must be rendered from stored project records.
+  if(request.method==='POST'){
+    let projectOnlyBody=null;try{projectOnlyBody=await request.clone().json();}catch{}
+    const projectOnlyMessage=String(projectOnlyBody?.message||'').trim();
+    const isQuranDomain=/(?:কুরআন|কোরআন|qur['’]?an|সূরা|সুরা|আয়াত|আয়াত|ayat|verse|আরবি পাঠ|arabic text|তিলাওয়াত)/i.test(projectOnlyMessage);
+    if(isQuranDomain){
+      const projectResearch=await getResearchContext(projectOnlyMessage,env);
+      if(!projectResearch?.used||!projectResearch?.reference_detected){
+        return json({answer:'আপনার প্রশ্নের উদ্দেশ্য বুঝেছি, কিন্তু এই প্রশ্নের নির্দিষ্ট প্রকল্প-রেকর্ড শনাক্ত করা যায়নি। সূরা ও আয়াত উল্লেখ করুন। প্রকল্পের ডেটাবেজে তথ্য না থাকলে উত্তর দেওয়া হবে না; বাইরের উৎস বা AI-এর নিজস্ব জ্ঞান ব্যবহার করা হবে না।',mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-database-only',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'PROJECT_RECORD_NOT_RESOLVED',external_fallback:false}},200,origin);
+      }
+      const storedAnswer=buildStoredAiResearchAnswer(projectResearch);
+      if(!storedAnswer){
+        return json({answer:'এই প্রশ্নের জন্য প্রয়োজনীয় সম্পূর্ণ AI গবেষণা-রেকর্ড প্রকল্পের ডেটাবেজে পাওয়া যায়নি। তাই অনুমান, সাধারণ AI জ্ঞান বা বাইরের উৎস থেকে কোনো তথ্য যোগ করে উত্তর দেওয়া হচ্ছে না।',mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-database-only',model_answer_blocked:true,answer_format:'AI_RESEARCH_PROVISIONAL',knowledge_gate:{allowed:false,reason:'STORED_RESEARCH_RECORD_INCOMPLETE',external_fallback:false},research_provenance:projectResearch.provenance||null},200,origin);
+      }
+      let storedEnvelope={};try{storedEnvelope=JSON.parse(projectResearch.context||'{}')}catch{}
+      return json({answer:storedAnswer,mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-ai-research-record',answer_format:'AI_RESEARCH_PROVISIONAL',knowledge_gate:{allowed:true,reason:'EXACT_STORED_PROJECT_RECORD',external_fallback:false,evidence_refs:[projectResearch.provenance?.source_file||'project-database',projectResearch.provenance?.ai_research_record_id].filter(Boolean)},research_context_used:true,research_reference_detected:true,research_context_ref:projectResearch.ref?String(projectResearch.ref[0])+':'+String(projectResearch.ref[1]):null,research_provenance:projectResearch.provenance,research_record:{record_id:storedEnvelope.ai_research?.record_id||projectResearch.provenance?.ai_research_record_id,version:storedEnvelope.ai_research?.version||projectResearch.provenance?.ai_research_version,status:'AI_RESEARCH_PROVISIONAL',glossary_version:storedEnvelope.ai_research?.glossary_version||null},model_answer_blocked:true},200,origin);
+    }
+  }
   // A bare Qur'an keyword is an incomplete research request, not a project-evidence failure.
   if(request.method==='POST'){
     let briefBody=null;try{briefBody=await request.clone().json();}catch{}
