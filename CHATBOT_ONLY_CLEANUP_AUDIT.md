@@ -36,6 +36,15 @@ Base commit: `08c42c821d16df6e6c6f9e83ff182c16d8b50932`
 - Superseded chat prototypes (`chat.html`, `chatbox-v28-live.html`, old bridge scripts) only after checking links, scripts, workflows and deployment entrypoint.
 - Unused standalone demo pages and experiments.
 
+## Additional confirmed frontend and deployment observations
+1. The repository root `index.html` is the public GitHub Pages entrypoint and embeds `ui/home-v1/home-v1.html` in an iframe; it also loads root `chat-system.js` and registers `sw.js`.
+2. The current `ui/home-v1/home-v1.html` loads `home-v1.js`, CSS, auth drawer assets and `assets/icon-engine/aqr-icon-engine.js`.
+3. The checked-in `ui/home-v1/home-v1.js` is a loader, not the full application logic. It downloads the core script from jsDelivr pinned to commit `272a7d0d285d5942ca83ccd0a1751bc7a2921d7e`, then applies runtime text patches. This external pinned dependency must be preserved or replaced with a verified local copy before simplifying or deleting related files.
+4. Root `chat-system.js` points directly to `https://al-quran-research.mosharrof0000.workers.dev/`, loads `tool-engine.js` dynamically, and includes browser SpeechRecognition / SpeechSynthesis features. It also fetches a QGWLI Fatiha fixture. Therefore, the tool engine and fixture are not automatically removable; check their exact runtime call paths.
+5. `backend/wrangler.jsonc` names `cors-entry.js` as the Worker entrypoint and configures Cloudflare AI binding plus a Gemini model variable. The D1 binding remains commented out; do not treat production D1 as active.
+6. The current Worker route chain exposes private research, reader proxy/diagnostics, Research API, direct Gemini, then fallback chat. Backend modules used by these routes are part of the live dependency graph unless routes are deliberately removed and tested.
+7. The workflow set includes both chatbot tests and shared deploy/entrypoint workflows. Do not delete whole workflow directories; inspect triggers and each workflow's references individually.
+
 ## Confirmed dependency observations
 1. `sw.js` app shell caches `index.html`, `manifest.webmanifest`, `ui/home-v1/home-v1.html`, CSS/JS, auth drawer assets, and icon engine.
 2. `ui/home-v1/home-v1.html` contains Quran reader sections and a composer with research/file/math/private-research tools; UI cleanup requires script-level event/dependency analysis.
