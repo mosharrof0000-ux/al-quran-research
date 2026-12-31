@@ -168,7 +168,7 @@ jobs:
           node -e 'const x=require("/tmp/quran-router.json"); if(x.provider!=="research-request-router" || x.next_step!=="SPECIFY_SURAH_AND_AYAH") throw new Error("Bare quran router failed"); console.log("Bare quran keyword router OK")'
           curl --connect-timeout 8 --max-time 20 -fsS \
             -H "Origin: $ORIGIN" -H 'Content-Type: application/json' \
-            --data '{"message":"quran সূরা ফাতিহার সাতটি আয়াতের সম্পূর্ণ ভাষাগত বিশ্লেষণ দিন","mode":"general","language":"bn"}' \
+            --data '{"message":"quran সূরা ফাতিহার সাতটি আয়াতের সম্পূর্ণ research analysis ও ব্যাকরণ দিন","mode":"general","language":"bn"}' \
             "$WORKER_URL/" -o /tmp/fatiha-whole.json
           node <<'NODE'
           const fs=require('node:fs');
