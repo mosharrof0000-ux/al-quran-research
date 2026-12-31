@@ -31,4 +31,4 @@ jobs:
             -H 'Content-Type: application/json' \
             --data '{"message":"বাংলায় একটি সংক্ষিপ্ত উত্তর দিন: ২+২ কত?","mode":"general","language":"bn"}' \
             'https://al-quran-research.mosharrof0000.workers.dev/' | tee chat.json
-          grep -q '"answer"' chat.json
+          node -e 'const x=require("./chat.json"); if(!x.answer || x.provider!=="project-knowledge-gate" || x.knowledge_gate?.allowed!==false || x.knowledge_gate?.reason!=="NO_APPROVED_PROJECT_EVIDENCE" || x.model_answer_blocked!==true) { console.error(x); process.exit(1); } console.log("PASS: unsupported question refused; no model-knowledge or external fallback.")'
