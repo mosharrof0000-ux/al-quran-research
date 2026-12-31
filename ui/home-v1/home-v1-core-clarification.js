@@ -169,14 +169,16 @@ function aqrBuildIntentChoices(raw){
  const clipped=clean.length>150?clean.slice(0,147)+'…':clean;
  const isQuran=/(কুরআন|কোরআন|সূরা|সুরা|আয়াত|আয়াত|আরবি|qur['’]?an|surah|ayat|verse|আরবি শব্দ)/i.test(clean);
  if(!isQuran)return [
-  {label:'এটি সহজ ভাষায় ব্যাখ্যা করুন',query:clipped+' সহজ ভাষায় ব্যাখ্যা করুন'},
-  {label:'সংক্ষিপ্ত সারাংশ দিন',query:clipped+' সংক্ষেপে বুঝিয়ে দিন'},
-  {label:'করণীয় বা পদ্ধতি বলুন',query:clipped+'—এ বিষয়ে করণীয় বা পদ্ধতি কী?'}
+  {label:clipped+' — সহজ ভাষায় ব্যাখ্যা',query:clipped+' সহজ ভাষায় ব্যাখ্যা করুন'},
+  {label:clipped+' — সংক্ষিপ্ত সারাংশ',query:clipped+' সংক্ষেপে বুঝিয়ে দিন'},
+  {label:clipped+' — করণীয় বা পদ্ধতি',query:clipped+' বিষয়ে করণীয় বা পদ্ধতি কী?'}
  ];
+ const match=clean.match(/(?:সূরা|সুরা|surah)\s*[\p{L}\p{M}-]+/iu);
+ const subject=match?match[0]:clipped;
  return [
-  {label:'প্রকল্পে সংরক্ষিত তথ্য',query:clipped+' — প্রকল্পের ডেটাবেজে সংরক্ষিত তথ্য দেখান'},
-  {label:'শব্দ, ধাতু ও ব্যাকরণ বিশ্লেষণ',query:clipped+' — শব্দ, ধাতু ও ব্যাকরণ বিশ্লেষণ করুন'},
-  {label:'বাংলা অর্থ বা অনুবাদ',query:clipped+' — বাংলা অর্থ বা অনুবাদ দেখান'}
+  {label:subject+' কয়টি আয়াত',query:subject+' কয়টি আয়াত'},
+  {label:subject+'-এর বাংলা অনুবাদ',query:subject+'-এর বাংলা অনুবাদ'},
+  {label:subject+'-এর শব্দ ও ব্যাকরণ বিশ্লেষণ',query:subject+'-এর শব্দ ও ব্যাকরণ বিশ্লেষণ'}
  ];
 }
 function aqrNeedsClarification(q){
