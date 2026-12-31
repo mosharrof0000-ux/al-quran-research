@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "record_id": "AI-RR-S001-FATIHA-001",
-  "version": 2,
+  "version": 3,
   "status": "AI_RESEARCH_PROVISIONAL",
   "created_at": "2026-12-31",
   "language": "ar",
@@ -593,5 +593,320 @@
     "status": "AI_RESEARCH_PROVISIONAL",
     "method": "আরবি মূল পাঠ থেকে বাংলা হরফে AI-উৎপন্ন ধ্বনিগত রূপ",
     "limitations": "বাংলা হরফে আরবি ধ্বনি সম্পূর্ণভাবে প্রকাশ করা যায় না; তাজবিদ/মাখরাজের পূর্ণ বিকল্প নয়।"
-  }
+  },
+  "glossary_version": "arabic-grammar-bn-v1",
+  "arabic_grammar_glossary_bn": [
+    {
+      "term_ar": "جار ومجرور",
+      "pronunciation_bn": "জার ও মাজরুর",
+      "meaning_bn": "অব্যয়/সম্বন্ধসূচক অব্যয় এবং তার কারণে প্রভাবিত পদ; একসঙ্গে বাক্যের অন্য অংশের সঙ্গে সম্পর্ক তৈরি করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "حرف جر",
+      "pronunciation_bn": "হারফে জার",
+      "meaning_bn": "সম্পর্ক বোঝানো অব্যয়; পরের নামবাচক পদের শেষাংশে সাধারণত কাসরা আনে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مجرور",
+      "pronunciation_bn": "মাজরুর",
+      "meaning_bn": "যে নামবাচক পদ অব্যয়ের প্রভাবে বা সম্বন্ধ-গঠনে কাসরা-যুক্ত হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مرفوع",
+      "pronunciation_bn": "মারফূ",
+      "meaning_bn": "যে পদ বাক্যে কর্তা বা বিধেয়ের মতো ভূমিকায় সাধারণত পেশ/দম্মা-যুক্ত হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "منصوب",
+      "pronunciation_bn": "মানসুব",
+      "meaning_bn": "যে পদ কর্ম বা অন্য নির্দিষ্ট ভূমিকায় সাধারণত জবর/ফাতহা-যুক্ত হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مبتدأ",
+      "pronunciation_bn": "মুবতাদা",
+      "meaning_bn": "নামবাচক বাক্যের সূচনাপদ; যার বিষয়ে পরে কিছু বলা হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "خبر",
+      "pronunciation_bn": "খবর",
+      "meaning_bn": "মুবতাদা সম্পর্কে যে তথ্য বা বিধেয় বলা হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "فاعل",
+      "pronunciation_bn": "ফা-ইল",
+      "meaning_bn": "ক্রিয়ার কর্তা; যে কাজটি করে বা যার দ্বারা কাজটি সংঘটিত হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مفعول به",
+      "pronunciation_bn": "মাফউল বিহি",
+      "meaning_bn": "ক্রিয়ার সরাসরি কর্ম; যার ওপর কাজটি সংঘটিত হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مضاف",
+      "pronunciation_bn": "মুদাফ",
+      "meaning_bn": "সম্বন্ধ-গঠনের প্রথম পদ; পরের পদের সঙ্গে মালিকানা বা সম্পর্ক বোঝায়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مضاف إليه",
+      "pronunciation_bn": "মুদাফ ইলাইহি",
+      "meaning_bn": "সম্বন্ধ-গঠনের দ্বিতীয় পদ; সাধারণত মাজরুর হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "إضافة",
+      "pronunciation_bn": "ইদাফা",
+      "meaning_bn": "দুটি নামবাচক পদের সম্বন্ধ-গঠন; প্রথমটি মুদাফ, দ্বিতীয়টি মুদাফ ইলাইহি।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "نعت",
+      "pronunciation_bn": "না'ত",
+      "meaning_bn": "বিশেষণ; কোনো নামবাচক পদের গুণ বা বৈশিষ্ট্য জানায়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "صفة",
+      "pronunciation_bn": "সিফাত",
+      "meaning_bn": "বিশেষণ বা গুণবাচক পদ; আগের কোনো পদকে বর্ণনা করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "بدل",
+      "pronunciation_bn": "বাদাল",
+      "meaning_bn": "আগের পদের পরিবর্তে বা ব্যাখ্যা হিসেবে আসা অনুসারী পদ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "عطف",
+      "pronunciation_bn": "আতফ",
+      "meaning_bn": "সংযোজন; অব্যয় দিয়ে এক পদ বা বাক্যাংশকে অন্যটির সঙ্গে যুক্ত করা।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "معطوف",
+      "pronunciation_bn": "মা'তুফ",
+      "meaning_bn": "সংযোজক অব্যয়ের পরে আসা এবং আগের পদের সঙ্গে যুক্ত পদ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "عطف بيان",
+      "pronunciation_bn": "আতফে বয়ান",
+      "meaning_bn": "আগের পদকে আরও স্পষ্ট করে পরিচয় করিয়ে দেওয়া ব্যাখ্যামূলক অনুসারী পদ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مصدر",
+      "pronunciation_bn": "মাসদার",
+      "meaning_bn": "ক্রিয়ার কাজ বা ঘটনাকে নামরূপে প্রকাশ করা শব্দ; যেমন কাজটির নাম।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "فعل",
+      "pronunciation_bn": "ফি'ল",
+      "meaning_bn": "কাজ বা ঘটনা বোঝানো ক্রিয়াপদ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مضارع",
+      "pronunciation_bn": "মুদারি",
+      "meaning_bn": "বর্তমান বা ভবিষ্যৎ সময়ের ক্রিয়ার রূপ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "أمر",
+      "pronunciation_bn": "আমর",
+      "meaning_bn": "আদেশ বা অনুরোধ বোঝানো ক্রিয়ার রূপ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "اسم",
+      "pronunciation_bn": "ইসম",
+      "meaning_bn": "নামবাচক শব্দ; ব্যক্তি, বস্তু, গুণ বা ধারণা বোঝায়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "اسم علم",
+      "pronunciation_bn": "ইসমে আলাম",
+      "meaning_bn": "নির্দিষ্ট ব্যক্তি, স্থান বা সত্তার বিশেষ নাম।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "اسم موصول",
+      "pronunciation_bn": "ইসমে মাওসুল",
+      "meaning_bn": "সম্পর্কবাচক সর্বনাম; পরের বাক্যাংশের মাধ্যমে যার পরিচয় সম্পূর্ণ হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "صلة الموصول",
+      "pronunciation_bn": "সিলাতুল মাওসুল",
+      "meaning_bn": "সম্পর্কবাচক সর্বনামের পরের ব্যাখ্যামূলক বাক্যাংশ, যা তার পরিচয় সম্পূর্ণ করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "ضمير",
+      "pronunciation_bn": "দমির",
+      "meaning_bn": "সর্বনাম; নামের পরিবর্তে ব্যবহৃত শব্দাংশ বা শব্দ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "ضمير منفصل",
+      "pronunciation_bn": "দমির মুনফাসিল",
+      "meaning_bn": "স্বতন্ত্র সর্বনাম; অন্য শব্দের সঙ্গে যুক্ত না থেকে আলাদা থাকে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "ضمير متصل",
+      "pronunciation_bn": "দমির মুত্তাসিল",
+      "meaning_bn": "সংযুক্ত সর্বনাম; অন্য শব্দের শেষে বা সঙ্গে যুক্ত থাকে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مخاطب",
+      "pronunciation_bn": "মুখাতাব",
+      "meaning_bn": "যাকে সরাসরি সম্বোধন করা হচ্ছে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مبني",
+      "pronunciation_bn": "মাবনি",
+      "meaning_bn": "যে শব্দের শেষের স্বরচিহ্ন বাক্যে অবস্থান বদলালেও সাধারণ নিয়মে বদলায় না।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "إعراب",
+      "pronunciation_bn": "ই'রাব",
+      "meaning_bn": "বাক্যে শব্দের ভূমিকা অনুযায়ী শেষের স্বরচিহ্ন বা অবস্থার পরিবর্তন।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "فتحة",
+      "pronunciation_bn": "ফাতহা",
+      "meaning_bn": "আরবি অক্ষরের ওপরের ছোট জবর-চিহ্ন; সাধারণত 'আ/অ্যা' ধ্বনি নির্দেশ করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "ضمة",
+      "pronunciation_bn": "দম্মা",
+      "meaning_bn": "আরবি অক্ষরের ওপরের পেশ-চিহ্ন; সাধারণত 'উ' ধ্বনি নির্দেশ করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "كسرة",
+      "pronunciation_bn": "কাসরা",
+      "meaning_bn": "আরবি অক্ষরের নিচের জের-চিহ্ন; সাধারণত 'ই' ধ্বনি নির্দেশ করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "ياء",
+      "pronunciation_bn": "ইয়া",
+      "meaning_bn": "আরবি বর্ণ 'ي'; প্রসঙ্গভেদে দীর্ঘ 'ই' ধ্বনি বা ব্যাকরণগত চিহ্ন হতে পারে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "جمع",
+      "pronunciation_bn": "জাম'",
+      "meaning_bn": "বহুবচন; একাধিক ব্যক্তি বা বস্তুকে বোঝানো শব্দরূপ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "جمع مذكر سالم",
+      "pronunciation_bn": "জামউ মুযাক্কার সালিম",
+      "meaning_bn": "পুরুষবাচক নিয়মিত বহুবচন; নির্দিষ্ট অবস্থায় শেষে ওয়াও/নুন বা ইয়া/নুন আসে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "صفة/نعت",
+      "pronunciation_bn": "সিফাত/না'ত",
+      "meaning_bn": "বিশেষণ; আগের নামবাচক পদের গুণ বা বৈশিষ্ট্য জানায়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "بدل/صفة",
+      "pronunciation_bn": "বাদাল/সিফাত",
+      "meaning_bn": "এখানে আগের পদকে ব্যাখ্যা বা বিশেষিত করার সম্ভাব্য দুটি ব্যাকরণগত বিশ্লেষণ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "بدل/عطف بيان",
+      "pronunciation_bn": "বাদাল/আতফে বয়ান",
+      "meaning_bn": "আগের পদকে পুনর্ব্যাখ্যা বা স্পষ্ট করার দুটি কাছাকাছি বিশ্লেষণ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "حصر",
+      "pronunciation_bn": "হাসর",
+      "meaning_bn": "সীমাবদ্ধকরণ; বক্তব্যকে নির্দিষ্ট অর্থে সীমিত বা একান্ত করে প্রকাশ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "حرف",
+      "pronunciation_bn": "হারফ",
+      "meaning_bn": "অব্যয়/সংযোগকারী শব্দ; একা পূর্ণ নাম বা ক্রিয়ার অর্থ দেয় না, অন্য পদের সঙ্গে সম্পর্ক গড়ে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "الـ",
+      "pronunciation_bn": "আলিফ-লাম",
+      "meaning_bn": "আরবি নির্দিষ্টতাসূচক উপসর্গ; কোনো নামকে নির্দিষ্ট করে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "نصب",
+      "pronunciation_bn": "নসব",
+      "meaning_bn": "নামবাচক পদের মানসুব অবস্থা; সাধারণত জবর/ফাতহা দিয়ে প্রকাশ পায়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "صلة",
+      "pronunciation_bn": "সিলা",
+      "meaning_bn": "সংযোগ বা সম্পর্ক স্থাপনকারী অংশ।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "موصول",
+      "pronunciation_bn": "মাওসুল",
+      "meaning_bn": "সম্পর্কবাচক; যার অর্থ পরের বাক্যাংশের সঙ্গে যুক্ত হয়ে সম্পূর্ণ হয়।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "خبر مقدم",
+      "pronunciation_bn": "খবর মুকাদ্দাম",
+      "meaning_bn": "বাক্যে বিধেয়কে স্বাভাবিক ক্রমের আগে আনা হয়েছে।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مفعول به أول",
+      "pronunciation_bn": "মাফউল বিহি আউয়াল",
+      "meaning_bn": "দুই কর্মবিশিষ্ট ক্রিয়ার প্রথম কর্ম।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "مفعول به ثانٍ",
+      "pronunciation_bn": "মাফউল বিহি সানি",
+      "meaning_bn": "দুই কর্মবিশিষ্ট ক্রিয়ার দ্বিতীয় কর্ম।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "استفهام",
+      "pronunciation_bn": "ইস্তিফহাম",
+      "meaning_bn": "প্রশ্নবোধক রূপ বা প্রশ্ন করার ভাষাগত পদ্ধতি।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    },
+    {
+      "term_ar": "نفي",
+      "pronunciation_bn": "নাফি",
+      "meaning_bn": "নাকরণ; কোনো কাজ বা বক্তব্য অস্বীকার করা।",
+      "status": "AI_RESEARCH_PROVISIONAL"
+    }
+  ]
 }
