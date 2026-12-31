@@ -134,6 +134,7 @@ const tests = [
     const { response, body } = await request('/api/v1/status');
     assert.equal(response.status, 200);
     assert.equal(body.api_version, '1.1');
+    assert.equal(body.schema_version, '1.4');
     assert.equal(body.dataset_version, '2026-09-04-fatiha-master-v1');
     assert.equal(body.source, 'data/fatiha-master-v1.json');
     assert.equal(body.storage, 'D1');
