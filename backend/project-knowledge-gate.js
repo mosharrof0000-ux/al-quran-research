@@ -108,7 +108,7 @@ export function extractApprovedEvidenceStrings({research=null,memory=null,messag
   }else if(record&&ANALYSIS_QUERY.test(query)&&provenance.analysis_status==='VERIFIED'){
     collectKeyedStrings(record,values,'',0,key=>provenance.translation_status==='VERIFIED'||!/(?:translation|tarjama|bengali_translation|bn_translation|অনুবাদ|তরজমা)/i.test(key));
   }else if(record&&TEXT_QUERY.test(query)&&provenance.text_status==='VERIFIED'){
-    collectKeyedStrings(record,values,'',0,key=>/(?:arabic_text|surface_form|ayah_id|surah_name|surah_number|ayah_number)/i.test(key));
+    collectKeyedStrings(record,values,'',0,key=>/(?:arabic_text|ayah_id|surah_name|surah_number|ayah_number)/i.test(key));
   }
   if(Array.isArray(memory?.records)){
     for(const item of memory.records.filter(isVerifiedRecord)){
