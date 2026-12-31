@@ -61,8 +61,8 @@ function buildResearchProvenance(data, surah, ayah, aiResearch=null) {
   const tokenIds = Array.isArray(data?.tokens) ? data.tokens.map(t => t?.token_id).filter(Boolean) : [];
   return {
     source_type: 'PROJECT_MASTER_DATASET',
-    source_file: data?.source_file || data?.source?.file || data?.record_source_file || 'UNKNOWN_PROJECT_SOURCE',
-    dataset_version: datasetVersion,
+    source_file: data?.source_file || data?.source?.file || data?.record_source_file || aiResearch?.source_file || 'UNKNOWN_PROJECT_SOURCE',
+    dataset_version: data?.dataset_version || aiResearch?.dataset_version || datasetVersion,
     dataset_status: data?.dataset_status || 'PILOT',
     ayah_id: ayahId,
     record_scope: 'surah=' + surah + ', ayah=' + ayah,
