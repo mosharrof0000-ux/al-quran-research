@@ -120,6 +120,7 @@ assert.equal(wholeEnvelope.ai_research.version, 3, 'whole-surah context must exp
 assert.equal(wholeEnvelope.ai_research.glossary_version, 'arabic-grammar-bn-v1');
 assert.ok(wholeEnvelope.ai_research.arabic_grammar_glossary_bn[0].pronunciation_bn);
 assert.equal(wholeEnvelope.ai_research.ayahs.length, 7);
+assert.ok(wholeEnvelope.ai_research.ayahs.every(item => item.status === 'AI_RESEARCH_PROVISIONAL' && item.version === 3), 'compact ayah records must retain provisional status and common version');
 
 const mixedVersion = await getResearchContext('সূরা ফাতিহার সম্পূর্ণ ভাষাগত গবেষণা', env, async request => {
   const url = new URL(request.url);
