@@ -54,7 +54,6 @@ async function diagnostic(request,env){
 }
 
 
-function normalizeArabicTerm(value){return String(value||'').normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670\\u0640]/g,'').replace(/أ|إ|آ/g,'ا').trim();}
 function normalizeArabicTerm(value){return String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/أ|إ|آ/g,'ا').trim();}
 function bengaliizeResearchText(value){
  return String(value||'')
