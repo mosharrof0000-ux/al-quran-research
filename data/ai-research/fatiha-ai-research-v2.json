@@ -96,7 +96,8 @@
         "দুটি divine epithet-এর অর্থগত সূক্ষ্মতা অনুবাদনির্ভর।"
       ],
       "proposed_pronunciation_bn": "বিসমিল্লাহির রাহমানির রাহীম",
-      "pronunciation_status": "AI_RESEARCH_PROVISIONAL"
+      "pronunciation_status": "AI_RESEARCH_PROVISIONAL",
+      "translation_status": "AI_RESEARCH_PROVISIONAL"
     },
     {
       "ayah_id": "S001-A002",
@@ -167,7 +168,8 @@
         "الْعَالَمِينَ-এর semantic scope অনুবাদে নির্দিষ্ট করে দেওয়া কঠিন।"
       ],
       "proposed_pronunciation_bn": "আলহামদু লিল্লাহি রাব্বিল আলামীন",
-      "pronunciation_status": "AI_RESEARCH_PROVISIONAL"
+      "pronunciation_status": "AI_RESEARCH_PROVISIONAL",
+      "translation_status": "AI_RESEARCH_PROVISIONAL"
     },
     {
       "ayah_id": "S001-A003",
@@ -210,7 +212,8 @@
         "الرَّحْمَٰن ও الرَّحِيم-এর পার্থক্য নিয়ে অনুবাদে ব্যাখ্যাগত বিকল্প থাকে।"
       ],
       "proposed_pronunciation_bn": "আর-রাহমানির রাহীম",
-      "pronunciation_status": "AI_RESEARCH_PROVISIONAL"
+      "pronunciation_status": "AI_RESEARCH_PROVISIONAL",
+      "translation_status": "AI_RESEARCH_PROVISIONAL"
     },
     {
       "ayah_id": "S001-A004",
@@ -267,7 +270,8 @@
         "الدِّين-এর বাংলা প্রতিশব্দে বিচার, প্রতিফল ও হিসাব—বিকল্প রয়েছে।"
       ],
       "proposed_pronunciation_bn": "মালিকি ইয়াওমিদ্দীন",
-      "pronunciation_status": "AI_RESEARCH_PROVISIONAL"
+      "pronunciation_status": "AI_RESEARCH_PROVISIONAL",
+      "translation_status": "AI_RESEARCH_PROVISIONAL"
     },
     {
       "ayah_id": "S001-A005",
@@ -346,7 +350,8 @@
         "عَبَدَ ও اِسْتَعَانَ-এর অর্থপরিসর বাংলা এক শব্দে সীমাবদ্ধ নয়।"
       ],
       "proposed_pronunciation_bn": "ইয়্যাকা না'বুদু ওয়া ইয়্যাকা নাসতা'ঈন",
-      "pronunciation_status": "AI_RESEARCH_PROVISIONAL"
+      "pronunciation_status": "AI_RESEARCH_PROVISIONAL",
+      "translation_status": "AI_RESEARCH_PROVISIONAL"
     },
     {
       "ayah_id": "S001-A006",
@@ -403,7 +408,8 @@
         "اهْدِ ক্রিয়ার অর্থে দিকনির্দেশ, পরিচালনা ও পৌঁছে দেওয়া—একাধিক মাত্রা আছে।"
       ],
       "proposed_pronunciation_bn": "ইহদিনাস সিরাতাল মুস্তাকীম",
-      "pronunciation_status": "AI_RESEARCH_PROVISIONAL"
+      "pronunciation_status": "AI_RESEARCH_PROVISIONAL",
+      "translation_status": "AI_RESEARCH_PROVISIONAL"
     },
     {
       "ayah_id": "S001-A007",
@@ -550,7 +556,8 @@
         "এই আয়াতের অনুবাদে relative clause ও passive participle বাংলায় স্বাভাবিকভাবে সাজাতে বাক্যক্রম পরিবর্তিত হয়েছে।"
       ],
       "proposed_pronunciation_bn": "সিরাতাল্লাযীনা আন'আমতা আলাইহিম, গাইরিল মাগদূবি আলাইহিম ওয়ালাদ্দল্লীন",
-      "pronunciation_status": "AI_RESEARCH_PROVISIONAL"
+      "pronunciation_status": "AI_RESEARCH_PROVISIONAL",
+      "translation_status": "AI_RESEARCH_PROVISIONAL"
     }
   ],
   "overall_uncertainties": [
