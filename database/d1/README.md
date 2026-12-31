@@ -6,7 +6,7 @@ This directory defines the production database target for the Research API.
 
 - Canonical research schema: `database/schema.sql`
 - Existing pilot seed: `database/pilot_fatiha_v0.1.sql`
-- Versioned changes: `migrations/*.sql`
+- Versioned changes: `migrations/001_core_schema.sql` through `migrations/005_master_research_schema_compatibility.sql`
 - Master dataset: `data/fatiha-master-v1.json`
 
 ## Runtime architecture
@@ -18,6 +18,10 @@ Website / Android / PWA
 → normalized research tables
 
 During the transition, the API keeps a read-only GitHub master-dataset fallback when `env.DB` is not configured. This prevents a missing D1 binding from breaking the existing API.
+
+## Master schema compatibility
+
+Migration 005 adds the complete master research table family as an additive D1 superset while preserving the existing Research API schema and IDs. It adds the missing master columns to shared core tables and creates the separate lemma, grammar, syntax, meaning, translation, evidence, claim, analysis, release, metric, extension, sync, and concept structures. No existing table is renamed or dropped, and no third-party Quran content is imported. The root `schema.sql` remains preserved as the master design reference; D1 now implements its table/column requirements alongside the existing API contract.
 
 ## Versioned AI research storage
 
