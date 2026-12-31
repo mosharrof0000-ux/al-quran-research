@@ -129,10 +129,14 @@ jobs:
           node <<'NODE'
           const fs=require('node:fs');
           const x=JSON.parse(fs.readFileSync('/tmp/ai-research.json','utf8'));
-          if(x.answer_format!=="AI_RESEARCH_PROVISIONAL" ||
-             x.knowledge_gate?.reason!=="AI_RESEARCH_ALLOWED_PROVISIONAL" ||
-             !String(x.answer||"").trim() ||
-             x.research_record_proposal?.persisted!==false) {
+          if(x.provider!=="project-ai-research-record" ||
+             x.answer_format!=="AI_RESEARCH_PROVISIONAL" ||
+             x.knowledge_gate?.reason!=="EXACT_STORED_PROJECT_RECORD" ||
+             x.knowledge_gate?.external_fallback!==false ||
+             x.model_answer_blocked!==true ||
+             x.research_context_ref!=="1:2" ||
+             x.research_record?.status!=="AI_RESEARCH_PROVISIONAL" ||
+             !String(x.answer||"").trim()) {
             console.error(JSON.stringify(x,null,2));
             throw new Error("AI_RESEARCH provisional live-chat smoke test failed.");
           }
@@ -150,7 +154,9 @@ jobs:
              x.answer_format!=="AI_RESEARCH_PROVISIONAL" ||
              x.knowledge_gate?.allowed!==true ||
              x.research_context_ref!=="1:6" ||
-             x.research_record_proposal?.persisted!==false ||
+             x.knowledge_gate?.reason!=="EXACT_STORED_PROJECT_RECORD" ||
+             x.knowledge_gate?.external_fallback!==false ||
+             x.model_answer_blocked!==true ||
              !answer.includes("اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ") ||
              !answer.includes("বাংলা উচ্চারণ: ইহদিনাস সিরাতাল মুস্তাকীম") ||
              !answer.includes("কৃত্রিম বুদ্ধিমত্তার বাংলা অনুবাদ-প্রস্তাব:") ||
