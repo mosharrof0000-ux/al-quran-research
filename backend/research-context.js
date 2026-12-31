@@ -126,7 +126,13 @@ export async function getResearchContext(message, env, researchApi = handleResea
           arabicGrammarGlossary = item.arabic_grammar_glossary_bn;
           glossaryVersion = item.glossary_version || null;
         }
-        aiAyahs.push(item);
+        // Each per-ayah API response repeats the entire 71-entry glossary and
+        // dataset metadata. Keep the glossary once at the envelope level so the
+        // complete seven-ayah context remains valid JSON within the context limit.
+        const { arabic_grammar_glossary_bn: _repeatedGlossary, record_id: _recordId,
+          version: _version, source_file: _sourceFile, dataset_version: _datasetVersion,
+          glossary_version: _glossaryVersion, ...compactAyah } = item;
+        aiAyahs.push(compactAyah);
       }
       const aiResearchVersion = Number(aiAyahs[0]?.version);
       if (!Number.isInteger(aiResearchVersion) || aiResearchVersion < 1 ||
@@ -148,7 +154,8 @@ export async function getResearchContext(message, env, researchApi = handleResea
         ai_research_version: aiResearchVersion
       };
       if (!Array.isArray(arabicGrammarGlossary) || !arabicGrammarGlossary.length) return { context: '', ref, reference_detected: true, used: false, provenance: null };
-      const context = JSON.stringify({ provenance, record: data, ai_research: { status: 'AI_RESEARCH_PROVISIONAL', record_id: 'AI-RR-S001-FATIHA-001', version: aiResearchVersion, glossary_version: glossaryVersion, arabic_grammar_glossary_bn: arabicGrammarGlossary, ayahs: aiAyahs } }, null, 2).slice(0, 50000);
+      const context = JSON.stringify({ provenance, record: data, ai_research: { status: 'AI_RESEARCH_PROVISIONAL', record_id: 'AI-RR-S001-FATIHA-001', version: aiResearchVersion, glossary_version: glossaryVersion, arabic_grammar_glossary_bn: arabicGrammarGlossary, ayahs: aiAyahs } }, null, 2);
+      if (context.length > 80000) return { context: '', ref, reference_detected: true, used: false, provenance: null };
       return { context, ref, reference_detected: true, used: true, provenance };
     } catch {
       return { context: '', ref, reference_detected: true, used: false, provenance: null };
