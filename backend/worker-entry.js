@@ -146,6 +146,23 @@ export function renderStoredAiResearchAyah(item, glossary=[]){
  return lines.filter(Boolean).join('\n\n');
 }
 
+export function isPronunciationOnlyRequest(message){
+ const q=String(message||'').normalize('NFKC').toLowerCase();
+ const asksPronunciation=/(?:আরবি|আরবী)\s*(?:উচ্চারণ|পাঠ)|(?:উচ্চারণ|পাঠ)\s*(?:দিন|দাও|চাই|করুন)?|pronunciation|transliteration/i.test(q);
+ const asksOtherTask=/(?:বাংলা\s*(?:অনুবাদ|তরজমা)|অনুবাদ|তরজমা|ধাতু|ব্যাকরণ|শব্দরূপ|রূপতত্ত্ব|প্রতিটি\s*শব্দ|শব্দে\s*শব্দে|ভাষাতাত্ত্বিক|ভাষাগত\s*বিশ্লেষণ|গবেষণা|বিশ্লেষণ|morphology|grammar|root\s+analysis)/i.test(q);
+ return asksPronunciation&&!asksOtherTask;
+}
+export function buildStoredAiPronunciationAnswer(research){
+ try{
+  const envelope=JSON.parse(research?.context||'{}');
+  const ai=envelope?.ai_research;
+  const item=Array.isArray(ai?.ayahs)?ai.ayahs[0]:ai;
+  const arabic=String(item?.arabic_text||'').trim();
+  const pronunciation=String(item?.proposed_pronunciation_bn||'').trim();
+  if(!arabic||!pronunciation||item?.pronunciation_status!=='AI_RESEARCH_PROVISIONAL')return '';
+  return 'আরবি আয়াত: '+arabic+'\n\nবাংলা উচ্চারণ: '+pronunciation+'\n\n*অবস্থা: AI_RESEARCH_PROVISIONAL — প্রাথমিক AI গবেষণা; মানব-যাচাইকৃত নয়।*';
+ }catch{return '';}
+}
 export function isTranslationOnlyRequest(message){
  const q=String(message||'').normalize('NFKC').toLowerCase();
  const asksTranslation=/(?:বাংলা\s*(?:অনুবাদ|তরজমা)|অনুবাদ\s*(?:দিন|দাও|চাই|করুন)?|তরজমা|translate\s+into\s+bengali|bengali\s+translation)/i.test(q);
@@ -366,6 +383,11 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
       const projectResearch=await getResearchContext(projectOnlyMessage,env);
       if(!projectResearch?.used||!projectResearch?.reference_detected){
         return json({answer:'আপনার প্রশ্নের উদ্দেশ্য বুঝেছি, কিন্তু এই প্রশ্নের নির্দিষ্ট প্রকল্প-রেকর্ড শনাক্ত করা যায়নি। সূরা ও আয়াত উল্লেখ করুন। প্রকল্পের ডেটাবেজে তথ্য না থাকলে উত্তর দেওয়া হবে না; বাইরের উৎস বা AI-এর নিজস্ব জ্ঞান ব্যবহার করা হবে না।',mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-database-only',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'PROJECT_RECORD_NOT_RESOLVED',external_fallback:false}},200,origin);
+      }
+      if(isPronunciationOnlyRequest(projectOnlyMessage)){
+        const pronunciationAnswer=buildStoredAiPronunciationAnswer(projectResearch);
+        if(!pronunciationAnswer)return json({answer:'এই আয়াতের সংরক্ষিত বাংলা উচ্চারণ পাওয়া যায়নি। তাই অনুমান করে উচ্চারণ দেওয়া হচ্ছে না।',mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-database-only',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'STORED_PRONUNCIATION_NOT_FOUND',external_fallback:false}},200,origin);
+        return json({answer:pronunciationAnswer,mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-ai-research-record',answer_format:'AI_RESEARCH_PROVISIONAL_PRONUNCIATION_ONLY',knowledge_gate:{allowed:true,reason:'EXACT_STORED_PRONUNCIATION_ONLY',external_fallback:false,evidence_refs:[projectResearch.provenance?.source_file||'project-database',projectResearch.provenance?.ai_research_record_id].filter(Boolean)},research_context_used:true,research_context_ref:projectResearch.ref?String(projectResearch.ref[0])+':'+String(projectResearch.ref[1]):null,research_provenance:projectResearch.provenance,research_record:{record_id:projectResearch.provenance?.ai_research_record_id,status:'AI_RESEARCH_PROVISIONAL'}},200,origin);
       }
       if(isTranslationOnlyRequest(projectOnlyMessage)){
         const translationAnswer=buildStoredAiTranslationAnswer(projectResearch);
