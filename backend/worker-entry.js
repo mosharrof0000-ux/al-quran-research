@@ -13,7 +13,7 @@ import { buildResearchRecordProposal } from './research-record-gate.js';
 import { handlePrivateResearch } from './private-research.js';
 import { classifyResearchQuery } from './research-intelligence-router.js';
 import { formatResearchContextReference, getResearchContext } from './research-context.js';
-import { evaluateProjectKnowledgeGate, projectKnowledgeRefusal, extractApprovedEvidenceStrings, validateQuotedAnswer, projectGovernanceAnswer } from './project-knowledge-gate.js';
+import { evaluateProjectKnowledgeGate, projectKnowledgeRefusal, extractApprovedEvidenceStrings, validateQuotedAnswer, validateGroundedAnswer, approvedMemoryRecordsForMessage, projectGovernanceAnswer } from './project-knowledge-gate.js';
 
 const ALLOWED_ORIGINS=['https://mosharrof0000-ux.github.io'];
 function corsHeaders(origin){return {'Access-Control-Allow-Origin':ALLOWED_ORIGINS.includes(origin)?origin:ALLOWED_ORIGINS[0],'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization','Content-Type':'application/json; charset=utf-8','Vary':'Origin'};}
@@ -21,19 +21,9 @@ function json(data,status,origin){return new Response(JSON.stringify(data),{stat
 
 async function readerProxy(request,env){
  const url=new URL(request.url);const origin=request.headers.get('Origin')||'';
- const m=url.pathname.match(/^\/reader\/(translation|pronunciation)\/(\d+)$/);
- const p=url.pathname==='/reader/pronunciation'?['pronunciation',null]:m?m.slice(1):null;
- if(!p)return null;
+ if(!url.pathname.startsWith('/reader/'))return null;
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:corsHeaders(origin)});
- if(request.method!=='GET')return json({ok:false,error:'শুধু GET অনুরোধ গ্রহণ করা হয়।'},405,origin);
- const n=p[1] ? Number(p[1]) : 0;if(p[0]==='translation'&&(n<1||n>114))return json({ok:false,error:'Invalid surah'},400,origin);
- try{
-  const target=p[0]==='translation'
-   ? 'https://quranenc.com/api/v1/translation/sura/bengali_zakaria/'+n
-   : 'https://datasets-server.huggingface.co/rows?dataset=anisafifi%2Fmultilingual-quran&config=default&split=all&offset='+encodeURIComponent(url.searchParams.get('offset')||'0')+'&length='+encodeURIComponent(url.searchParams.get('length')||'100');
-  const r=await fetch(target,{headers:{'Accept':'application/json'}});const body=await r.text();
-  return new Response(body,{status:r.status,headers:{...corsHeaders(origin),'Cache-Control':'public, max-age=300'}});
- }catch(e){return json({ok:false,error:'READER_SOURCE_FETCH_FAILED',detail:String(e?.message||e).slice(0,300)},502,origin)}
+ return json({ok:false,error:'READER_EXTERNAL_SOURCES_DISABLED',message:'বাইরের কুরআন ডেটা-উৎস বন্ধ। কেবল প্রকল্পে সংরক্ষিত তথ্য ব্যবহার করা হবে।',provider:'project-database-only'},410,origin);
 }
 
 async function diagnostic(request,env){
@@ -175,11 +165,7 @@ async function directGemini(request,env,origin){
  let projectContext='';
  try{projectContext=await loadProjectContext();}catch{projectContext='';}
  const loadedMemory=await loadResearchMemory(message);
- const approvedMemoryRecords=(loadedMemory.records||[]).filter(record=>
-   record?.status==='VERIFIED'&&Array.isArray(record.findings)&&record.findings.length>0&&
-   record.findings.every(item=>item?.status==='VERIFIED'&&typeof item.text==='string'&&item.text.trim())&&
-   Array.isArray(record.source_refs)&&record.source_refs.length>0
- );
+ const approvedMemoryRecords=approvedMemoryRecordsForMessage(loadedMemory.records||[],message,research.reference_detected?research.ref:null);
  const memory={...loadedMemory,records:approvedMemoryRecords,used:approvedMemoryRecords.length>0,
    context:approvedMemoryRecords.length?JSON.stringify({memory_type:'APPROVED_READ_ONLY_RESEARCH_MEMORY',records:approvedMemoryRecords},null,2).slice(0,16000):''};
  const brain=buildBrainPrompt(message,research.context);
