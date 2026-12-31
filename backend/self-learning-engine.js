@@ -82,7 +82,7 @@ export function evaluateStoredResearchOutcome({
 export async function recordLearningObservation(env, {
   intent, scope = 'SURAH', datasetVersion = null, questions = [], evaluation
 } = {}) {
-  if (!env?.DB || !evaluation?.passed || !/^[A-Z_]{2,40}$/.test(String(intent || ''))) {
+  if (!env?.DB || !evaluation || !/^[A-Z_]{2,40}$/.test(String(intent || ''))) {
     return { persisted: false, reason: 'D1_OR_VALIDATED_OBSERVATION_UNAVAILABLE' };
   }
   const now = new Date().toISOString();
@@ -91,9 +91,9 @@ export async function recordLearningObservation(env, {
     await env.DB.prepare(`INSERT INTO ai_learning_pattern
       (pattern_key,intent,scope,success_count,failure_count,suggested_questions_json,
        source_dataset_version,engine_version,first_seen_at,last_seen_at,status)
-      VALUES(?,?,?,1,0,?,?,?, ?,?,'OBSERVED')
+      VALUES(?,?,?,?,?,?,?,?,?,?,'OBSERVED')
       ON CONFLICT(pattern_key) DO UPDATE SET
-        success_count=ai_learning_pattern.success_count+1,
+        success_count=ai_learning_pattern.success_count+excluded.success_count,\n        failure_count=ai_learning_pattern.failure_count+excluded.failure_count,
         suggested_questions_json=excluded.suggested_questions_json,
         source_dataset_version=excluded.source_dataset_version,
         engine_version=excluded.engine_version,last_seen_at=excluded.last_seen_at`)
