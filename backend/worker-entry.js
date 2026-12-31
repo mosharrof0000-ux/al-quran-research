@@ -112,9 +112,9 @@ export function renderStoredAiResearchAyah(item, glossary=[]){
  const lines=[
   '### আয়াত '+(item.ayah_number||''),
   '**'+cell(item.arabic_text)+'**',
-  '**বাংলা উচ্চারণ:** '+cell(item.proposed_pronunciation_bn),
-  '**কৃত্রিম বুদ্ধিমত্তার বাংলা অনুবাদ-প্রস্তাব:** '+cell(item.proposed_translation_bn),
-  item.sentence_analysis_bn?'**বাক্যগঠন:** '+cell(bengaliizeResearchText(item.sentence_analysis_bn)):'',
+  'বাংলা উচ্চারণ: '+cell(item.proposed_pronunciation_bn),
+  'কৃত্রিম বুদ্ধিমত্তার বাংলা অনুবাদ-প্রস্তাব: '+cell(item.proposed_translation_bn),
+  item.sentence_analysis_bn?'#### বাক্যগঠন ও সামগ্রিক ব্যাকরণ\n'+table(['বিষয়','ব্যাখ্যা'],[['বাক্যগঠন',bengaliizeResearchText(item.sentence_analysis_bn)]]):'',
   '#### ১. শব্দ ও অর্থের তালিকা',
   table(['আরবি শব্দ','বাংলা উচ্চারণ','বাংলা অর্থ'],item.tokens.map(token=>[
    token.arabic,token.pronunciation_bn||'প্রকল্পের ডেটায় নেই',token.gloss_bn||'অর্থ উল্লেখ নেই'
