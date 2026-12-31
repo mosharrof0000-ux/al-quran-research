@@ -161,7 +161,7 @@ async function shareAiMessage(text){
 function setBusy(busy){document.getElementById('sendBtn').disabled=busy;document.getElementById('sendBtn').textContent=busy?'…':'↑'}
 
 function aqrBuildIntentChoices(raw){
- const clean=raw.replace(/\\s+/g,' ').trim();
+ const clean=raw.replace(/\s+/g,' ').trim();
  const clipped=clean.length>150?clean.slice(0,147)+'…':clean;
  const isQuran=/(কুরআন|কোরআন|সূরা|সুরা|আয়াত|আয়াত|আরবি|qur['’]?an|surah|ayat|verse|আরবি শব্দ)/i.test(clean);
  if(!isQuran)return [
@@ -178,8 +178,8 @@ function aqrBuildIntentChoices(raw){
 function aqrNeedsClarification(q){
  const isQuran=/(কুরআন|কোরআন|সূরা|সুরা|আয়াত|আয়াত|আরবি|qur['’]?an|surah|ayat|verse|আরবি শব্দ)/i.test(q);
  const vague=/(এটা|ওটা|এইটা|ওইটা|এটির|ওটির|এটার|ওটার|সেটা|ওই বিষয়ে|এই বিষয়ে|ওখানে|এখানে)/i.test(q);
- if(!isQuran)return vague||q.trim().split(/\\s+/).length<3;
- const hasTarget=/(সূরা|সুরা|surah)\\s*[\\p{L}\\p{M}0-9০-৯-]+/iu.test(q)||/(\\d+|[০-৯]+)\\s*(নম্বর|নং|নাম্বার|:|নম্বরের)?\\s*(আয়াত|আয়াত|ayat|verse)/i.test(q)||/\\b[1-9]\\s*:\\s*[1-9]/.test(q);
+ if(!isQuran)return vague||q.trim().split(/\s+/).length<3;
+ const hasTarget=/(সূরা|সুরা|surah)\s*[\p{L}\p{M}0-9০-৯-]+/iu.test(q)||/(\d+|[০-৯]+)\s*(নম্বর|নং|নাম্বার|:|নম্বরের)?\s*(আয়াত|আয়াত|ayat|verse)/i.test(q)||/\b[1-9]\s*:\s*[1-9]/.test(q);
  const hasTask=/(বিশ্লেষণ|ব্যাকরণ|ধাতু|শব্দরূপ|অনুবাদ|অর্থ|উচ্চারণ|দেখান|বলুন|তুলনা|গবেষণা|খুঁজুন|পড়ুন|পড়ুন|শুনান|প্রতিটি শব্দ|শব্দে শব্দে|meaning|translation|grammar|analysis)/i.test(q);
  return !(hasTarget&&hasTask);
 }
@@ -211,9 +211,9 @@ const prompt=document.getElementById('prompt');const raw=prompt.value.trim();con
 if(!selectedQuery&&aqrNeedsClarification(q)){aqrShowIntentChoices(q);toast('আপনার কথার সঠিক অর্থ নির্বাচন করুন');return}
 const intentPanel=document.getElementById('aqrIntentChoices');if(intentPanel){intentPanel.hidden=true;intentPanel.innerHTML=''}
 sessionStorage.setItem('aqr:lastQuestion',q);document.getElementById('welcome').style.display='none';addMessage(selectedQuery?'আপনার নির্বাচিত ব্যাখ্যা: '+q:q,'user');const readerJump=parseReaderJump(q);prompt.value='';if(readerJump)openReaderAt(readerJump.sura,readerJump.ayah,readerJump.source);setBusy(true);const pending=addMessage('উত্তর তৈরি হচ্ছে…','ai pending');try{const response=await fetch(CHAT_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q+'\\n\\n[UI নির্দেশনা: এই উত্তরের শেষে একটি UI আইকন নির্বাচন করুন এবং শুধু এই ফরম্যাটে দিন: [[AQR_ICON:quran]] বা [[AQR_ICON:ayah]] বা [[AQR_ICON:research]] বা [[AQR_ICON:analysis]] বা [[AQR_ICON:translation]] বা [[AQR_ICON:tafsir]] বা [[AQR_ICON:document]] বা [[AQR_ICON:info]] বা [[AQR_ICON:verified]]. এই ট্যাগটি উত্তরটির শেষে রাখুন; অন্য কোনো আইকন লাইব্রেরি ব্যবহার করবেন না।]',mode:'general'})});let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.error||'AI সংযোগে সমস্যা হয়েছে।');const rawAnswer=String(data.answer||'AI কোনো উত্তর দেয়নি。');
-const iconMatch=rawAnswer.match(/\\[\\[AQR_ICON:(quran|ayah|research|analysis|translation|tafsir|document|info|verified|success|user|settings|bookmark|reference|warning)\\]\\]/i);
+const iconMatch=rawAnswer.match(/\[\[AQR_ICON:(quran|ayah|research|analysis|translation|tafsir|document|info|verified|success|user|settings|bookmark|reference|warning)\]\]/i);
 const selectedIcon=iconMatch?iconMatch[1].toLowerCase():iconNameFromQuestion(q);
-const cleanAnswer=rawAnswer.replace(/\\[\\[AQR_ICON:[^\\]]+\\]\\]/gi,'').trim();
+const cleanAnswer=rawAnswer.replace(/\[\[AQR_ICON:[^\]]+\]\]/gi,'').trim();
 await streamAiResponse(pending.querySelector('.message-body'),cleanAnswer);
 renderAiIcon(pending.querySelector('.message-body'),selectedIcon);pending.dataset.icon=selectedIcon;if(data.provider)pending.dataset.provider=data.provider;if(pending.__actions)pending.__actions.hidden=false}catch(error){pending.querySelector('.message-body').textContent='দুঃখিত, AI সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।';if(pending.__actions)pending.__actions.hidden=false;toast(String(error.message||error))}finally{pending.classList.remove('pending');setBusy(false)}}
 
