@@ -34,10 +34,27 @@ function mockDb({ missingAyah = false, failStatus = false } = {}) {
         async first() {
           if (sql.includes('FROM dataset_release')) {
             if (failStatus) throw new Error('mock D1 unavailable');
-            return { dataset_version: 'fatiha-master-v1', schema_version: '1.0', status: 'PILOT', source_file: 'data/fatiha-master-v1.json' };
+            return { dataset_version: '2026-09-04-fatiha-master-v1', schema_version: '1.4', status: 'PILOT', source_file: 'data/fatiha-master-v1.json' };
           }
           if (sql.includes('FROM api_schema_version')) {
-            return { api_version: '1.1', schema_version: '1.0', status: 'ACTIVE' };
+            return { api_version: '1.1', schema_version: '1.4', status: 'ACTIVE' };
+          }
+          if (sql.includes('COUNT(*) AS count FROM master_dataset')) {
+            return { count: 1 };
+          }
+          if (sql.includes('FROM master_dataset')) {
+            return { dataset_version: '2026-09-04-fatiha-master-v1', dataset_json: JSON.stringify({
+              dataset_version: '2026-09-04-fatiha-master-v1',
+              status: 'PILOT',
+              surah: { surah_id: 'S001', surah_number: 1, name_ar: 'الفاتحة', name_bn: 'সূরা আল-ফাতিহা', ayah_count: 7 },
+              ayahs: [{
+                ayah_id: 'S001-A001',
+                ayah_number: 1,
+                arabic_text: VERIFIED_ARABIC,
+                text_status: 'VERIFIED',
+                analysis_status: 'ANALYSIS_PENDING'
+              }]
+            }) };
           }
           if (sql.includes('COUNT(*) AS count FROM ai_research_dataset')) {
             return { count: 1 };
@@ -122,6 +139,7 @@ const tests = [
     assert.equal(body.source, 'data/fatiha-master-v1.json');
     assert.equal(body.storage, 'D1');
     assert.equal(body.ai_research_records, 1);
+    assert.equal(body.master_dataset_records, 1);
   }],
   ['D1 surah list reconciles each Arabic row against the canonical master dataset', async () => {
     const { response, body } = await request('/api/v1/surah/1');
