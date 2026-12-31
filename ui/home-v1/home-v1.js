@@ -3,15 +3,6 @@
   var CORE = 'https://cdn.jsdelivr.net/gh/mosharrof0000-ux/al-quran-research@272a7d0d285d5942ca83ccd0a1751bc7a2921d7e/ui/home-v1/home-v1.js';
   function patch(code) {
     code = code.replace(
-      'async function sendQuestion(){',
-      "async function aqrFetchWithRetry(url,options){let lastError;for(let attempt=0;attempt<2;attempt++){try{return await fetch(url,options)}catch(error){lastError=error;if(attempt===0)await new Promise(resolve=>setTimeout(resolve,700));}}throw lastError||new Error('AI Worker-এ সংযোগ করা যায়নি।')}\nasync function sendQuestion(){"
-    );
-    code = code.replace('await fetch(CHAT_ENDPOINT,{', 'await aqrFetchWithRetry(CHAT_ENDPOINT,{');
-    code = code.replace(
-      "pending.querySelector('.message-body').textContent='দুঃখিত, AI সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।';",
-      "pending.querySelector('.message-body').textContent='দুঃখিত, AI সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন। ('+String(error?.message||error).slice(0,220)+')';"
-    );
-    code = code.replace(
       /if\(type\.includes\('user'\)\)\{\s*const targetTop=Math\.max\(0,el\.offsetTop-78\);\s*box\.scrollTop=targetTop;\s*\}else\{\s*box\.scrollTop=box\.scrollHeight;\s*\}\s*return el\s*\}/,
       "if(box){box.classList.add('has-messages');var nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<120;if(type.includes('user')||nearBottom||type.includes('pending')){requestAnimationFrame(function(){box.scrollTop=box.scrollHeight;});}return el}}"
     );
