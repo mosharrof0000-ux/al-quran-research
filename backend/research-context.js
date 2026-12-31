@@ -14,7 +14,7 @@ export function parseAyahReference(message) {
     .replace(/[–—]/g, '-')
     .replace(/\s+/g, ' ');
 
-  const numeric = text.match(/(?:সূরা|সুরা)\s*(\d{1,3})\s*[:/.-]\s*(\d{1,3})/i);
+  const numeric = text.match(/(?:সূরা|সুরা)\\s*(\\d{1,3})\\s*(?:[:/.-]\\s*|(?:এর\\s*)?(?:আয়াত|আয়াত|ayat|verse)\\s*(?:নম্বর|নং|নাম্বার)?\\s*)(\\d{1,3})/i);
   if (numeric) {
     const ref = [Number(numeric[1]), Number(numeric[2])];
     return { ref: isValidAyahReference(ref) ? ref : null, detected: true };
