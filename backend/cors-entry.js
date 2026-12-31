@@ -31,6 +31,23 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
 
+    // Keep the bare Qur'an keyword router at the actual Wrangler entrypoint too.
+    // This prevents older/alternate chat routing from falling through to the evidence refusal.
+    if (request.method === 'POST') {
+      let body = null;
+      try { body = await request.clone().json(); } catch {}
+      const message = String(body?.message || '').trim().toLowerCase()
+        .replace(/[’‘]/g, "'").replace(/^[\\p{P}\\p{S}\\s]+|[\\p{P}\\p{S}\\s]+$/gu, '').replace(/\\s+/g, ' ');
+      if (/^(?:quran|qur'an|al quran|al-quran|কুরআন|আল কুরআন|আল-কুরআন)$/.test(message)) {
+        return withCors(new Response(JSON.stringify({
+          answer: 'কুরআন বিষয়ে ভাষাভিত্তিক গবেষণা করতে প্রস্তুত। কোন সূরা ও আয়াত নিয়ে কাজ করব? উদাহরণ: “সূরা ফাতিহা ১:২-এর শব্দ, ধাতু, রূপতত্ত্ব ও ব্যাকরণ বিশ্লেষণ করুন।”',
+          mode: String(body?.mode || 'general'), language: 'bn',
+          provider: 'research-request-router', next_step: 'SPECIFY_SURAH_AND_AYAH',
+          model_answer_blocked: false
+        }), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } }), origin);
+      }
+    }
+
     try {
       const response = await entry.fetch(request, env, ctx);
       return withCors(response, origin);
