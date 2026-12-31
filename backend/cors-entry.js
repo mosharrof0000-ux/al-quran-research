@@ -31,27 +31,38 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
 
-    // Keep the bare Qur'an keyword router at the actual Wrangler entrypoint too.
-    // This prevents older/alternate chat routing from falling through to the evidence refusal.
+    // Normalize the optional project label before the knowledge gate.
+    // The frontend may prepend "quran" to the actual Bengali question.
+    let forwardedRequest = request;
     if (request.method === 'POST') {
       let body = null;
       try { body = await request.clone().json(); } catch {}
-      const rawMessage = String(body?.message || '').toLowerCase().replace(/[’‘]/g, "'");
-      const message = rawMessage.normalize('NFKC').replace(/[\s\p{P}\p{S}\u200b-\u200f\ufeff]+/gu, '');
-      // Accept the standalone Qur'an keyword even when the browser inserts
-      // invisible separators, punctuation, or formatting around the text.
-      if (/^(?:quran|qur'an|alquran|কুরআন|আলকুরআন)$/.test(message)) {
-        return withCors(new Response(JSON.stringify({
-          answer: 'কুরআন বিষয়ে ভাষাভিত্তিক গবেষণা করতে প্রস্তুত। কোন সূরা ও আয়াত নিয়ে কাজ করব? উদাহরণ: “সূরা ফাতিহা ১:২-এর শব্দ, ধাতু, রূপতত্ত্ব ও ব্যাকরণ বিশ্লেষণ করুন।”',
-          mode: String(body?.mode || 'general'), language: 'bn',
-          provider: 'research-request-router', next_step: 'SPECIFY_SURAH_AND_AYAH',
-          model_answer_blocked: false
-        }), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } }), origin);
+      if (body && typeof body.message === 'string') {
+        const original = body.message.normalize('NFKC').trim();
+        const prefix = /^(?:qur['’]an|quran|al[-\\s]?quran|কুরআন|আল[-\\s]?কুরআন)(?=$|[\\s:：\\-–—|]|[\\u0980-\\u09ff\\u0600-\\u06ff])(?:[\\s:：\\-–—|]*)/i;
+        const match = original.match(prefix);
+        if (match) {
+          const remainder = original.slice(match[0].length).trim();
+          if (!remainder) {
+            return withCors(new Response(JSON.stringify({
+              answer: 'কুরআন বিষয়ে ভাষাভিত্তিক গবেষণা করতে প্রস্তুত। কোন সূরা ও আয়াত নিয়ে কাজ করব? উদাহরণ: “সূরা ফাতিহা ১:২-এর শব্দ, ধাতু, রূপতত্ত্ব ও ব্যাকরণ বিশ্লেষণ করুন।”',
+              mode: String(body.mode || 'general'), language: 'bn',
+              provider: 'research-request-router', next_step: 'SPECIFY_SURAH_AND_AYAH',
+              model_answer_blocked: false
+            }), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } }), origin);
+          }
+          const headers = new Headers(request.headers);
+          headers.delete('content-length');
+          forwardedRequest = new Request(request.url, {
+            method: 'POST', headers,
+            body: JSON.stringify({ ...body, message: remainder })
+          });
+        }
       }
     }
 
     try {
-      const response = await entry.fetch(request, env, ctx);
+      const response = await entry.fetch(forwardedRequest, env, ctx);
       return withCors(response, origin);
     } catch (error) {
       return new Response(JSON.stringify({
