@@ -41,12 +41,13 @@ assert.equal(analyzeStoredSurahAyahCount({...surah, ayahs: surah.ayahs.slice(0,1
 
 const tokens = analyzeStoredSurahWordTokens([
   { ayah_number: 1, status: 'AI_RESEARCH_PROVISIONAL', arabic_text: 'الرَّحْمَٰنِ الرَّحِيمِ',
-    tokens: [{position:1,arabic:'الرَّحْمَٰنِ'},{position:2,arabic:'الرَّحِيمِ'}] },
+    tokens: [{position:1,arabic:'الرَّحْمَٰنِ',lemma:'رَحْمَٰن'},{position:2,arabic:'الرَّحِيمِ',lemma:'رَحِيم'}] },
   { ayah_number: 2, status: 'AI_RESEARCH_PROVISIONAL', arabic_text: 'الرَّحْمَٰنِ',
-    tokens: [{position:1,arabic:'الرَّحْمَٰنِ'}] }
+    tokens: [{position:1,arabic:'الرَّحْمَٰنِ',lemma:'رَحْمَٰن'}] }
 ]);
 assert.equal(tokens.ok, true);
 const concordance = buildStoredWordConcordance(tokens);
 assert.equal(concordance.groups.length, 1);
 assert.equal(concordance.groups[0].occurrences.length, 2);
+assert.equal(concordance.lemma_groups.length, 1);
 console.log('PASS: Bengali question intents and database-only ayah/letter/token analytics.');
