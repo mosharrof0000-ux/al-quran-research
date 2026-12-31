@@ -151,6 +151,23 @@ function isFullFatihaReadingRequest(message){
  return /(?:পাঠ|দিন|দাও|দেখান|দেখাও|সম্পূর্ণ|পুরো|সাতটি|৭|7|সব\s*আয়াত|আয়াতগুলো)/.test(text);
 }
 async function storedFatihaReaderResponse(message,mode,origin,env){
+ // Explicit whole-surah research must use the versioned AI research records,
+ // including per-word analysis and the Bengali Arabic-grammar glossary.
+ const asksForResearch=/(?:গবেষণা|বিশ্লেষণ|শব্দভিত্তিক|শব্দের\s*(?:গঠন|বিশ্লেষণ)|ধাতু|ব্যাকরণ|রূপতত্ত্ব|ভাষাতাত্ত্বিক|ভাষাগত)/i.test(String(message||''));
+ if(asksForResearch){
+  const research=await getResearchContext(message,env);
+  if(!research?.used||!research.reference_detected||research.ref?.[0]!==1||research.ref?.[1]!==0||
+     research.provenance?.text_status!=='VERIFIED'||
+     research.provenance?.ai_research_status!=='AI_RESEARCH_PROVISIONAL'){
+   return json({answer:'সূরা ফাতিহার পূর্ণ ভাষাগত গবেষণার জন্য প্রকল্পের নিজস্ব ডাটাবেজ থেকে সাতটি আয়াত ও সংশ্লিষ্ট AI গবেষণা-রেকর্ড একসঙ্গে মেলানো যায়নি। তাই অসম্পূর্ণ বা বাইরের তথ্য দিয়ে উত্তর তৈরি করা হয়নি।',mode,language:'bn',provider:'project-ai-research-record',model_answer_blocked:true,answer_format:'AI_RESEARCH_PROVISIONAL',knowledge_gate:{allowed:false,reason:'INCOMPLETE_WHOLE_SURAH_AI_RESEARCH',external_fallback:false}},200,origin);
+  }
+  const answer=buildStoredAiResearchAnswer(research);
+  if(!answer){
+   return json({answer:'ডাটাবেজে গবেষণার রেকর্ড পাওয়া গেলেও প্রতিটি শব্দের বাংলা উচ্চারণ ও ব্যাকরণ-পরিভাষার বাংলা সহায়িকাসহ সম্পূর্ণ উত্তর তৈরি করা যায়নি। তাই অসম্পূর্ণ গবেষণা দেখানো হয়নি।',mode,language:'bn',provider:'project-ai-research-record',model_answer_blocked:true,answer_format:'AI_RESEARCH_PROVISIONAL',knowledge_gate:{allowed:false,reason:'STORED_AI_RESEARCH_RENDER_FAILED',external_fallback:false}},200,origin);
+  }
+  let envelope={};try{envelope=JSON.parse(research.context||'{}')}catch{}
+  return json({answer,mode,language:'bn',provider:'project-ai-research-record',answer_format:'AI_RESEARCH_PROVISIONAL',knowledge_gate:{allowed:true,reason:'AI_RESEARCH_ALLOWED_PROVISIONAL',external_fallback:false,evidence_refs:[research.provenance.source_file||'data/fatiha-master-v1.json',research.provenance.ai_research_record_id]},research_context_used:true,research_reference_detected:true,research_context_ref:formatResearchContextReference(research.ref),research_provenance:research.provenance,research_record:{record_id:envelope.ai_research?.record_id||research.provenance.ai_research_record_id,version:envelope.ai_research?.version||research.provenance.ai_research_version,status:'AI_RESEARCH_PROVISIONAL',glossary_version:envelope.ai_research?.glossary_version||null},research_record_proposal:{record_type:'AI_RESEARCH',status:'AI_RESEARCH_PROVISIONAL',persisted:false,record_id:research.provenance.ai_research_record_id,source_file:research.provenance.ai_research_source_file||'data/ai-research/fatiha-ai-research-v2.json'}},200,origin);
+ }
  let data=null;
  try{
   const response=await handleResearchApi(new Request('https://research.local/api/v1/surah/1',{method:'GET'}),env);
