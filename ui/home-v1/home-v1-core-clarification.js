@@ -137,13 +137,15 @@ function addMessage(text,type){
  }
  return el
 }
-async function streamAiResponse(body,text){
+async function streamAiResponse(body,text,signal){
  const raw=String(text||'');body.innerHTML='';let partial='';
  for(const token of raw.split(/(\s+)/)){
+   if(signal?.aborted)throw new DOMException('Aborted','AbortError');
    partial+=token;body.innerHTML=markdownToSafeHtml(partial);
    const cursor=document.createElement('span');cursor.className='ai-stream-cursor';cursor.textContent='▋';body.appendChild(cursor);
    boxScrollForStreaming(body);await new Promise(r=>setTimeout(r,/\s+/.test(token)?28:24));
  }
+ if(signal?.aborted)throw new DOMException('Aborted','AbortError');
  body.innerHTML=markdownToSafeHtml(raw);
 }
 function boxScrollForStreaming(body){const box=document.getElementById('messages');if(box)box.scrollTop=box.scrollHeight}
@@ -158,7 +160,9 @@ async function shareAiMessage(text){
  if(navigator.share){try{await navigator.share({title:'আল-কুরআন রিসার্চ',text});return}catch(e){if(e?.name==='AbortError')return}}
  await copyAiMessage(text);toast('শেয়ার সুবিধা না থাকায় উত্তরটি কপি করা হয়েছে')
 }
-function setBusy(busy){document.getElementById('sendBtn').disabled=busy;document.getElementById('sendBtn').textContent=busy?'…':'↑'}
+let activeChatController=null;
+function stopCurrentQuestion(){if(activeChatController&&!activeChatController.signal.aborted){activeChatController.abort();toast('উত্তর তৈরি থামানো হচ্ছে…')}}
+function setBusy(busy){const b=document.getElementById('sendBtn');b.disabled=false;b.textContent=busy?'■':'↑';b.title=busy?'উত্তর থামান':'পাঠান';b.setAttribute('aria-label',busy?'উত্তর থামান':'পাঠান');b.onclick=busy?stopCurrentQuestion:sendQuestion}
 
 function aqrBuildIntentChoices(raw){
  const clean=raw.replace(/\s+/g,' ').trim();
@@ -210,12 +214,12 @@ async function sendQuestion(selectedQuery){
 const prompt=document.getElementById('prompt');const raw=prompt.value.trim();const chosen=typeof selectedQuery==='string'?selectedQuery.trim():'';const q=chosen||raw;if(!q){toast('প্রশ্ন লিখুন বা বলুন');return}
 if(!chosen&&aqrNeedsClarification(q)){aqrShowIntentChoices(q);toast('আপনার কথার সঠিক অর্থ নির্বাচন করুন');return}
 const intentPanel=document.getElementById('aqrIntentChoices');if(intentPanel){intentPanel.hidden=true;intentPanel.innerHTML=''}
-sessionStorage.setItem('aqr:lastQuestion',q);document.getElementById('welcome').style.display='none';addMessage(chosen?'আপনার নির্বাচিত ব্যাখ্যা: '+q:q,'user');const readerJump=parseReaderJump(q);prompt.value='';if(readerJump)openReaderAt(readerJump.sura,readerJump.ayah,readerJump.source);setBusy(true);const pending=addMessage('উত্তর তৈরি হচ্ছে…','ai pending');try{const response=await fetch(CHAT_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q+'\\n\\n[UI নির্দেশনা: এই উত্তরের শেষে একটি UI আইকন নির্বাচন করুন এবং শুধু এই ফরম্যাটে দিন: [[AQR_ICON:quran]] বা [[AQR_ICON:ayah]] বা [[AQR_ICON:research]] বা [[AQR_ICON:analysis]] বা [[AQR_ICON:translation]] বা [[AQR_ICON:tafsir]] বা [[AQR_ICON:document]] বা [[AQR_ICON:info]] বা [[AQR_ICON:verified]]. এই ট্যাগটি উত্তরটির শেষে রাখুন; অন্য কোনো আইকন লাইব্রেরি ব্যবহার করবেন না।]',mode:'general'})});let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.error||'AI সংযোগে সমস্যা হয়েছে।');const rawAnswer=String(data.answer||'AI কোনো উত্তর দেয়নি。');
+sessionStorage.setItem('aqr:lastQuestion',q);document.getElementById('welcome').style.display='none';addMessage(chosen?'আপনার নির্বাচিত ব্যাখ্যা: '+q:q,'user');const readerJump=parseReaderJump(q);prompt.value='';if(readerJump)openReaderAt(readerJump.sura,readerJump.ayah,readerJump.source);setBusy(true);const pending=addMessage('উত্তর তৈরি হচ্ছে…','ai pending');activeChatController=new AbortController();const requestController=activeChatController;try{const response=await fetch(CHAT_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},signal:requestController.signal,body:JSON.stringify({message:q+'\\n\\n[UI নির্দেশনা: এই উত্তরের শেষে একটি UI আইকন নির্বাচন করুন এবং শুধু এই ফরম্যাটে দিন: [[AQR_ICON:quran]] বা [[AQR_ICON:ayah]] বা [[AQR_ICON:research]] বা [[AQR_ICON:analysis]] বা [[AQR_ICON:translation]] বা [[AQR_ICON:tafsir]] বা [[AQR_ICON:document]] বা [[AQR_ICON:info]] বা [[AQR_ICON:verified]]. এই ট্যাগটি উত্তরটির শেষে রাখুন; অন্য কোনো আইকন লাইব্রেরি ব্যবহার করবেন না।]',mode:'general'})});let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.error||'AI সংযোগে সমস্যা হয়েছে।');const rawAnswer=String(data.answer||'AI কোনো উত্তর দেয়নি。');
 const iconMatch=rawAnswer.match(/\[\[AQR_ICON:(quran|ayah|research|analysis|translation|tafsir|document|info|verified|success|user|settings|bookmark|reference|warning)\]\]/i);
 const selectedIcon=iconMatch?iconMatch[1].toLowerCase():iconNameFromQuestion(q);
 const cleanAnswer=rawAnswer.replace(/\[\[AQR_ICON:[^\]]+\]\]/gi,'').trim();
-await streamAiResponse(pending.querySelector('.message-body'),cleanAnswer);
-renderAiIcon(pending.querySelector('.message-body'),selectedIcon);pending.dataset.icon=selectedIcon;if(data.provider)pending.dataset.provider=data.provider;if(pending.__actions)pending.__actions.hidden=false}catch(error){pending.querySelector('.message-body').textContent='দুঃখিত, AI সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।';if(pending.__actions)pending.__actions.hidden=false;toast(String(error.message||error))}finally{pending.classList.remove('pending');setBusy(false)}}
+await streamAiResponse(pending.querySelector('.message-body'),cleanAnswer,requestController.signal);
+renderAiIcon(pending.querySelector('.message-body'),selectedIcon);pending.dataset.icon=selectedIcon;if(data.provider)pending.dataset.provider=data.provider;if(pending.__actions)pending.__actions.hidden=false}catch(error){if(error?.name==='AbortError'){pending.querySelector('.message-body').textContent='উত্তর তৈরি থামানো হয়েছে।';if(pending.__actions)pending.__actions.hidden=true;}else{pending.querySelector('.message-body').textContent='দুঃখিত, AI সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।';if(pending.__actions)pending.__actions.hidden=false;toast(String(error.message||error))}}finally{pending.classList.remove('pending');if(activeChatController===requestController)activeChatController=null;setBusy(false)}}
 
 function loadActionBarDemo(){
  if(location.hash!=='#actionbar-demo')return;
