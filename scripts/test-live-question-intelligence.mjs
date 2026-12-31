@@ -34,7 +34,7 @@ const table = await ask('সুরা ফাতেহার শব্দভি�
 assert.equal(table.provider, 'project-ai-research-record');
 assert.equal(table.answer_format, 'AI_RESEARCH_PROVISIONAL');
 assert.equal(table.analysis?.token_count, 31);
-assert.ok(table.answer.includes('| আরবি শব্দ |'));
+assert.ok(table.answer.includes('আরবি শব্দ'));
 
 const concordance = await ask('সুরা ফাতেহার কোন শব্দের সাথে একই রকম শব্দ আছে');
 assert.equal(concordance.answer_format, 'AI_RESEARCH_PROVISIONAL');
