@@ -13,7 +13,7 @@ import { buildResearchRecordProposal } from './research-record-gate.js';
 import { handlePrivateResearch } from './private-research.js';
 import { classifyResearchQuery } from './research-intelligence-router.js';
 import { formatResearchContextReference, getResearchContext } from './research-context.js';
-import { evaluateProjectKnowledgeGate, projectKnowledgeRefusal, extractApprovedEvidenceStrings, validateQuotedAnswer, projectGovernanceAnswer } from './project-knowledge-gate.js';
+import { evaluateProjectKnowledgeGate, projectKnowledgeRefusal, extractApprovedEvidenceStrings, validateGroundedAnswer, approvedMemoryRecordsForMessage, projectGovernanceAnswer } from './project-knowledge-gate.js';
 
 const ALLOWED_ORIGINS=['https://mosharrof0000-ux.github.io'];
 function corsHeaders(origin){return {'Access-Control-Allow-Origin':ALLOWED_ORIGINS.includes(origin)?origin:ALLOWED_ORIGINS[0],'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization','Content-Type':'application/json; charset=utf-8','Vary':'Origin'};}
@@ -21,19 +21,9 @@ function json(data,status,origin){return new Response(JSON.stringify(data),{stat
 
 async function readerProxy(request,env){
  const url=new URL(request.url);const origin=request.headers.get('Origin')||'';
- const m=url.pathname.match(/^\/reader\/(translation|pronunciation)\/(\d+)$/);
- const p=url.pathname==='/reader/pronunciation'?['pronunciation',null]:m?m.slice(1):null;
- if(!p)return null;
+ if(!url.pathname.startsWith('/reader/'))return null;
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:corsHeaders(origin)});
- if(request.method!=='GET')return json({ok:false,error:'শুধু GET অনুরোধ গ্রহণ করা হয়।'},405,origin);
- const n=p[1] ? Number(p[1]) : 0;if(p[0]==='translation'&&(n<1||n>114))return json({ok:false,error:'Invalid surah'},400,origin);
- try{
-  const target=p[0]==='translation'
-   ? 'https://quranenc.com/api/v1/translation/sura/bengali_zakaria/'+n
-   : 'https://datasets-server.huggingface.co/rows?dataset=anisafifi%2Fmultilingual-quran&config=default&split=all&offset='+encodeURIComponent(url.searchParams.get('offset')||'0')+'&length='+encodeURIComponent(url.searchParams.get('length')||'100');
-  const r=await fetch(target,{headers:{'Accept':'application/json'}});const body=await r.text();
-  return new Response(body,{status:r.status,headers:{...corsHeaders(origin),'Cache-Control':'public, max-age=300'}});
- }catch(e){return json({ok:false,error:'READER_SOURCE_FETCH_FAILED',detail:String(e?.message||e).slice(0,300)},502,origin)}
+ return json({ok:false,error:'READER_EXTERNAL_SOURCES_DISABLED',message:'বাইরের কুরআন ডেটা-উৎস বন্ধ। কেবল প্রকল্পে সংরক্ষিত তথ্য ব্যবহার করা হবে।',provider:'project-database-only'},410,origin);
 }
 
 async function diagnostic(request,env){
@@ -80,7 +70,7 @@ function renderStoredAiResearchAyah(item){
   lines.push('আয়াত-সংক্রান্ত অনিশ্চয়তা:');
   for(const note of item.uncertainties)lines.push('- '+note);
  }
- return lines.filter(Boolean).join('\\n');
+ return lines.filter(Boolean).join('\n');
 }
 function buildStoredAiResearchAnswer(research){
  try{
@@ -100,6 +90,71 @@ function buildStoredAiResearchAnswer(research){
  }catch{return '';}
 }
 
+
+function isFullFatihaReadingRequest(message){
+ const text=String(message||'').normalize('NFKC').toLowerCase();
+ if(!/(?:সূরা|সুরা)\s*(?:আল[-\s]?)?ফাতিহা(?:র|কে|তে)?/.test(text))return false;
+ // A named single ayah must continue through the ordinary ayah route.
+ if(/(?:১|1)\s*[:：/]\s*[১-৭1-7]|(?:প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠী?|সপ্তম)\s*(?:নং|নম্বর)?\s*(?:আয়াত|আয়াত)|(?:আয়াত|আয়াত)\s*[০-৯0-9]|[০-৯0-9]+\s*(?:তম|ষ্ঠ)?\s*আয়াত/.test(text))return false;
+ if(/সম্পর্কে|বিষয়ে|বিষয়ে/.test(text)&&!/(?:পুরো|সম্পূর্ণ|সব\s*আয়াত|সাতটি|৭|7)/.test(text))return false;
+ return /(?:পাঠ|দিন|দাও|দেখান|দেখাও|সম্পূর্ণ|পুরো|সাতটি|৭|7|সব\s*আয়াত|আয়াতগুলো)/.test(text);
+}
+async function storedFatihaReaderResponse(message,mode,origin,env){
+ let data=null;
+ try{
+  const response=await handleResearchApi(new Request('https://research.local/api/v1/surah/1',{method:'GET'}),env);
+  if(response?.ok)data=await response.json();
+ }catch{}
+ const ayahs=Array.isArray(data?.ayahs)?data.ayahs:[];
+ const missing=[];
+ const stored=[];
+ if(ayahs.length!==7)missing.push('সূরা ফাতিহার সম্পূর্ণ ৭টি আরবি আয়াতের রেকর্ড');
+ for(let i=0;i<7;i++){
+  const ayah=ayahs[i];
+  if(!ayah){missing.push('আয়াত '+(i+1)+'-এর মূল রেকর্ড');continue;}
+  if(Number(ayah.ayah_number)!==i+1)missing.push('আয়াত '+(i+1)+'-এর ক্রমিক/ক্রম');
+  if(typeof ayah.arabic_text!=='string'||!ayah.arabic_text.trim()||ayah.text_status!=='VERIFIED')missing.push('আয়াত '+(i+1)+'-এর VERIFIED আরবি পাঠ');
+  let research=null;
+  try{
+   const response=await handleResearchApi(new Request('https://research.local/api/v1/ai-research/1/'+(i+1),{method:'GET'}),env);
+   if(response?.ok)research=await response.json();
+  }catch{}
+  if(!research||research.status!=='AI_RESEARCH_PROVISIONAL'||research.ayah_id!==ayah.ayah_id||research.arabic_text!==ayah.arabic_text||research.dataset_version!==data.dataset_version){
+   missing.push('আয়াত '+(i+1)+'-এর মিলযুক্ত সংরক্ষিত AI গবেষণা রেকর্ড');
+   continue;
+  }
+  const pronunciation=research.proposed_pronunciation_bn;
+  const translation=research.proposed_translation_bn;
+  if(typeof pronunciation!=='string'||!pronunciation.trim()||research.pronunciation_status!=='AI_RESEARCH_PROVISIONAL')missing.push('আয়াত '+(i+1)+'-এর সংরক্ষিত বাংলা উচ্চারণ');
+  if(typeof translation!=='string'||!translation.trim()||research.translation_status!=='AI_RESEARCH_PROVISIONAL')missing.push('আয়াত '+(i+1)+'-এর সংরক্ষিত বাংলা অনুবাদ');
+  stored.push({ayah,pronunciation,translation,research});
+ }
+ if(missing.length||stored.length!==7){
+  const unique=[...new Set(missing)];
+  return json({
+   answer:'প্রকল্পের নিজস্ব ডেটাবেসে সূরা আল-ফাতিহার সম্পূর্ণ বইয়ের বিন্যাসে পাঠ দেওয়ার জন্য প্রয়োজনীয় সব সংরক্ষিত রেকর্ড পাওয়া যায়নি। তাই বাইরের উৎস বা AI-এর তাৎক্ষণিক জ্ঞান থেকে কোনো তথ্য এনে পূরণ করা হয়নি।\n\nঅনুপস্থিত/মিল-যাচাই অসম্পূর্ণ: '+(unique.join('؛ ')||'সাতটি সম্পূর্ণ রেকর্ড')+'।',
+   mode,language:'bn',provider:'project-database-only',model_answer_blocked:true,
+   answer_format:'STORED_QURAN_BOOK_LAYOUT',knowledge_gate:{allowed:false,reason:'INCOMPLETE_PROJECT_SURAH_RECORD',external_fallback:false,missing_fields:unique}
+  },200,origin);
+ }
+ const lines=['# بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ','# সূরা আল-ফাতিহা','*سُورَةُ الْفَاتِحَةِ — ৭টি আয়াত*','_সংরক্ষিত AI গবেষণা সংস্করণ ২ • AI_RESEARCH_PROVISIONAL_',''];
+ for(let i=0;i<7;i++){
+  const item=stored[i];
+  lines.push('### ۞ '+['প্রথম','দ্বিতীয়','তৃতীয়','চতুর্থ','পঞ্চম','ষষ্ঠ','সপ্তম'][i]+' আয়াত');
+  lines.push('**'+item.ayah.arabic_text+'**');
+  lines.push('**বাংলা উচ্চারণ:** '+item.pronunciation);
+  lines.push('**বাংলা অনুবাদ:** '+item.translation);
+  lines.push('');
+ }
+ return json({
+  answer:lines.join('\n\n'),mode,language:'bn',provider:'project-database-only',
+  answer_format:'STORED_QURAN_BOOK_LAYOUT',
+  knowledge_gate:{allowed:true,reason:'EXACT_STORED_PROJECT_RECORDS',external_fallback:false},
+  dataset_version:data.dataset_version||null,
+  research_record:{record_id:'AI-RR-S001-FATIHA-001',version:2,status:'AI_RESEARCH_PROVISIONAL',source_file:'data/ai-research/fatiha-ai-research-v2.json'}
+ },200,origin);
+}
+
 async function directGemini(request,env,origin){
  if(request.method!=='POST'||!env.GEMINI_API_KEY)return null;let body;try{body=await request.clone().json();}catch{return null;}
  const message=String(body?.message||'').trim();if(!message)return null;
@@ -110,11 +165,7 @@ async function directGemini(request,env,origin){
  let projectContext='';
  try{projectContext=await loadProjectContext();}catch{projectContext='';}
  const loadedMemory=await loadResearchMemory(message);
- const approvedMemoryRecords=(loadedMemory.records||[]).filter(record=>
-   record?.status==='VERIFIED'&&Array.isArray(record.findings)&&record.findings.length>0&&
-   record.findings.every(item=>item?.status==='VERIFIED'&&typeof item.text==='string'&&item.text.trim())&&
-   Array.isArray(record.source_refs)&&record.source_refs.length>0
- );
+ const approvedMemoryRecords=approvedMemoryRecordsForMessage(loadedMemory.records||[],message,research.reference_detected?research.ref:null);
  const memory={...loadedMemory,records:approvedMemoryRecords,used:approvedMemoryRecords.length>0,
    context:approvedMemoryRecords.length?JSON.stringify({memory_type:'APPROVED_READ_ONLY_RESEARCH_MEMORY',records:approvedMemoryRecords},null,2).slice(0,16000):''};
  const brain=buildBrainPrompt(message,research.context);
@@ -132,7 +183,7 @@ async function directGemini(request,env,origin){
  if(!aiResearchAllowed&&!evidenceStrings.length){
    return json({answer:projectKnowledgeRefusal('NO_APPROVED_PROJECT_EVIDENCE'),mode,language:'bn',provider:'project-knowledge-gate',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'EMPTY_APPROVED_EVIDENCE_CONTEXT',evidence_refs:[]}},200,origin);
  }
- const quoteOnlyInstruction='কঠোর উত্তর-সীমা: তুমি কেবল নিচে দেওয়া প্রকল্পের অনুমোদিত Research Record এবং versioned Research Memory থেকে হুবহু উদ্ধৃতি নির্বাচন করবে। নিজের সাধারণ জ্ঞান, বাইরের তথ্য, ব্যাখ্যা, সারসংক্ষেপ, নতুন বাক্য বা অনুমান যোগ করবে না। উত্তর অবশ্যই একটি JSON object হবে: {"quotes":["উৎস থেকে হুবহু কপি করা বাক্য"]}। প্রতিটি quote অবশ্যই প্রকল্পের evidence text-এর ভেতরে অবিকল substring হতে হবে। কোনো উপযুক্ত quote না থাকলে {"quotes":[]} দেবে। JSON-এর বাইরে কোনো লেখা দেবে না।';
+ const quoteOnlyInstruction='প্রশ্নের উদ্দেশ্য বুঝে প্রকল্পের অনুমোদিত রেকর্ডগুলো মিলিয়ে সহজ বাংলায় ব্যাখ্যা তৈরি করো। কেবল PROJECT MASTER DATASET এবং VERIFIED, scope-matched project memory-তে থাকা তথ্য ব্যবহার করবে; নিজের প্রশিক্ষণ-স্মৃতি, সাধারণ জ্ঞান, বাইরের উৎস, অনুমান বা অপ্রদত্ত তথ্য ব্যবহার করবে না। কেবল প্রকল্পের রেকর্ডে থাকা তথ্য দিয়ে উত্তর দেওয়া সম্ভব না হলে status=INSUFFICIENT_PROJECT_EVIDENCE দেবে এবং কোন তথ্য/রেকর্ড অনুপস্থিত তা বলবে। উত্তর JSON হবে: {"answer":"...","evidence_quotes":["প্রকল্পের রেকর্ড থেকে হুবহু উদ্ধৃতি"],"status":"AI_GENERATED_FROM_PROJECT_RECORDS"}। প্রতিটি গুরুত্বপূর্ণ তথ্যের জন্য অন্তত একটি হুবহু evidence quote দেবে; quote-গুলো অবশ্যই সরবরাহ করা project evidence-এর exact substring হবে। status কেবল AI_GENERATED_FROM_PROJECT_RECORDS অথবা INSUFFICIENT_PROJECT_EVIDENCE। আরবি মূল পাঠ/আয়াত নিজে থেকে পুনর্লিখবে না; দরকার হলে হুবহু সংরক্ষিত পাঠ উদ্ধৃত করবে। JSON-এর বাইরে কিছু লিখবে না।';
  const aiResearchInstruction='তুমি এখন AI_RESEARCH মোডে কাজ করবে। context-এ একই আয়াতের ai_research থাকলে সেটি পূর্ববর্তী AI-উৎপন্ন provisional গবেষণা; master VERIFIED তথ্য নয়। সেটিকে সমালোচনামূলকভাবে পরীক্ষা করে প্রয়োজনমতো সংশোধন করবে, অন্ধভাবে অনুলিপি করবে না। কেবল আরবি ভাষাতাত্ত্বিক বিশ্লেষণ করবে: শব্দবিভাগ, সম্ভাব্য lemma/root, morphology, i\u2018rab/grammar, বাক্যগঠন, আক্ষরিক অর্থ ও বাংলা অনুবাদ-প্রস্তাব। কোনো আকিদা, মাজহাব, ধর্মীয় মতবাদ, তাফসিরি মত বা মতাদর্শ গ্রহণ/প্রাধান্য দেবে না। প্রতিটি অনিশ্চিত বা বিতর্কিত বিশ্লেষণ স্পষ্টভাবে চিহ্নিত করবে; confidence দেবে; অনুমানকে প্রতিষ্ঠিত তথ্য বলবে না। কেবল প্রকল্পের দেওয়া আরবি পাঠকে আয়াতের পাঠ হিসেবে ধরবে; পাঠের বাইরে নতুন আয়াত/শব্দ যোগ করবে না। উত্তর বাংলায় একটি JSON object: {"answer":"সম্পূর্ণ গবেষণা","uncertainties":["অনিশ্চয়তা"],"status":"AI_RESEARCH_PROVISIONAL"}। AI_RESEARCH-কে VERIFIED বলবে না।';
  const outputInstruction=aiResearchAllowed?aiResearchInstruction:quoteOnlyInstruction;
  const prompt=brain.prompt+'\n\nফ্রন্টএন্ডের মোড: '+mode+'\n\nপ্রকল্পের file-based context (নীতি/স্থাপত্য; এটি নিজে উত্তর-প্রমাণ নয়):\n'+projectContext+'\n\nপ্রকল্পের read-only research record ও provenance:\n'+research.context+'\n\nপূর্ববর্তী versioned research memory (read-only):\n'+memory.context+provenanceInstruction+'\n\n'+outputInstruction;
@@ -154,17 +205,20 @@ async function directGemini(request,env,origin){
      gateReason='AI_RESEARCH_ALLOWED_PROVISIONAL';
      recordProposal={record_type:'AI_RESEARCH',status:'AI_RESEARCH_PROVISIONAL',persisted:false,scope:{ayah_id:research.provenance?.ayah_id||null},source_file:research.provenance?.source_file||null,dataset_version:research.provenance?.dataset_version||null,question:message,findings:[{text:answer,status:'AI_RESEARCH_PROVISIONAL'}],uncertainties:parsed.uncertainties,created_at:new Date().toISOString(),save_policy:'AI_RESEARCH_MUST_REMAIN_SEPARATE_FROM_VERIFIED_MASTER'};
    }else{
-     const validated=validateQuotedAnswer(rawAnswer,evidenceStrings);
+     const validated=validateGroundedAnswer(rawAnswer,evidenceStrings);
      if(!validated.ok){outputRejected=true;continue;}
-     answer=validated.quotes.join('\n\n');
-     answerFormat='VERIFIED_PROJECT_QUOTES';
-     gateReason='EXACT_PROJECT_QUOTES';
+     if(validated.status==='INSUFFICIENT_PROJECT_EVIDENCE'){
+       return json({answer:validated.answer,mode,language:'bn',provider:'project-knowledge-gate',answer_format:'INSUFFICIENT_PROJECT_EVIDENCE',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'INSUFFICIENT_MATCHING_PROJECT_RECORDS',evidence_refs:[]}},200,origin);
+     }
+     answer=validated.answer+'\n\nপ্রকল্পের সংরক্ষিত প্রমাণ:\n'+validated.evidence_quotes.map((quote,index)=>(index+1)+'. “'+quote+'”').join('\n');
+     answerFormat='AI_GENERATED_FROM_PROJECT_RECORDS';
+     gateReason='GROUNDED_PROJECT_EVIDENCE';
      recordProposal=buildResearchRecordProposal({message,answer,researchProvenance:research.provenance,memoryRecords:memory.records});
    }
    return json({answer,mode,language:'bn',provider:model,answer_format:answerFormat,knowledge_gate:{allowed:true,reason:gateReason,evidence_refs:[...(research.provenance?.source_file?[research.provenance.source_file]:[]),...memory.records.filter(r=>r.status==='VERIFIED').map(r=>r.record_id)]},brain_version:BRAIN_VERSION,research_output_style_version:RESEARCH_OUTPUT_STYLE_VERSION,intent:brain.type,research_routing:routing,research_context_used:research.used,research_reference_detected:research.reference_detected,research_context_ref:research.ref?String(research.ref[0])+':'+String(research.ref[1]):null,research_memory_used:memory.used,research_memory_records:memory.records.map(r=>({record_id:r.record_id,version:r.version,status:r.status,ayah_id:r.scope?.ayah_id||null})),project_context_loaded:Boolean(projectContext),research_provenance:research.provenance,research_record_proposal:recordProposal},200,origin);
  }catch{}}
  if(outputRejected){
-   return json({answer:'AI-এর তৈরি উত্তরটি প্রকল্পের অনুমোদিত নথি থেকে হুবহু উদ্ধৃতি হিসেবে যাচাই করা যায়নি। তাই সেটি প্রকাশ করা হয়নি।',mode,language:'bn',provider:'project-knowledge-gate',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'OUTPUT_NOT_VERIFIABLE',evidence_refs:[]}},200,origin);
+   return json({answer:'AI-এর তৈরি উত্তরটি প্রকল্পের সংরক্ষিত প্রমাণের সঙ্গে মেলানো যায়নি। তাই সেটি প্রকাশ করা হয়নি।',mode,language:'bn',provider:'project-knowledge-gate',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'OUTPUT_NOT_VERIFIABLE',evidence_refs:[]}},200,origin);
  }
  return null;
 }
@@ -200,6 +254,16 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
     const briefMessage=String(briefBody?.message||'').trim().toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ');
     if(/^(?:quran|qur'an|al quran|al-quran|কুরআন|আল কুরআন|আল-কুরআন)$/.test(briefMessage)){
       return json({answer:'কুরআন বিষয়ে ভাষাভিত্তিক গবেষণা করতে প্রস্তুত। কোন সূরা ও আয়াত নিয়ে কাজ করব? উদাহরণ: “সূরা ফাতিহা ১:২-এর শব্দ, ধাতু, রূপতত্ত্ব ও ব্যাকরণ বিশ্লেষণ করুন।”',mode:String(briefBody?.mode||'general'),language:'bn',provider:'research-request-router',next_step:'SPECIFY_SURAH_AND_AYAH',model_answer_blocked:false},200,origin);
+    }
+  }
+
+  // Whole-Surah Fatiha reading is served only from complete, VERIFIED project records.
+  // It never calls Gemini, the external Reader proxy, or any third-party Quran source.
+  if(request.method==='POST'){
+    let surahBody=null;try{surahBody=await request.clone().json();}catch{}
+    const surahMessage=String(surahBody?.message||'').trim();
+    if(surahMessage&&isFullFatihaReadingRequest(surahMessage)){
+      return await storedFatihaReaderResponse(surahMessage,String(surahBody?.mode||'general'),origin,env);
     }
   }
   // Fail-closed project evidence gate: runs before every conversational provider/fallback.

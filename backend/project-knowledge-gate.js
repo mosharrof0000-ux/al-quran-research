@@ -31,6 +31,10 @@ function recordCoversMessage(record,message,reference){
   return scope.scope_type==='project'&&scope.approval_scope==='CHAT_ANSWER';
 }
 
+export function approvedMemoryRecordsForMessage(records=[],message='',reference=null){
+  return (Array.isArray(records)?records:[]).filter(isVerifiedRecord).filter(record=>recordCoversMessage(record,String(message||''),reference));
+}
+
 export function evaluateProjectKnowledgeGate({message='',research=null,memory=null}={}){
   const query=String(message||'').trim();
   if(!query)return {allowed:false,reason:'EMPTY_QUESTION',evidence_refs:[]};
@@ -39,9 +43,7 @@ export function evaluateProjectKnowledgeGate({message='',research=null,memory=nu
     return {allowed:false,reason:'REQUESTED_AYAH_RECORD_MISSING',evidence_refs:[]};
   }
 
-  const approvedMemory=(Array.isArray(memory?.records)?memory.records:[])
-    .filter(isVerifiedRecord)
-    .filter(record=>recordCoversMessage(record,query,reference));
+  const approvedMemory=approvedMemoryRecordsForMessage(memory?.records||[],query,reference);
 
   if(reference){
     const p=research?.provenance||{};
@@ -120,11 +122,41 @@ export function extractApprovedEvidenceStrings({research=null,memory=null,messag
     collectKeyedStrings(record,values,'',0,key=>/(?:arabic_text|ayah_id|surah_name|surah_number|ayah_number)/i.test(key));
   }
   if(Array.isArray(memory?.records)){
-    for(const item of memory.records.filter(isVerifiedRecord)){
+    const reference=research?.reference_detected&&Array.isArray(research.ref)?research.ref:null;
+    for(const item of approvedMemoryRecordsForMessage(memory.records,message,reference)){
       for(const finding of item.findings)if(finding.status==='VERIFIED'&&typeof finding.text==='string')values.push(finding.text.trim());
     }
   }
   return [...new Set(values.filter(Boolean))];
+}
+
+
+export function validateGroundedAnswer(rawAnswer,evidenceStrings=[]){
+  let parsed;
+  try{parsed=JSON.parse(String(rawAnswer||''));}catch{return {ok:false,reason:'INVALID_JSON'};}
+  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||
+     !['answer','evidence_quotes','status'].every(key=>Object.hasOwn(parsed,key))||
+     Object.keys(parsed).some(key=>!['answer','evidence_quotes','status'].includes(key))||
+     typeof parsed.answer!=='string'||!parsed.answer.trim()||parsed.answer.length>6000||
+     !Array.isArray(parsed.evidence_quotes)||parsed.evidence_quotes.length>8||
+     !['AI_GENERATED_FROM_PROJECT_RECORDS','INSUFFICIENT_PROJECT_EVIDENCE'].includes(parsed.status)){
+    return {ok:false,reason:'INVALID_GROUNDED_ANSWER_SCHEMA'};
+  }
+  const answer=parsed.answer.trim();
+  const quotes=parsed.evidence_quotes.map(value=>typeof value==='string'?value.trim():'');
+  if(quotes.some(value=>!value||value.length>4000)||new Set(quotes).size!==quotes.length){
+    return {ok:false,reason:'INVALID_GROUNDED_EVIDENCE_QUOTES'};
+  }
+  if(parsed.status==='INSUFFICIENT_PROJECT_EVIDENCE'){
+    if(quotes.length!==0)return {ok:false,reason:'INSUFFICIENT_STATUS_MUST_NOT_CITE'};
+    return {ok:true,status:parsed.status,answer,evidence_quotes:[]};
+  }
+  if(quotes.length===0)return {ok:false,reason:'GROUNDED_ANSWER_REQUIRES_EVIDENCE'};
+  const sources=Array.isArray(evidenceStrings)?evidenceStrings:[];
+  if(!quotes.every(quote=>sources.some(source=>typeof source==='string'&&source.includes(quote)))){
+    return {ok:false,reason:'EVIDENCE_QUOTE_NOT_IN_PROJECT_RECORD'};
+  }
+  return {ok:true,status:parsed.status,answer,evidence_quotes:quotes};
 }
 
 export function validateQuotedAnswer(rawAnswer,evidenceStrings=[]){
