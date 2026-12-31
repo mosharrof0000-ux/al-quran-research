@@ -43,9 +43,12 @@ jobs:
           esac
           echo "CLOUDFLARE_API_TOKEN=$TOKEN" >> "$GITHUB_ENV"
 
+      - name: Prepare persistent D1 binding
+        run: node scripts/prepare-d1-wrangler-config.mjs
+
       - name: Deploy Worker
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ env.CLOUDFLARE_API_TOKEN }}
           workingDirectory: backend
-          command: deploy --config wrangler.jsonc
+          command: deploy --config .wrangler-d1.jsonc
