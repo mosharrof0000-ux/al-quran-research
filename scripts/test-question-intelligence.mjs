@@ -9,6 +9,8 @@ const cases = [
   ['সুরা ফাতেহা', 'SURAH_OVERVIEW'],
   ['সূরা নাস', 'SURAH_OVERVIEW'],
   ['সুরা ফাতেহা 7 নম্বর আয়াত', 'AYAH_LOOKUP'],
+  ['সুরা ফাতেহার ষষ্ঠ আয়াত', 'AYAH_LOOKUP'],
+  ['সুরা ফাতেহার সপ্তম আয়াত', 'AYAH_LOOKUP'],
   ['সুরা ফাতেহা 10 নম্বর আয়াত', 'AYAH_LOOKUP'],
   ['সুরা ফাতেহার কয়টি শব্দ', 'WORD_COUNT'],
   ['সুরা ফাতেহা আরবি হরফ কয়টি', 'ARABIC_LETTER_COUNT'],
@@ -25,6 +27,7 @@ for (const [question, intent] of cases) {
   assert.equal(classifyStoredQuestion(question).intent, intent, question);
 }
 assert.equal(extractRequestedSurahName('সুরা ফাতেহার কয়টি শব্দ'), 'ফাতেহা');
+assert.equal(extractRequestedSurahName('সুরা ফাতেহার ষষ্ঠ আয়াত'), 'ফাতেহা');
 assert.equal(extractRequestedSurahName('সূরা আল-ফাতিহা সম্পর্কে তথ্য দিন'), 'আল-ফাতিহা');
 assert.equal(extractRequestedSurahName('সুরা নাস'), 'নাস');
 assert.equal(extractRequestedSurahName('Fatiha'), 'fatiha');
@@ -53,4 +56,9 @@ const concordance = buildStoredWordConcordance(tokens);
 assert.equal(concordance.groups.length, 1);
 assert.equal(concordance.groups[0].occurrences.length, 2);
 assert.equal(concordance.lemma_groups.length, 1);
+const splitClitic = analyzeStoredSurahWordTokens([
+  {ayah_number:1,status:'AI_RESEARCH_PROVISIONAL',arabic_text:'وَإِيَّاكَ',
+   tokens:[{position:1,arabic:'وَ'},{position:2,arabic:'إِيَّاكَ'}]}
+]);
+assert.equal(splitClitic.ok, true, 'linguistic tokenization may split attached conjunctions while reconstructing the exact stored ayah text');
 console.log('PASS: Bengali question intents and database-only ayah/letter/token analytics.');
