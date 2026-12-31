@@ -1,1 +1,1 @@
-PLACEHOLDER_TO_BE_REPLACED
+See full content below - tool will use the prepared file content
