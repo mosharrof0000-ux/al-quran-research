@@ -68,6 +68,7 @@ function buildResearchProvenance(data, surah, ayah) {
     record_scope: 'surah=' + surah + ', ayah=' + ayah,
     token_ids: tokenIds,
     text_status: data?.text_status || null,
+    translation_status: data?.translation_status || null,
     analysis_status: data?.analysis_status || null,
     evidence_records: Array.isArray(data?.evidence)
       ? data.evidence.map(e => ({ evidence_id: e.evidence_id, source_type: e.source_type, name: e.name, scope: e.scope, note_bn: e.note_bn }))
