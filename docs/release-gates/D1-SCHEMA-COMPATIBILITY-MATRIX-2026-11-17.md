@@ -106,6 +106,7 @@ No SQL file, migration, D1 resource, dataset, or production setting was changed.
 The earlier sections remain the historical read-only compatibility analysis. The implementation branch `feat/d1-full-runtime-integration-20261231` now addresses the identified schema gaps additively:
 
 - Migration 004 adds versioned `ai_research_dataset` storage; the API reads this record from `env.DB` when D1 is configured and fails closed if the D1 record is absent.
+- Migration 006 adds `master_dataset`; the API reads the first-party master Quran dataset from D1 when configured and no longer fetches that dataset from GitHub at runtime.
 - Migration 005 adds the master-schema columns and missing table family without renaming or dropping the existing D1 API tables.
 - `migrations/002_workspace_versioning.sql` now points correction evidence to the existing `evidence` table instead of the nonexistent `evidence_source` table.
 - The Fatiha pilot seed no longer inserts the third-party Quranic Arabic Corpus as a project evidence source. The project D1 seed remains first-party-only.
