@@ -72,7 +72,14 @@ async function directGemini(request,env,origin){
  const research=await getResearchContext(message,env);
  let projectContext='';
  try{projectContext=await loadProjectContext();}catch{projectContext='';}
- const memory=await loadResearchMemory(message);
+ const loadedMemory=await loadResearchMemory(message);
+ const approvedMemoryRecords=(loadedMemory.records||[]).filter(record=>
+   record?.status==='VERIFIED'&&Array.isArray(record.findings)&&record.findings.length>0&&
+   record.findings.every(item=>item?.status==='VERIFIED'&&typeof item.text==='string'&&item.text.trim())&&
+   Array.isArray(record.source_refs)&&record.source_refs.length>0
+ );
+ const memory={...loadedMemory,records:approvedMemoryRecords,used:approvedMemoryRecords.length>0,
+   context:approvedMemoryRecords.length?JSON.stringify({memory_type:'APPROVED_READ_ONLY_RESEARCH_MEMORY',records:approvedMemoryRecords},null,2).slice(0,16000):''};
  const brain=buildBrainPrompt(message,research.context);
  if(research.reference_detected&&!research.used){
    return json({answer:'এই আয়াতের জন্য প্রকল্পের Research API থেকে যাচাইযোগ্য গবেষণা-রেকর্ড পাওয়া যায়নি। তাই আমি সাধারণ তাফসির বা অনুমান দিয়ে প্রকল্পের তথ্যের বিকল্প উত্তর দিচ্ছি না। আগে Research API সংযোগ/ডেটা যাচাই করতে হবে।',mode,language:'bn',provider:'research-api',brain_version:BRAIN_VERSION,research_output_style_version:RESEARCH_OUTPUT_STYLE_VERSION,intent:brain.type,research_routing:routing,research_context_used:false,research_reference_detected:true,research_context_ref:formatResearchContextReference(research.ref),research_memory_used:memory.used},200,origin);
