@@ -73,21 +73,7 @@ jobs:
           echo "DB_ID=$DB_ID" >> "$GITHUB_ENV"
 
       - name: Generate D1-bound Wrangler config
-        working-directory: backend
-        shell: bash
-        run: |
-          set -euo pipefail
-          node <<'NODE'
-          const fs=require('fs');
-          const base=fs.readFileSync('wrangler.jsonc','utf8');
-          if (/^\s*"d1_databases"\s*:/m.test(base)) {
-            throw new Error('wrangler.jsonc already contains an active d1_databases binding; remove the duplicate binding before using the generated config.');
-          }
-          const i=base.lastIndexOf('}');
-          if(i<0) throw new Error('Invalid Wrangler config');
-          const binding=',\n  "d1_databases": [{\n    "binding": "DB",\n    "database_name": "'+process.env.DB_NAME+'",\n    "database_id": "'+process.env.DB_ID+'",\n    "migrations_dir": "../migrations"\n  }]\n';
-          fs.writeFileSync('.wrangler-d1.jsonc',base.slice(0,i)+binding+base.slice(i));
-          NODE
+        run: node scripts/prepare-d1-wrangler-config.mjs
 
       - name: Apply D1 migrations
         working-directory: backend
