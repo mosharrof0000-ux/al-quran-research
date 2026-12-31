@@ -58,13 +58,13 @@ export function generateSelfQuestions({ intent, surahName = 'এই সূরা
 
 export function evaluateStoredResearchOutcome({
   answer, answerFormat, provider, knowledgeGate, researchContextUsed,
-  recordStatus, sourceFile, datasetVersion
+  recordStatus, sourceFile, datasetVersion, modelAnswerBlocked
 } = {}) {
   const checks = [
     { id: 'ANSWER_PRESENT', ok: typeof answer === 'string' && answer.trim().length > 0 },
     { id: 'PROJECT_CONTEXT_USED', ok: researchContextUsed === true },
     { id: 'EXTERNAL_FALLBACK_DISABLED', ok: knowledgeGate?.external_fallback === false },
-    { id: 'PROJECT_MODEL_BLOCKED', ok: knowledgeGate?.allowed === true && provider !== 'gemini' },
+    { id: 'PROJECT_MODEL_BLOCKED', ok: knowledgeGate?.allowed === true && provider !== 'gemini' && modelAnswerBlocked === true },
     { id: 'SOURCE_PROVENANCE_PRESENT', ok: typeof sourceFile === 'string' && sourceFile.length > 0 && typeof datasetVersion === 'string' && datasetVersion.length > 0 },
     { id: 'RESEARCH_STATUS_VALID', ok: ['VERIFIED_STORED_TEXT', 'STORED_DATASET_ANALYTICS', 'AI_RESEARCH_PROVISIONAL'].includes(recordStatus) }
   ];
