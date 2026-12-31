@@ -117,37 +117,52 @@ async function storedFatihaReaderResponse(message,mode,origin,env){
  }catch{}
  const ayahs=Array.isArray(data?.ayahs)?data.ayahs:[];
  const missing=[];
- if(ayahs.length!==7)missing.push('সূরা ফাতিহার সম্পূর্ণ ৭টি আয়াতের রেকর্ড');
+ const stored=[];
+ if(ayahs.length!==7)missing.push('সূরা ফাতিহার সম্পূর্ণ ৭টি আরবি আয়াতের রেকর্ড');
  for(let i=0;i<7;i++){
   const ayah=ayahs[i];
-  if(!ayah){missing.push('আয়াত '+(i+1));continue;}
+  if(!ayah){missing.push('আয়াত '+(i+1)+'-এর মূল রেকর্ড');continue;}
   if(Number(ayah.ayah_number)!==i+1)missing.push('আয়াত '+(i+1)+'-এর ক্রমিক/ক্রম');
   if(typeof ayah.arabic_text!=='string'||!ayah.arabic_text.trim()||ayah.text_status!=='VERIFIED')missing.push('আয়াত '+(i+1)+'-এর VERIFIED আরবি পাঠ');
-  const pronunciation=ayah.bengali_pronunciation||ayah.pronunciation_bn||ayah.transliteration_bn;
-  if(typeof pronunciation!=='string'||!pronunciation.trim()||ayah.pronunciation_status!=='VERIFIED')missing.push('আয়াত '+(i+1)+'-এর VERIFIED বাংলা উচ্চারণ');
-  const translation=ayah.bengali_translation||ayah.translation_bn;
-  if(typeof translation!=='string'||!translation.trim()||ayah.translation_status!=='VERIFIED')missing.push('আয়াত '+(i+1)+'-এর VERIFIED বাংলা অনুবাদ');
+  let research=null;
+  try{
+   const response=await handleResearchApi(new Request('https://research.local/api/v1/ai-research/1/'+(i+1),{method:'GET'}),env);
+   if(response?.ok)research=await response.json();
+  }catch{}
+  if(!research||research.status!=='AI_RESEARCH_PROVISIONAL'||research.ayah_id!==ayah.ayah_id||research.arabic_text!==ayah.arabic_text){
+   missing.push('আয়াত '+(i+1)+'-এর মিলযুক্ত সংরক্ষিত AI গবেষণা রেকর্ড');
+   continue;
+  }
+  const pronunciation=research.proposed_pronunciation_bn;
+  const translation=research.proposed_translation_bn;
+  if(typeof pronunciation!=='string'||!pronunciation.trim()||research.pronunciation_status!=='AI_RESEARCH_PROVISIONAL')missing.push('আয়াত '+(i+1)+'-এর সংরক্ষিত বাংলা উচ্চারণ');
+  if(typeof translation!=='string'||!translation.trim()||research.translation_status!=='AI_RESEARCH_PROVISIONAL')missing.push('আয়াত '+(i+1)+'-এর সংরক্ষিত বাংলা অনুবাদ');
+  stored.push({ayah,pronunciation,translation,research});
  }
- if(missing.length){
+ if(missing.length||stored.length!==7){
   const unique=[...new Set(missing)];
   return json({
-   answer:'প্রকল্পের নিজস্ব ডেটাবেসে সূরা আল-ফাতিহার বইয়ের বিন্যাসে সম্পূর্ণ পাঠ দেওয়ার মতো যাচাইকৃত তথ্য এখনো সম্পূর্ণ নেই। তাই বাইরের উৎস বা AI-এর নিজস্ব জ্ঞান থেকে কোনো আয়াত, উচ্চারণ বা অনুবাদ এনে পূরণ করা হয়নি।\n\nডেটাবেসে অনুপস্থিত/যাচাই-অসম্পূর্ণ: '+unique.join('؛ ')+'।\n\nপ্রয়োজনীয় তিনটি ক্ষেত্র—আরবি মূল পাঠ, বাংলা উচ্চারণ ও বাংলা অনুবাদ—প্রতিটি আয়াতের জন্য সংরক্ষিত এবং VERIFIED হলে একই বইয়ের বিন্যাসে হুবহু দেখানো হবে।',
+   answer:'প্রকল্পের নিজস্ব ডেটাবেসে সূরা আল-ফাতিহার সম্পূর্ণ বইয়ের বিন্যাসে পাঠ দেওয়ার জন্য প্রয়োজনীয় সব সংরক্ষিত রেকর্ড পাওয়া যায়নি। তাই বাইরের উৎস বা AI-এর তাৎক্ষণিক জ্ঞান থেকে কোনো তথ্য এনে পূরণ করা হয়নি।\\n\\nঅনুপস্থিত/মিল-যাচাই অসম্পূর্ণ: '+(unique.join('؛ ')||'সাতটি সম্পূর্ণ রেকর্ড')+'।',
    mode,language:'bn',provider:'project-database-only',model_answer_blocked:true,
    answer_format:'STORED_QURAN_BOOK_LAYOUT',knowledge_gate:{allowed:false,reason:'INCOMPLETE_PROJECT_SURAH_RECORD',external_fallback:false,missing_fields:unique}
   },200,origin);
  }
- const lines=['# بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ','# সূরা আল-ফাতিহা','*سُورَةُ الْفَاتِحَةِ — ৭টি আয়াত*',''];
+ const lines=['# بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ','# সূরা আল-ফাতিহা','*سُورَةُ الْفَاتِحَةِ — ৭টি আয়াত*','_সংরক্ষিত AI গবেষণা সংস্করণ ২ • AI_RESEARCH_PROVISIONAL_',''];
  for(let i=0;i<7;i++){
-  const ayah=ayahs[i];
-  const pronunciation=ayah.bengali_pronunciation||ayah.pronunciation_bn||ayah.transliteration_bn;
-  const translation=ayah.bengali_translation||ayah.translation_bn;
+  const item=stored[i];
   lines.push('### ۞ '+['প্রথম','দ্বিতীয়','তৃতীয়','চতুর্থ','পঞ্চম','ষষ্ঠ','সপ্তম'][i]+' আয়াত');
-  lines.push('**'+ayah.arabic_text+'**');
-  lines.push('**বাংলা উচ্চারণ:** '+pronunciation);
-  lines.push('**বাংলা অনুবাদ:** '+translation);
+  lines.push('**'+item.ayah.arabic_text+'**');
+  lines.push('**বাংলা উচ্চারণ:** '+item.pronunciation);
+  lines.push('**বাংলা অনুবাদ:** '+item.translation);
   lines.push('');
  }
- return json({answer:lines.join('\n\n'),mode,language:'bn',provider:'project-database-only',answer_format:'STORED_QURAN_BOOK_LAYOUT',knowledge_gate:{allowed:true,reason:'EXACT_VERIFIED_PROJECT_RECORDS',external_fallback:false},dataset_version:data.dataset_version||data.version||null},200,origin);
+ return json({
+  answer:lines.join('\\n\\n'),mode,language:'bn',provider:'project-database-only',
+  answer_format:'STORED_QURAN_BOOK_LAYOUT',
+  knowledge_gate:{allowed:true,reason:'EXACT_STORED_PROJECT_RECORDS',external_fallback:false},
+  dataset_version:data.dataset_version||null,
+  research_record:{record_id:'AI-RR-S001-FATIHA-001',version:2,status:'AI_RESEARCH_PROVISIONAL',source_file:'data/ai-research/fatiha-ai-research-v2.json'}
+ },200,origin);
 }
 
 async function directGemini(request,env,origin){
