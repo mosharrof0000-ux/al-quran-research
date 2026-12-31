@@ -52,11 +52,7 @@ INSERT INTO pronunciation (pronunciation_id, token_id, language_code, pronunciat
 ('P-S001-A001-T003-BN','S001-A001-T003','bn','আর-রহমানি','BENGALI_APPROX','PROPOSED',1),
 ('P-S001-A001-T004-BN','S001-A001-T004','bn','আর-রহিমি','BENGALI_APPROX','PROPOSED',1);
 
-INSERT INTO source (source_id, source_type, title, author, publisher, identifier)
-VALUES ('SRC-QAC','LINGUISTIC_REFERENCE','Quranic Arabic Corpus',NULL,NULL,'https://corpus.quran.com/');
-
-INSERT INTO evidence (evidence_id, source_id, evidence_type, content_reference, status)
-VALUES ('E-QAC-001','SRC-QAC','LINGUISTIC_REFERENCE','Arabic morphology, syntax and word-by-word analysis','PROPOSED');
+-- No external reference corpus is imported into the project database.
 
 -- No Translation Decision is inserted in this pilot because the current dataset
 -- does not contain a reviewed final translation record.
