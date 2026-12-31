@@ -130,7 +130,7 @@ export async function getResearchContext(message, env, researchApi = handleResea
         // dataset metadata. Keep the glossary once at the envelope level so the
         // complete seven-ayah context remains valid JSON within the context limit.
         const { arabic_grammar_glossary_bn: _repeatedGlossary, record_id: _recordId,
-          version: _version, source_file: _sourceFile, dataset_version: _datasetVersion,
+          source_file: _sourceFile, dataset_version: _datasetVersion,
           glossary_version: _glossaryVersion, ...compactAyah } = item;
         aiAyahs.push(compactAyah);
       }
