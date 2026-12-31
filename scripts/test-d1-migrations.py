@@ -100,6 +100,8 @@ if len(tokens) != 4:
     raise SystemExit(f"FAIL Research API token join: expected 4, got {len(tokens)}")
 if db.execute("SELECT COUNT(*) FROM source").fetchone()[0] != 0:
     raise SystemExit("FAIL: external reference source records must not be seeded into the project database")
+if db.execute("SELECT COUNT(*) FROM evidence_source").fetchone()[0] != 0:
+    raise SystemExit("FAIL: external evidence sources must not be imported into the project database")
 ai_row = db.execute("SELECT status, dataset_json FROM ai_research_dataset WHERE record_id=? AND version=?",
                     (ai["record_id"], ai["version"])).fetchone()
 if not ai_row or ai_row[0] != "AI_RESEARCH_PROVISIONAL":
