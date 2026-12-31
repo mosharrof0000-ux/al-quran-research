@@ -82,3 +82,39 @@ export function projectKnowledgeRefusal(reason='NO_APPROVED_PROJECT_EVIDENCE'){
   };
   return messages[reason]||messages.NO_APPROVED_PROJECT_EVIDENCE;
 }
+
+function collectStringLeaves(value,out=[],depth=0){
+  if(depth>16||value===null||value===undefined)return out;
+  if(typeof value==='string'){out.push(value);return out;}
+  if(Array.isArray(value)){for(const item of value)collectStringLeaves(item,out,depth+1);return out;}
+  if(typeof value==='object'){for(const item of Object.values(value))collectStringLeaves(item,out,depth+1);}
+  return out;
+}
+
+export function extractApprovedEvidenceStrings({research=null,memory=null}={}){
+  const values=[];
+  for(const raw of [research?.context,memory?.context]){
+    if(typeof raw!=='string'||!raw.trim())continue;
+    try{collectStringLeaves(JSON.parse(raw),values);}catch{}
+  }
+  if(Array.isArray(memory?.records))collectStringLeaves(memory.records,values);
+  return [...new Set(values.map(value=>String(value).trim()).filter(Boolean))];
+}
+
+export function validateQuotedAnswer(rawAnswer,evidenceStrings=[]){
+  let parsed;
+  try{parsed=JSON.parse(String(rawAnswer||''));}catch{return {ok:false,reason:'INVALID_JSON',quotes:[]};}
+  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||
+     Object.keys(parsed).length!==1||!Array.isArray(parsed.quotes)||
+     parsed.quotes.length<1||parsed.quotes.length>8){
+    return {ok:false,reason:'INVALID_QUOTE_SCHEMA',quotes:[]};
+  }
+  const quotes=parsed.quotes.map(value=>typeof value==='string'?value.trim():'');
+  if(quotes.some(value=>!value||value.length>4000))return {ok:false,reason:'INVALID_QUOTE_VALUE',quotes:[]};
+  if(new Set(quotes).size!==quotes.length)return {ok:false,reason:'DUPLICATE_QUOTE',quotes:[]};
+  const sources=Array.isArray(evidenceStrings)?evidenceStrings:[];
+  if(!quotes.every(quote=>sources.some(source=>typeof source==='string'&&source.includes(quote)))){
+    return {ok:false,reason:'QUOTE_NOT_IN_PROJECT_EVIDENCE',quotes:[]};
+  }
+  return {ok:true,reason:'EXACT_PROJECT_QUOTES',quotes};
+}
