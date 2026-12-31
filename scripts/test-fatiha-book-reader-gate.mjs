@@ -117,6 +117,14 @@ try{
   assert.match(numericSingle.body.answer,/اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ/);
   assert.equal(modelCalls,0,'a numbered single-ayah request should use the stored provisional record');
 
+  const missingVerseRecord=await ask('সূরা বাকারা ১ নম্বর আয়াতের শব্দ ও ব্যাকরণ বুঝিয়ে দিন');
+  assert.equal(missingVerseRecord.body.provider,'project-database-only');
+  assert.equal(missingVerseRecord.body.model_answer_blocked,true);
+  assert.equal(missingVerseRecord.body.knowledge_gate.allowed,false);
+  assert.equal(missingVerseRecord.body.knowledge_gate.external_fallback,false);
+  assert.match(missingVerseRecord.body.answer,/ডেটাবেজে|ডাটাবেজে|রেকর্ড/);
+  assert.equal(modelCalls,0,'a Quran question without a stored record must never call Gemini');
+
   const readerResponse=await entry.fetch(new Request('https://worker.test/reader/translation/1',{method:'GET'}),{});
   const readerBody=await readerResponse.json();
   assert.equal(readerResponse.status,410,'external reader proxy must be disabled');
