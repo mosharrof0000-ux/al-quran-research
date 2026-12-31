@@ -4,7 +4,7 @@
   function patch(code) {
     code = code.replace(
       'async function sendQuestion(){',
-      "async function aqrFetchWithRetry(url,options){let lastError;for(let attempt=0;attempt<2;attempt++){try{return await fetch(url,options)}catch(error){lastError=error;if(attempt===0)await new Promise(resolve=>setTimeout(resolve,700));}}throw lastError||new Error('AI Worker-এ সংযোগ করা যায়নি।')}\\nasync function sendQuestion(){"
+      "async function aqrFetchWithRetry(url,options){let lastError;for(let attempt=0;attempt<2;attempt++){try{return await fetch(url,options)}catch(error){lastError=error;if(attempt===0)await new Promise(resolve=>setTimeout(resolve,700));}}throw lastError||new Error('AI Worker-এ সংযোগ করা যায়নি।')}\nasync function sendQuestion(){"
     );
     code = code.replace('await fetch(CHAT_ENDPOINT,{', 'await aqrFetchWithRetry(CHAT_ENDPOINT,{');
     code = code.replace(
