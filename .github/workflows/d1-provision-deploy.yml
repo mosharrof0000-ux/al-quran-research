@@ -30,6 +30,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Validate migration and seed chain in disposable SQLite
+        run: python3 scripts/test-d1-migrations.py
+
       - name: Normalize and validate Cloudflare token
         shell: bash
         run: |
@@ -111,11 +114,32 @@ jobs:
             echo "Existing research data found; seed skipped."
           fi
 
-      - name: Verify D1 data
+      - name: Seed versioned AI research dataset
         working-directory: backend
+        shell: bash
         run: |
           set -euo pipefail
-          npx --yes wrangler@latest d1 execute "$DB_NAME" --remote --config .wrangler-d1.jsonc --json --command 'SELECT COUNT(*) AS surahs FROM surah; SELECT COUNT(*) AS ayahs FROM ayah; SELECT COUNT(*) AS tokens FROM token;'
+          node ../scripts/build-ai-research-d1-seed.mjs ../data/ai-research/fatiha-ai-research-v2.json /tmp/ai-research-d1-seed.sql
+          npx --yes wrangler@latest d1 execute "$DB_NAME" --remote --config .wrangler-d1.jsonc --file /tmp/ai-research-d1-seed.sql --yes
+
+      - name: Verify D1 schema, pilot data, AI research and foreign keys
+        working-directory: backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          RESULT="$(npx --yes wrangler@latest d1 execute "$DB_NAME" --remote --config .wrangler-d1.jsonc --json --command "SELECT (SELECT COUNT(*) FROM surah) AS surahs, (SELECT COUNT(*) FROM ayah) AS ayahs, (SELECT COUNT(*) FROM token) AS tokens, (SELECT COUNT(*) FROM ai_research_dataset WHERE status='AI_RESEARCH_PROVISIONAL') AS ai_research_records, (SELECT COUNT(*) FROM ai_research_dataset WHERE json_valid(dataset_json)=0) AS invalid_ai_records, (SELECT COUNT(*) FROM pragma_foreign_key_check) AS fk_violations;")"
+          printf '%s\n' "$RESULT"
+          printf '%s' "$RESULT" | node -e '
+            let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
+              const x=JSON.parse(s); const rows=x[0]?.results||x.result?.[0]?.results||[];
+              const r=rows[0]||{};
+              const expected={surahs:1,ayahs:7,tokens:4,ai_research_records:1,invalid_ai_records:0,fk_violations:0};
+              for(const [k,v] of Object.entries(expected)) if(Number(r[k])!==v) {
+                console.error("D1 verification failed:",k,"expected",v,"got",r[k]); process.exit(1);
+              }
+              console.log("D1 verification PASS",JSON.stringify(r));
+            });
+          '
 
       - name: Deploy Worker with D1 binding
         working-directory: backend
@@ -184,12 +208,17 @@ jobs:
             sleep 5
           done
           echo
-          echo "Checking Research API status..."
-          curl -fsS --connect-timeout 8 --max-time 20 -H "Origin: $ORIGIN" "$URL/api/v1/status"
-          echo
-          echo "Checking Research API Fatiha 1:1..."
-          curl -fsS --connect-timeout 8 --max-time 20 -H "Origin: $ORIGIN" "$URL/api/v1/ayah/1/1"
-          echo
+          echo "Checking Research API status and D1 storage..."
+          curl -fsS --connect-timeout 8 --max-time 20 -H "Origin: $ORIGIN" "$URL/api/v1/status" -o /tmp/aqr-status.json
+          node -e 'const x=require("/tmp/aqr-status.json"); if(x.storage!=="D1" || Number(x.ai_research_records)<1) throw new Error("D1 status/AI research storage check failed"); console.log("D1 API status PASS",x)'
+          echo "Checking all seven Fatiha ayah records..."
+          for n in 1 2 3 4 5 6 7; do
+            curl -fsS --connect-timeout 8 --max-time 20 -H "Origin: $ORIGIN" "$URL/api/v1/ayah/1/$n" -o "/tmp/ayah-$n.json"
+            node -e 'const x=require(process.argv[1]); if(!x.arabic_text || x.source!=="D1") throw new Error("D1 ayah record missing");' "/tmp/ayah-$n.json"
+          done
+          echo "Checking AI research record is served from D1..."
+          curl -fsS --connect-timeout 8 --max-time 20 -H "Origin: $ORIGIN" "$URL/api/v1/ai-research/1/7" -o /tmp/ai-research-1-7.json
+          node -e 'const x=require("/tmp/ai-research-1-7.json"); if(x.status!=="AI_RESEARCH_PROVISIONAL" || x.ayah_number!==7 || !x.tokens?.length) throw new Error("D1 AI research record invalid"); console.log("D1 AI research PASS",x.record_id,x.version)'
           echo "Checking CORS preflight..."
           curl -fsS -o /dev/null -D - -X OPTIONS -H "Origin: $ORIGIN" -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type' "$URL/"
           echo "Checking real POST chat path..."
