@@ -107,6 +107,11 @@ export async function getResearchContext(message, env, researchApi = handleResea
         }
         aiAyahs.push(item);
       }
+      const aiResearchVersion = Number(aiAyahs[0]?.version);
+      if (!Number.isInteger(aiResearchVersion) || aiResearchVersion < 1 ||
+          aiAyahs.some(item => Number(item.version) !== aiResearchVersion)) {
+        return { context: '', ref, reference_detected: true, used: false, provenance: null };
+      }
       const provenance = {
         source_type: 'PROJECT_MASTER_DATASET',
         source_file: 'data/fatiha-master-v1.json',
@@ -119,9 +124,9 @@ export async function getResearchContext(message, env, researchApi = handleResea
         analysis_status: 'AI_RESEARCH_PROVISIONAL',
         ai_research_status: 'AI_RESEARCH_PROVISIONAL',
         ai_research_record_id: 'AI-RR-S001-FATIHA-001',
-        ai_research_version: 2
+        ai_research_version: aiResearchVersion
       };
-      const context = JSON.stringify({ provenance, record: data, ai_research: { status: 'AI_RESEARCH_PROVISIONAL', record_id: 'AI-RR-S001-FATIHA-001', version: 1, ayahs: aiAyahs } }, null, 2).slice(0, 30000);
+      const context = JSON.stringify({ provenance, record: data, ai_research: { status: 'AI_RESEARCH_PROVISIONAL', record_id: 'AI-RR-S001-FATIHA-001', version: aiResearchVersion, ayahs: aiAyahs } }, null, 2).slice(0, 30000);
       return { context, ref, reference_detected: true, used: true, provenance };
     } catch {
       return { context: '', ref, reference_detected: true, used: false, provenance: null };
