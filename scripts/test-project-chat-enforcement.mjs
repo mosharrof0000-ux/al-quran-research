@@ -19,7 +19,7 @@ globalThis.fetch=async url=>{
   }
   if(target.includes('generativelanguage.googleapis.com')){
     providerCalls++;
-    throw new Error('Blocked chat must not call Gemini');
+    return new Response(JSON.stringify({candidates:[{content:{parts:[{text:'VOICE_CORRECTED'}]}}]}),{status:200,headers:{'Content-Type':'application/json'}});
   }
   throw new Error('Unexpected external fetch: '+target);
 };
@@ -43,6 +43,7 @@ try{
   assert.equal(voice.response.status,200);
   assert.equal(voice.body.mode,'voice');
   assert.equal(voice.body.provider,'test-model','voice correction remains available through the transcription-only path');
+  assert.equal(voice.body.corrected_text,'VOICE_CORRECTED');
   assert.equal(providerCalls,1,'only the voice correction request may reach Gemini in this test');
 
   console.log('PASS: chat requests are blocked before Gemini/Workers AI when project evidence is pending; voice transcription remains operational.');
