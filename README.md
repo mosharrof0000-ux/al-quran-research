@@ -36,3 +36,10 @@ AI Research Brain হলো model-এর উপরের project-specific intell
 আল-কুরআন গবেষণা এই প্রকল্পের প্রথম গবেষণা-ক্ষেত্র। ভবিষ্যতে একই Core Engine-এর উপর বিভিন্ন Research Domain, Tool, ব্যক্তিগত Workspace, Tool sharing/promotion এবং Chat-controlled Tool ecosystem তৈরি করা হবে।
 
 বর্তমান website design অক্ষুণ্ণ রেখে database architecture, AI Research Brain ও ভবিষ্যৎ laboratory engine ধাপে ধাপে বাস্তবায়ন করা হবে। কোনো পরিবর্তন করার পর version/backup/reference রেখে known-good অবস্থায় ফিরে যাওয়ার পথ বজায় রাখতে হবে।
+
+
+## বাধ্যতামূলক AI প্রবেশ নির্দেশিকা
+
+প্রকল্পে প্রবেশ করা প্রত্যেক AI agent/model-কে কাজ শুরুর আগে **[AI_INSTRUCTIONS.md](AI_INSTRUCTIONS.md)** পড়তে হবে। এটিই চূড়ান্ত Language-First AI Research Governance: AI নিজেই কুরআনের ভাষাভিত্তিক অনুবাদ ও গবেষণা করবে; কোনো মানব আকিদা/মতবাদ গ্রহণ করবে না; মতবাদভিত্তিক দাবির উত্তর ভাষাগত প্রমাণে দেবে। AI গবেষণা AI_RESEARCH হিসেবে সংরক্ষিত হবে, human approval-এর অপেক্ষায় থামবে না এবং কখনো human-verified বলে চিহ্নিত হবে না।
+
+এই নির্দেশিকা পুরোনো বিরোধী project rules-কে supersede করে। Runtime code পুরোনো gate অনুসরণ করলে সেটি implementation gap হিসেবে সংশোধন করতে হবে—নথি পরিবর্তনকে live implementation বলা যাবে না।
