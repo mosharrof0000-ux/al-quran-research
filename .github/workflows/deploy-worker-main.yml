@@ -52,6 +52,8 @@ jobs:
 
       - name: Provision and migrate the production D1 database
         shell: bash
+        env:
+          DB_NAME: al-quran-research-db
         run: |
           set -euo pipefail
           test -n "${CLOUDFLARE_API_TOKEN:-}" || {
