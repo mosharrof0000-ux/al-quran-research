@@ -76,3 +76,24 @@ jobs:
           }
           console.log("AI_RESEARCH provisional live chat OK; persisted=false; never VERIFIED.");
           NODE
+          curl --connect-timeout 8 --max-time 15 -fsS \
+            -H "Origin: $ORIGIN" -H 'Content-Type: application/json' \
+            --data '{"message":"quran","mode":"general","language":"bn"}' \
+            "$WORKER_URL/" -o /tmp/quran-router.json
+          node -e 'const x=require("/tmp/quran-router.json"); if(x.provider!=="research-request-router" || x.next_step!=="SPECIFY_SURAH_AND_AYAH") throw new Error("Bare quran router failed"); console.log("Bare quran keyword router OK")'
+          curl --connect-timeout 8 --max-time 20 -fsS \
+            -H "Origin: $ORIGIN" -H 'Content-Type: application/json' \
+            --data '{"message":"quran সূরা ফাতিহার সাতটি আয়াতের সম্পূর্ণ ভাষাগত বিশ্লেষণ দিন","mode":"general","language":"bn"}' \
+            "$WORKER_URL/" -o /tmp/fatiha-whole.json
+          node <<'NODE'
+          const fs=require('node:fs');
+          const x=JSON.parse(fs.readFileSync('/tmp/fatiha-whole.json','utf8'));
+          if(x.provider!=="project-ai-research-record" ||
+             x.answer_format!=="AI_RESEARCH_PROVISIONAL" ||
+             !String(x.answer||"").includes("الضَّالِّينَ") ||
+             !String(x.answer||"").includes("আয়াত 7")) {
+            console.error(JSON.stringify(x,null,2));
+            throw new Error("Whole Fatiha seven-ayah live-chat test failed.");
+          }
+          console.log("Whole Fatiha seven-ayah stored research route OK; no Gemini wait.");
+          NODE
