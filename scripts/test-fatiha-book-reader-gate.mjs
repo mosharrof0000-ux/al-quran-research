@@ -64,6 +64,11 @@ try{
   assert.ok(complete.body.answer.indexOf('**'+baseAyahs[0].arabic_text+'**')<complete.body.answer.indexOf('উচ্চারণ-1'));
   assert.equal(modelCalls,0);
 
+  const readerResponse=await entry.fetch(new Request('https://worker.test/reader/translation/1',{method:'GET'}),{});
+  const readerBody=await readerResponse.json();
+  assert.equal(readerResponse.status,410,'external reader proxy must be disabled');
+  assert.equal(readerBody.error,'READER_EXTERNAL_SOURCES_DISABLED');
+
   const specific=await ask('সূরা ফাতিহার ষষ্ঠী আয়াত দিন');
   assert.notEqual(specific.body.answer_format,'STORED_QURAN_BOOK_LAYOUT','a single-ayah request must not be expanded into the full surah');
   console.log('PASS: incomplete stored fields fail closed; complete stored provisional records render in book order; no external Quran source or AI model is used.');
