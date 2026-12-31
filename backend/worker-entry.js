@@ -13,7 +13,7 @@ import { buildResearchRecordProposal } from './research-record-gate.js';
 import { handlePrivateResearch } from './private-research.js';
 import { classifyResearchQuery } from './research-intelligence-router.js';
 import { formatResearchContextReference, getResearchContext } from './research-context.js';
-import { evaluateProjectKnowledgeGate, projectKnowledgeRefusal, extractApprovedEvidenceStrings, validateQuotedAnswer } from './project-knowledge-gate.js';
+import { evaluateProjectKnowledgeGate, projectKnowledgeRefusal, extractApprovedEvidenceStrings, validateQuotedAnswer, projectGovernanceAnswer } from './project-knowledge-gate.js';
 
 const ALLOWED_ORIGINS=['https://mosharrof0000-ux.github.io'];
 function corsHeaders(origin){return {'Access-Control-Allow-Origin':ALLOWED_ORIGINS.includes(origin)?origin:ALLOWED_ORIGINS[0],'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization','Content-Type':'application/json; charset=utf-8','Vary':'Origin'};}
@@ -113,6 +113,13 @@ async function directGemini(request,env,origin){
 }
 
 export default {async fetch(request,env,ctx){const origin=request.headers.get('Origin')||'';const privateResearch=await handlePrivateResearch(request,env);if(privateResearch)return privateResearch;const rp=await readerProxy(request,env);if(rp)return rp;const d=await diagnostic(request,env);if(d)return d;if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':ALLOWED_ORIGINS.includes(origin)?origin:ALLOWED_ORIGINS[0],'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Content-Type':'application/json; charset=utf-8','Vary':'Origin'}});const research=await handleResearchApi(request,env);if(research)return research;
+  // Project-governance questions are answered from the controlling policy before Qur'an-evidence gates.
+  if(request.method==='POST'){
+    let governanceBody=null;try{governanceBody=await request.clone().json();}catch{}
+    const governanceMessage=String(governanceBody?.message||'').trim();
+    const governanceAnswer=projectGovernanceAnswer(governanceMessage);
+    if(governanceAnswer)return json({answer:governanceAnswer,mode:String(governanceBody?.mode||'general'),language:'bn',provider:'project-governance-policy',governance_policy:'AI_INSTRUCTIONS.md',governance_policy_version:'FINAL-LANGUAGE-FIRST-2026-12-31',model_answer_blocked:false},200,origin);
+  }
   // Fail-closed project evidence gate: runs before every conversational provider/fallback.
   if(request.method==='POST'){
     let chatBody=null;try{chatBody=await request.clone().json();}catch{}
