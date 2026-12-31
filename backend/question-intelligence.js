@@ -118,7 +118,7 @@ export function buildStoredWordConcordance(tokenAnalysis) {
 export function renderStoredSurahOverview(surah, ayahs) {
   if (!Array.isArray(ayahs) || !ayahs.length) return '';
   const name = surah.name_bn || surah.name_bengali || surah.name_transliteration || 'সংরক্ষিত সূরা';
-  return name + ' — প্রকল্পের সংরক্ষিত আরবি পাঠ\\n\\n' +
-    ayahs.map(a => '**' + a.ayah_number + '.** ' + a.arabic_text).join('\\n\\n') +
-    '\\n\\nউৎস: প্রকল্পের ডেটাবেজ (' + (surah.dataset_version || 'সংস্করণ উল্লেখ নেই') + ')।';
+  return name + ' — প্রকল্পের সংরক্ষিত আরবি পাঠ\n\n' +
+    ayahs.map(a => '**' + a.ayah_number + '.** ' + a.arabic_text).join('\n\n') +
+    '\n\nউৎস: প্রকল্পের ডেটাবেজ (' + (surah.dataset_version || 'সংস্করণ উল্লেখ নেই') + ')।';
 }
