@@ -169,7 +169,23 @@ async function directGemini(request,env,origin){
  return null;
 }
 
-export default {async fetch(request,env,ctx){const origin=request.headers.get('Origin')||'';const privateResearch=await handlePrivateResearch(request,env);if(privateResearch)return privateResearch;const rp=await readerProxy(request,env);if(rp)return rp;const d=await diagnostic(request,env);if(d)return d;if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':ALLOWED_ORIGINS.includes(origin)?origin:ALLOWED_ORIGINS[0],'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Content-Type':'application/json; charset=utf-8','Vary':'Origin'}});const research=await handleResearchApi(request,env);if(research)return research;
+export default {async fetch(request,env,ctx){const origin=request.headers.get('Origin')||'';
+  // Defense in depth: remove the optional "quran" project label even if a request
+  // reaches this entrypoint without passing through the outer CORS wrapper.
+  if(request.method==='POST'){
+    let taggedBody=null;try{taggedBody=await request.clone().json();}catch{}
+    if(typeof taggedBody?.message==='string'){
+      const taggedMessage=taggedBody.message.normalize('NFKC').trim();
+      const tag=/^(?:qur['’]an|quran|al[-\\s]?quran|কুরআন|আল[-\\s]?কুরআন)(?=$|[\\s:：\\-–—|]|[\\u0980-\\u09ff\\u0600-\\u06ff])(?:[\\s:：\\-–—|]*)/i;
+      const taggedMatch=taggedMessage.match(tag);
+      if(taggedMatch){
+        const remainder=taggedMessage.slice(taggedMatch[0].length).trim();
+        if(!remainder)return json({answer:'কুরআন বিষয়ে ভাষাভিত্তিক গবেষণা করতে প্রস্তুত। কোন সূরা ও আয়াত নিয়ে কাজ করব? উদাহরণ: “সূরা ফাতিহা ১:২-এর শব্দ, ধাতু, রূপতত্ত্ব ও ব্যাকরণ বিশ্লেষণ করুন।”',mode:String(taggedBody.mode||'general'),language:'bn',provider:'research-request-router',next_step:'SPECIFY_SURAH_AND_AYAH',model_answer_blocked:false},200,origin);
+        const headers=new Headers(request.headers);headers.delete('content-length');
+        request=new Request(request.url,{method:'POST',headers,body:JSON.stringify({...taggedBody,message:remainder})});
+      }
+    }
+  }const privateResearch=await handlePrivateResearch(request,env);if(privateResearch)return privateResearch;const rp=await readerProxy(request,env);if(rp)return rp;const d=await diagnostic(request,env);if(d)return d;if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':ALLOWED_ORIGINS.includes(origin)?origin:ALLOWED_ORIGINS[0],'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Content-Type':'application/json; charset=utf-8','Vary':'Origin'}});const research=await handleResearchApi(request,env);if(research)return research;
   // Project-governance questions are answered from the controlling policy before Qur'an-evidence gates.
   if(request.method==='POST'){
     let governanceBody=null;try{governanceBody=await request.clone().json();}catch{}
