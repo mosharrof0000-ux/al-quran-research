@@ -1,0 +1,81 @@
+/* Project Knowledge Gate v1
+   Server-side, fail-closed authorization for conversational answers.
+   AI providers are never allowed to answer unless approved project evidence
+   covers the requested scope. Draft and pending records are not answer sources.
+*/
+const ANALYSIS_QUERY=/(?:ব্যাখ্যা|বিশ্লেষণ|অর্থ|অনুবাদ|শব্দ|root|রুট|ধাতু|ব্যাকরণ|morphology|সর্ফ|তাফসির|তাফসীর|গবেষণা|প্রমাণ|উৎস)/i;
+const AYAH_SCOPE=/S\d{3}-A\d{3}/i;
+const SURAH_SCOPE=/(?:সূরা|সুরা)\s*(?:আল[-\s]?)?(?:ফাতিহা|বাকারা|নিসা|ইখলাস|কাওসার|মুলক|ইয়াসিন|ইয়াসিন)/i;
+
+function isVerifiedRecord(record){
+  if(!record||record.status!=='VERIFIED')return false;
+  if(!Array.isArray(record.findings)||record.findings.length===0)return false;
+  if(!record.findings.every(item=>item&&item.status==='VERIFIED'&&typeof item.text==='string'&&item.text.trim()))return false;
+  return Array.isArray(record.source_refs)&&record.source_refs.length>0;
+}
+function recordCoversMessage(record,message,reference){
+  const scope=record?.scope||{};
+  if(reference){
+    const ayahId='S'+String(reference[0]).padStart(3,'0')+'-A'+String(reference[1]).padStart(3,'0');
+    return String(scope.ayah_id||'').toUpperCase()===ayahId;
+  }
+  // An ayah-scoped record cannot substantiate a whole-surah or general claim.
+  if(scope.ayah_id)return false;
+  if(SURAH_SCOPE.test(message)){
+    const requested=message.match(SURAH_SCOPE)?.[0]?.toLowerCase()||'';
+    const recorded=String(scope.surah_name_bn||scope.surah_name||'').toLowerCase();
+    return Boolean(recorded&&requested.includes(recorded)||recorded&&recorded.includes(requested));
+  }
+  return scope.scope_type==='project'&&scope.approval_scope==='CHAT_ANSWER';
+}
+
+export function evaluateProjectKnowledgeGate({message='',research=null,memory=null}={}){
+  const query=String(message||'').trim();
+  if(!query)return {allowed:false,reason:'EMPTY_QUESTION',evidence_refs:[]};
+  const reference=research?.reference_detected&&Array.isArray(research.ref)?research.ref:null;
+  if(research?.reference_detected&&!research?.used){
+    return {allowed:false,reason:'REQUESTED_AYAH_RECORD_MISSING',evidence_refs:[]};
+  }
+
+  const approvedMemory=(Array.isArray(memory?.records)?memory.records:[])
+    .filter(isVerifiedRecord)
+    .filter(record=>recordCoversMessage(record,query,reference));
+
+  if(reference){
+    const p=research?.provenance||{};
+    const textVerified=p.text_status==='VERIFIED';
+    const analysisVerified=p.analysis_status==='VERIFIED';
+    const approvedAyahMemory=approvedMemory.length>0;
+    if(ANALYSIS_QUERY.test(query)&&!analysisVerified&&!approvedAyahMemory){
+      return {allowed:false,reason:'ANALYSIS_NOT_APPROVED',evidence_refs:[]};
+    }
+    if(!ANALYSIS_QUERY.test(query)&&!textVerified&&!approvedAyahMemory){
+      return {allowed:false,reason:'AYAH_TEXT_NOT_APPROVED',evidence_refs:[]};
+    }
+    return {allowed:true,reason:'APPROVED_AYAH_EVIDENCE',evidence_refs:[
+      ...(research?.provenance?.source_file?[research.provenance.source_file]:[]),
+      ...approvedMemory.map(r=>r.record_id)
+    ]};
+  }
+
+  if(approvedMemory.length){
+    return {allowed:true,reason:'APPROVED_SCOPED_RESEARCH_RECORD',evidence_refs:approvedMemory.map(r=>r.record_id)};
+  }
+  return {
+    allowed:false,
+    reason:'NO_APPROVED_PROJECT_EVIDENCE',
+    evidence_refs:[],
+    note:'প্রকল্পের অনুমোদিত ও প্রশ্নের পরিসরের সঙ্গে মেলা গবেষণা-রেকর্ড পাওয়া যায়নি।'
+  };
+}
+
+export function projectKnowledgeRefusal(reason='NO_APPROVED_PROJECT_EVIDENCE'){
+  const messages={
+    EMPTY_QUESTION:'প্রশ্নটি খালি।',
+    REQUESTED_AYAH_RECORD_MISSING:'এই আয়াতের জন্য প্রকল্পে যাচাইযোগ্য রেকর্ড নেই। তাই অনুমান বা বাইরের সাধারণ জ্ঞান দিয়ে উত্তর দেওয়া হবে না।',
+    ANALYSIS_NOT_APPROVED:'এই আয়াতের বিশ্লেষণ এখনো প্রকল্পে অনুমোদিত হয়নি। অনুমোদিত গবেষণা সম্পন্ন না হওয়া পর্যন্ত উত্তর দেওয়া হবে না।',
+    AYAH_TEXT_NOT_APPROVED:'এই আয়াতের পাঠ এখনো প্রকল্পে অনুমোদিত নয়। যাচাই সম্পন্ন না হওয়া পর্যন্ত পাঠ বা তথ্য তৈরি করা হবে না।',
+    NO_APPROVED_PROJECT_EVIDENCE:'এই বিষয়ে প্রকল্পের অনুমোদিত গবেষণা-তথ্য এখনো পাওয়া যায়নি। তাই AI-এর নিজস্ব জ্ঞান বা বাইরের তথ্য দিয়ে উত্তর দেওয়া হবে না।'
+  };
+  return messages[reason]||messages.NO_APPROVED_PROJECT_EVIDENCE;
+}
