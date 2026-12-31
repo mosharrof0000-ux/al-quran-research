@@ -33,7 +33,7 @@ const sql = [
     sqlQuote(data.status),
     sqlQuote(data.scope.dataset_version),
     String(data.scope.surah_number),
-    sqlQuote(inputPath.replace(/^\.\//, '')),
+    sqlQuote(inputPath.replace(/^\.\.\//, '')),
     sqlQuote(JSON.stringify(data)),
     sqlQuote(data.created_at || new Date().toISOString())
   ].join(', ') + ');',
