@@ -32,6 +32,7 @@ const baseAyahs=[
 
 try{
   dataset={dataset_version:'test-project-db-v1',status:'PILOT',surah:{surah_id:'S001',surah_number:1,name_ar:'الفاتحة',name_bn:'সূরা আল-ফাতিহা',ayah_count:7,status:'ACTIVE'},ayahs:baseAyahs};
+  aiResearchData={record_id:'AI-RR-S001-FATIHA-001',version:2,status:'AI_RESEARCH_PROVISIONAL',scope:{dataset_version:'test-project-db-v1'},ayahs:baseAyahs.map((ayah,i)=>({...ayah,proposed_translation_bn:'অনুবাদ-'+(i+1),translation_status:'AI_RESEARCH_PROVISIONAL'}))};
   const incomplete=await ask('সূরা ফাতিহার সাতটি আয়াত দিন');
   assert.equal(incomplete.response.status,200);
   assert.equal(incomplete.body.provider,'project-database-only');
@@ -41,17 +42,15 @@ try{
   assert.match(incomplete.body.answer,/বাইরের উৎস বা AI-এর নিজস্ব জ্ঞান/);
   assert.equal(modelCalls,0);
 
-  dataset.ayahs=baseAyahs.map((ayah,i)=>({
+  aiResearchData.ayahs=aiResearchData.ayahs.map((ayah,i)=>({
     ...ayah,
-    bengali_pronunciation:'উচ্চারণ-'+(i+1),
-    pronunciation_status:'VERIFIED',
-    translation_bn:'অনুবাদ-'+(i+1),
-    translation_status:'VERIFIED'
+    proposed_pronunciation_bn:'উচ্চারণ-'+(i+1),
+    pronunciation_status:'AI_RESEARCH_PROVISIONAL'
   }));
   const complete=await ask('সূরা ফাতিহা দিন');
   assert.equal(complete.body.provider,'project-database-only');
   assert.equal(complete.body.answer_format,'STORED_QURAN_BOOK_LAYOUT');
-  assert.equal(complete.body.knowledge_gate.allowed,true);
+  assert.equal(complete.body.knowledge_gate.allowed,true);\n  assert.equal(complete.body.research_record.version,2);\n  assert.equal(complete.body.research_record.status,'AI_RESEARCH_PROVISIONAL');
   for(let i=1;i<=7;i++){
     assert.ok(complete.body.answer.includes('উচ্চারণ-'+i));
     assert.ok(complete.body.answer.includes('অনুবাদ-'+i));
