@@ -36,8 +36,8 @@ if (process.env.D1_ALLOW_UNMIGRATED !== 'true') {
   const parsed = JSON.parse(output);
   const rows = parsed[0]?.results || parsed.result?.[0]?.results || [];
   const state = rows[0] || {};
-  if (state.schema_version !== '1.4' || Number(state.ai_research_records) < 1 || Number(state.master_dataset_records) < 1 || Number(state.fk_violations) !== 0) {
-    throw new Error('D1 is not fully migrated/seeded (requires schema 1.4, master and AI research records, and zero FK errors); refusing to deploy.');
+  if (state.schema_version !== '1.5' || Number(state.ai_research_records) < 1 || Number(state.master_dataset_records) < 1 || Number(state.fk_violations) !== 0) {
+    throw new Error('D1 is not fully migrated/seeded (requires schema 1.5, master and AI research records, and zero FK errors); refusing to deploy.');
   }
 }
 
