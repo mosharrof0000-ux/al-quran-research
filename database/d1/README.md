@@ -19,6 +19,16 @@ Website / Android / PWA
 
 During the transition, the API keeps a read-only GitHub master-dataset fallback when `env.DB` is not configured. This prevents a missing D1 binding from breaking the existing API.
 
+## Versioned AI research storage
+
+Migration 004 adds `ai_research_dataset`. The current Fatiha AI language-research release is loaded from the first-party project file `data/ai-research/fatiha-ai-research-v2.json` by the CI seed builder. The API reads this record from D1 whenever `env.DB` is configured; it does not silently fall back to GitHub JSON if the D1 record is missing. Without D1, the transitional read-only JSON fallback remains available.
+
+AI research rows must retain `AI_RESEARCH_PROVISIONAL`; the seed builder rejects missing ayahs, duplicate ayah numbers, and any attempt to promote AI-generated translation or pronunciation to VERIFIED.
+
+## Deployment continuity
+
+Every production Worker deployment workflow must generate `backend/.wrangler-d1.jsonc` from the real database ID returned by `wrangler d1 list`, then deploy with that config. Deploying the base `wrangler.jsonc` after D1 activation would remove the binding and is therefore prohibited. The generated config is temporary and must not be committed.
+
 ## Safety
 
 - API v1 is read-only.
