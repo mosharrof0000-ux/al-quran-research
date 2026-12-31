@@ -103,7 +103,7 @@ function buildStoredAiResearchAnswer(research){
 
 function isFullFatihaReadingRequest(message){
  const text=String(message||'').normalize('NFKC').toLowerCase();
- if(!/(?:সূরা|সুরা)\s*(?:আল[-\s]?)?ফাতিহা/.test(text))return false;
+ if(!/(?:সূরা|সুরা)\s*(?:আল[-\s]?)?ফাতিহা(?:র|কে|তে)?/.test(text))return false;
  // A named single ayah must continue through the ordinary ayah route.
  if(/(?:১|1)\s*[:：/]\s*[১-৭1-7]|(?:প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠী?|সপ্তম)\s*আয়াত|(?:আয়াত|আয়াত)\s*[০-৯0-9]/.test(text))return false;
  if(/সম্পর্কে|বিষয়ে|বিষয়ে/.test(text)&&!/(?:পুরো|সম্পূর্ণ|সব\s*আয়াত|সাতটি|৭|7)/.test(text))return false;
