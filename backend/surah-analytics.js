@@ -1,13 +1,12 @@
 // Deterministic, database-only aggregate analysis for complete stored Surah records.
-const FATIHA_NAME = /(?:সূরা|সুরা)\\s*(?:আল[-\\s]?)?ফাত(?:ি|ে)হা(?:র|য়|তে)?/i;
-const WORD_COUNT_QUESTION = /(?:কয়টি|কয়টি|কত|সংখ্যা|মোট|গণনা|count|how\\s+many|number\\s+of)/i.test ? null : null;
+const FATIHA_NAME = /(?:সূরা|সুরা)\s*(?:আল[-\s]?)?ফাত(?:ি|ে)হা(?:র|য়|তে)?/i;
 
 export function isSurahAggregateQuestion(message) {
   const q = String(message || '').normalize('NFKC').toLowerCase();
   const namesSurah = FATIHA_NAME.test(q);
-  const asksAggregate = /(?:কয়টি|কয়টি|কত|সংখ্যা|মোট|গণনা|count|how\\s+many|number\\s+of)/i.test(q);
+  const asksAggregate = /(?:কয়টি|কয়টি|কত|সংখ্যা|মোট|গণনা|count|how\s+many|number\s+of)/i.test(q);
   const asksWords = /(?:শব্দ|word|words|token)/i.test(q);
-  const namesSingleAyah = /(?:আয়াত|আয়াত|verse|ayat)\\s*[০-৯0-9]|[০-৯0-9]+\\s*(?:নম্বর|নং|নাম্বার)?\\s*(?:আয়াত|আয়াত|verse|ayat)/i.test(q);
+  const namesSingleAyah = /(?:আয়াত|আয়াত|verse|ayat)\s*[০-৯0-9]|[০-৯0-9]+\s*(?:নম্বর|নং|নাম্বার)?\s*(?:আয়াত|আয়াত|verse|ayat)/i.test(q);
   return namesSurah && asksAggregate && asksWords && !namesSingleAyah;
 }
 
@@ -24,7 +23,7 @@ export function analyzeStoredSurahWordCount(surah) {
   }
   const perAyah = ordered.map(ayah => {
     // Count orthographic Arabic word units separated by whitespace in the stored text.
-    const words = ayah.arabic_text.trim().split(/\\s+/u).filter(Boolean);
+    const words = ayah.arabic_text.trim().split(/\s+/u).filter(Boolean);
     return { ayah_number: Number(ayah.ayah_number), count: words.length };
   });
   return {
@@ -43,11 +42,11 @@ export function analyzeStoredSurahWordCount(surah) {
 export function renderStoredSurahWordCount(result) {
   if (!result?.ok) return '';
   const rows = result.per_ayah.map(row => 'আয়াত ' + row.ayah_number + ': ' + row.count + 'টি').join(' | ');
-  return result.surah_name + ' — সংরক্ষিত ডেটাবেজের আরবি পাঠ বিশ্লেষণ\\n' +
-    'মোট শব্দ: ' + result.word_count + 'টি\\n' +
-    'মোট আয়াত: ' + result.ayah_count + 'টি\\n' +
-    'আয়াতভিত্তিক শব্দসংখ্যা: ' + rows + '\\n' +
-    'গণনার নিয়ম: ' + result.counting_method + '\\n' +
-    'ডেটাসেট: ' + (result.dataset_version || 'রেকর্ডে সংস্করণ উল্লেখ নেই') + '\\n' +
+  return result.surah_name + ' — সংরক্ষিত ডেটাবেজের আরবি পাঠ বিশ্লেষণ\n' +
+    'মোট শব্দ: ' + result.word_count + 'টি\n' +
+    'মোট আয়াত: ' + result.ayah_count + 'টি\n' +
+    'আয়াতভিত্তিক শব্দসংখ্যা: ' + rows + '\n' +
+    'গণনার নিয়ম: ' + result.counting_method + '\n' +
+    'ডেটাসেট: ' + (result.dataset_version || 'রেকর্ডে সংস্করণ উল্লেখ নেই') + '\n' +
     'অবস্থা: সংরক্ষিত VERIFIED আরবি পাঠ থেকে যান্ত্রিক গণনা; এটি AI_RESEARCH_PROVISIONAL ব্যাকরণগত বিশ্লেষণ নয়।';
 }
