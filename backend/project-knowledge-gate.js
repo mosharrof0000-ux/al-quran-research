@@ -5,8 +5,6 @@
 */
 const TRANSLATION_QUERY=/(?:অনুবাদ|তরজমা|বাংলা অর্থ)/i;
 const ANALYSIS_QUERY=/(?:ব্যাখ্যা|বিশ্লেষণ|শব্দ|root|রুট|ধাতু|ব্যাকরণ|morphology|সর্ফ|তাফসির|তাফসীর|গবেষণা|প্রমাণ|উৎস)/i;
-const AYAH_SCOPE=/S\d{3}-A\d{3}/i;
-const SURAH_SCOPE=/(?:সূরা|সুরা)\s*(?:আল[-\s]?)?(?:ফাতিহা|বাকারা|নিসা|ইখলাস|কাওসার|মুলক|ইয়াসিন|ইয়াসিন)/i;
 
 function isVerifiedRecord(record){
   if(!record||record.status!=='VERIFIED')return false;
@@ -23,12 +21,12 @@ function recordCoversMessage(record,message,reference){
   // An ayah-scoped record cannot substantiate a whole-surah or general claim.
   if(scope.ayah_id)return false;
   if(scope.surah_number){
-    const numeric=message.match(/(?:সূরা|সুরা)\\s*(\\d{1,3})/i);
+    const numeric=message.match(/(?:সূরা|সুরা)\s*(\d{1,3})/i);
     if(numeric)return Number(numeric[1])===Number(scope.surah_number);
   }
   const recorded=String(scope.surah_name_bn||scope.surah_name||'').trim().toLowerCase();
   if(recorded)return message.toLowerCase().includes(recorded);
-  if(/(?:সূরা|সুরা)\\s+/i.test(message))return false;
+  if(/(?:সূরা|সুরা)\s+/i.test(message))return false;
   return scope.scope_type==='project'&&scope.approval_scope==='CHAT_ANSWER';
 }
 
@@ -60,7 +58,7 @@ export function evaluateProjectKnowledgeGate({message='',research=null,memory=nu
       return {allowed:false,reason:'AYAH_TEXT_NOT_APPROVED',evidence_refs:[]};
     }
     return {allowed:true,reason:'APPROVED_AYAH_EVIDENCE',evidence_refs:[
-      ...(research?.provenance?.source_file?[research.provenance.source_file]:[]),
+      ...(p.source_file?[p.source_file]:[]),
       ...approvedMemory.map(r=>r.record_id)
     ]};
   }
@@ -68,20 +66,16 @@ export function evaluateProjectKnowledgeGate({message='',research=null,memory=nu
   if(approvedMemory.length){
     return {allowed:true,reason:'APPROVED_SCOPED_RESEARCH_RECORD',evidence_refs:approvedMemory.map(r=>r.record_id)};
   }
-  return {
-    allowed:false,
-    reason:'NO_APPROVED_PROJECT_EVIDENCE',
-    evidence_refs:[],
-    note:'প্রকল্পের অনুমোদিত ও প্রশ্নের পরিসরের সঙ্গে মেলা গবেষণা-রেকর্ড পাওয়া যায়নি।'
-  };
+  return {allowed:false,reason:'NO_APPROVED_PROJECT_EVIDENCE',evidence_refs:[]};
 }
 
 export function projectKnowledgeRefusal(reason='NO_APPROVED_PROJECT_EVIDENCE'){
   const messages={
     EMPTY_QUESTION:'প্রশ্নটি খালি।',
     REQUESTED_AYAH_RECORD_MISSING:'এই আয়াতের জন্য প্রকল্পে যাচাইযোগ্য রেকর্ড নেই। তাই অনুমান বা বাইরের সাধারণ জ্ঞান দিয়ে উত্তর দেওয়া হবে না।',
+    TRANSLATION_NOT_APPROVED:'এই আয়াতের বাংলা অনুবাদ এখনো প্রকল্পে অনুমোদিত হয়নি। অনুমোদিত অনুবাদ ছাড়া উত্তর দেওয়া হবে না।',
     ANALYSIS_NOT_APPROVED:'এই আয়াতের বিশ্লেষণ এখনো প্রকল্পে অনুমোদিত হয়নি। অনুমোদিত গবেষণা সম্পন্ন না হওয়া পর্যন্ত উত্তর দেওয়া হবে না।',
-    AYAH_TEXT_NOT_APPROVED:'এই আয়াতের পাঠ এখনো প্রকল্পে অনুমোদিত নয়। যাচাই সম্পন্ন না হওয়া পর্যন্ত পাঠ বা তথ্য তৈরি করা হবে না।',
+    AYAH_TEXT_NOT_APPROVED:'এই আয়াতের পাঠ এখনো প্রকল্পে অনুমোদিত নয়। যাচাই সম্পন্ন না হওয়া পর্যন্ত পাঠ বা তথ্য তৈরি করা হবে না.',
     NO_APPROVED_PROJECT_EVIDENCE:'এই বিষয়ে প্রকল্পের অনুমোদিত গবেষণা-তথ্য এখনো পাওয়া যায়নি। তাই AI-এর নিজস্ব জ্ঞান বা বাইরের তথ্য দিয়ে উত্তর দেওয়া হবে না।'
   };
   return messages[reason]||messages.NO_APPROVED_PROJECT_EVIDENCE;
