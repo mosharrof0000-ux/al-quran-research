@@ -207,7 +207,8 @@ function isFullFatihaReadingRequest(message){
  // A named single ayah must continue through the ordinary ayah route.
  if(/(?:১|1)\s*[:：/]\s*[১-৭1-7]|(?:প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠী?|সপ্তম)\s*(?:নং|নম্বর)?\s*(?:আয়াত|আয়াত)|(?:আয়াত|আয়াত)\s*[০-৯0-9]|[০-৯0-9]+\s*(?:নম্বর|নং|নাম্বার)\s*(?:আয়াত|আয়াত)|[০-৯0-9]+\s*(?:তম|ষ্ঠ)?\s*আয়াত/.test(text))return false;
  if(/সম্পর্কে|বিষয়ে|বিষয়ে/.test(text)&&!/(?:পুরো|সম্পূর্ণ|সব\s*আয়াত|সাতটি|৭|7)/.test(text))return false;
- return /(?:পাঠ|দিন|দাও|দেখান|দেখাও|সম্পূর্ণ|পুরো|সাতটি|৭|7|সব\s*আয়াত|আয়াতগুলো)/.test(text);
+ const asksWholeResearch=/(?:বিশ্লেষণ|গবেষণা|অনুবাদ|তরজমা|অর্থ|উচ্চারণ|শব্দভিত্তিক|টেবিল|সারণি|ধাতু|ব্যাকরণ|research|analysis|translation|grammar|morphology|linguistic)/i.test(text);
+ return asksWholeResearch||/(?:পাঠ|দিন|দাও|দেখান|দেখাও|সম্পূর্ণ|পুরো|সাতটি|৭|7|সব\s*আয়াত|আয়াতগুলো)/.test(text);
 }
 async function storedFatihaReaderResponse(message,mode,origin,env){
  // Explicit whole-surah research must use the versioned AI research records,
@@ -360,7 +361,7 @@ async function storedDatabaseQuestionResponse(message,mode,origin,env){
   const aiAyahs=await loadStoredAiAyahs(surah,env);if(!aiAyahs)return projectOnlyRefusal(message,'AI_WORD_RECORDS_INCOMPLETE',origin,mode);
   const tokens=analyzeStoredSurahWordTokens(aiAyahs);if(!tokens.ok)return projectOnlyRefusal(message,tokens.reason,origin,mode);
   recordStatus='AI_RESEARCH_PROVISIONAL';
-  const cell=v=>String(v||'—').replace(/\\|/g,'\\\\|').replace(/\\r?\\n/g,' ');
+  const cell=v=>String(v||'—').replace(/\|/g,'\\|').replace(/[\r\n]/g,' ');
   const table=(headers,rows)=>['| '+headers.join(' | ')+' |','| '+headers.map(()=> '---').join(' | ')+' |',...rows.map(row=>'| '+row.map(cell).join(' | ')+' |')].join('\\n');
   if(query.intent==='WORD_CONCORDANCE'){
    const result=buildStoredWordConcordance(tokens);if(!result.ok||!result.groups.length)return projectOnlyRefusal(message,'NO_REPEATED_WORDS_IN_STORED_AI_RECORD',origin,mode);
@@ -477,6 +478,11 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
     const projectOnlyMessage=String(projectOnlyBody?.message||'').trim();
     const isQuranDomain=/(?:কুরআন|কোরআন|qur['’]?an|সূরা|সুরা|আয়াত|আয়াত|ayat|verse|আরবি পাঠ|arabic text|তিলাওয়াত)/i.test(projectOnlyMessage);
     if(isQuranDomain&&!isFullFatihaReadingRequest(projectOnlyMessage)){
+      const questionIntent=classifyStoredQuestion(projectOnlyMessage);
+      if(questionIntent.surah_name_query&&questionIntent.intent!=='AYAH_LOOKUP'){
+        const intelligentResponse=await storedDatabaseQuestionResponse(projectOnlyMessage,String(projectOnlyBody?.mode||'general'),origin,env);
+        if(intelligentResponse)return intelligentResponse;
+      }
       // Whole-Surah aggregate questions are answered by deterministic analysis of
       // the complete VERIFIED Arabic text already stored in the project database.
       if(isSurahAggregateQuestion(projectOnlyMessage)){
