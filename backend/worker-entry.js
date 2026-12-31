@@ -63,6 +63,43 @@ async function diagnostic(request,env){
  try{const model=env.GEMINI_MODEL||'gemini-2.5-flash';const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':env.GEMINI_API_KEY},body:JSON.stringify({contents:[{role:'user',parts:[{text:'Reply with exactly: OK'}]}],generationConfig:{maxOutputTokens:8,temperature:0}})});out.gemini_model=model;out.gemini_http_status=r.status;out.gemini_test=r.ok?'success':'failed';if(!r.ok){out.ok=false;out.gemini_error=(await r.text().catch(()=>'' )).slice(0,300);}}catch(e){out.ok=false;out.gemini_test='network-error';out.gemini_error=String(e?.message||e).slice(0,300);}return json(out,200,origin);
 }
 
+
+function renderStoredAiResearchAyah(item){
+ if(!item||item.status!=='AI_RESEARCH_PROVISIONAL'||!Array.isArray(item.tokens)||!item.tokens.length)return '';
+ const lines=[`আয়াত ${item.ayah_number||''}`,item.arabic_text||'',item.proposed_translation_bn?`AI-গবেষণার বাংলা প্রস্তাব: ${item.proposed_translation_bn}`:'',item.sentence_analysis_bn?`বাক্যগঠন: ${item.sentence_analysis_bn}`:'','শব্দভিত্তিক বিশ্লেষণ:'];
+ for(const token of item.tokens){
+  const roots=Array.isArray(token.root_candidates)&&token.root_candidates.length?token.root_candidates.join(' / '):'প্রযোজ্য নয়/নির্ধারিত নয়';
+  lines.push(`${token.position||''}. ${token.arabic||''} — ${token.gloss_bn||'অর্থ উল্লেখ নেই'}`);
+  lines.push(`   Lemma: ${token.lemma||'উল্লেখ নেই'} | Root: ${roots} (${token.root_status||'অনির্দিষ্ট'})`);
+  if(token.morphology_bn)lines.push(`   রূপতত্ত্ব: ${token.morphology_bn}`);
+  if(token.syntax_bn)lines.push(`   ব্যাকরণ: ${token.syntax_bn}`);
+  if(token.confidence)lines.push(`   Confidence: ${token.confidence}`);
+  if(token.uncertainty_bn)lines.push(`   অনিশ্চয়তা: ${token.uncertainty_bn}`);
+ }
+ if(Array.isArray(item.uncertainties)&&item.uncertainties.length){
+  lines.push('আয়াত-সংক্রান্ত অনিশ্চয়তা:');
+  for(const note of item.uncertainties)lines.push('- '+note);
+ }
+ return lines.filter(Boolean).join('\\n');
+}
+function buildStoredAiResearchAnswer(research){
+ try{
+  const envelope=JSON.parse(research?.context||'{}');
+  const ai=envelope?.ai_research;
+  if(!ai||ai.status!=='AI_RESEARCH_PROVISIONAL')return '';
+  const ayahs=Array.isArray(ai.ayahs)?ai.ayahs:[ai];
+  if(!ayahs.length||ayahs.some(item=>!renderStoredAiResearchAyah(item)))return '';
+  const whole=ayahs.length===7;
+  return [
+   whole?'সূরা আল-ফাতিহা — প্রকল্পে সংরক্ষিত AI ভাষাগত গবেষণা':'সূরা আল-ফাতিহা — আয়াতভিত্তিক AI ভাষাগত গবেষণা',
+   'গবেষণার অবস্থা: AI_RESEARCH_PROVISIONAL (AI-উৎপন্ন খসড়া; VERIFIED নয়)।',
+   'উৎস: '+(envelope.provenance?.source_file||'প্রকল্পের AI গবেষণা রেকর্ড')+'; রেকর্ড: '+(ai.record_id||'AI research record')+'; সংস্করণ: '+(ai.version||1),
+   ...ayahs.map(renderStoredAiResearchAyah),
+   'নীতি: Root/ব্যাকরণে মতভেদ ও অনিশ্চয়তা আলাদাভাবে দেখানো হয়েছে। এই ফলাফলকে মানব-যাচাইকৃত বা VERIFIED বলা হচ্ছে না।'
+  ].join('\\n\\n');
+ }catch{return '';}
+}
+
 async function directGemini(request,env,origin){
  if(request.method!=='POST'||!env.GEMINI_API_KEY)return null;let body;try{body=await request.clone().json();}catch{return null;}
  const message=String(body?.message||'').trim();if(!message)return null;
@@ -87,6 +124,10 @@ async function directGemini(request,env,origin){
  const provenanceInstruction=`\n\nগবেষণা-উৎস ও গবেষণা-মেমরি ব্যবহারের বাধ্যতামূলক নিয়ম:\n- যদি PROJECT_MASTER_DATASET context দেওয়া থাকে, প্রতিটি গবেষণা-দাবির পাশে প্রকল্পের সুনির্দিষ্ট উৎস দাও।\n- উৎসের ন্যূনতম পরিচয়: source_file, dataset_version, ayah_id; শব্দ-স্তরে token_id থাকলে সেটিও দাও।\n- কোন তথ্য VERIFIED/ESTABLISHED/DISPUTED/PENDING তা রেকর্ডের status অনুযায়ী বলো।\n- প্রকল্পের রেকর্ডে কোনো তথ্য না থাকলে ঠিক এই অর্থে বলো: “প্রকল্পের ডেটায় নেই”। নিজের সাধারণ জ্ঞান দিয়ে অনুপস্থিত তথ্য পূরণ করবে না।\n- evidence_records থাকলে সেগুলোকে বাহ্যিক reference হিসেবে আলাদা দেখাও; বাহ্যিক উৎসকে নিজস্ব verified data বানিও না।
 - ai_research field থাকলে সেটি একই আয়াতের পূর্ববর্তী AI_RESEARCH_PROVISIONAL খসড়া; master VERIFIED data নয়। সেটিকে context হিসেবে ব্যবহার করতে পারো, কিন্তু স্বাধীনভাবে ভাষাগত যুক্তি পরীক্ষা করবে এবং ভুল/অনিশ্চয়তা থাকলে সংশোধন করবে।\n- source_file বা record না থাকলে কোনো কাল্পনিক ফাইল/রেকর্ড/লাইন নম্বর তৈরি করবে না।\n- READ_ONLY_VERSIONED_RESEARCH_MEMORY context থাকলে সেটিকে পূর্ববর্তী গবেষণার context হিসেবে ব্যবহার করো; record_id, version, status, scope ও source_refs স্পষ্ট রাখো।\n- পুরোনো record-কে নতুন ফল বলে উপস্থাপন করবে না। SUPERSEDED/PENDING_REVIEW/DISPUTED record-এর status গোপন করবে না।\n- AI নিজে থেকে GitHub research record লিখেছে বা VERIFIED করেছে—এমন দাবি করবে না। নতুন গবেষণা-ফল সংরক্ষণের প্রয়োজন হলে সংরক্ষণযোগ্য record প্রস্তাব করবে।`;
  const aiResearchAllowed=Boolean(research.reference_detected&&research.used&&research.provenance?.text_status==='VERIFIED'&&(/(?:অনুবাদ|তরজমা|অর্থ|মানে|ব্যাখ্যা|বিশ্লেষণ|শব্দ|root|রুট|ধাতু|ব্যাকরণ|morphology|সর্ফ|গবেষণা|প্রমাণ|উৎস)/i.test(message)));
+ if(aiResearchAllowed&&research.provenance?.ai_research_record_id){
+   const storedAnswer=buildStoredAiResearchAnswer(research);
+   if(storedAnswer)return json({answer:storedAnswer,mode,language:'bn',provider:'project-ai-research-record',answer_format:'AI_RESEARCH_PROVISIONAL',knowledge_gate:{allowed:true,reason:'AI_RESEARCH_ALLOWED_PROVISIONAL',evidence_refs:[research.provenance.source_file||'data/fatiha-master-v1.json',research.provenance.ai_research_record_id]},research_context_used:true,research_reference_detected:true,research_context_ref:formatResearchContextReference(research.ref),research_provenance:research.provenance,research_record_proposal:{record_type:'AI_RESEARCH',status:'AI_RESEARCH_PROVISIONAL',persisted:false,record_id:research.provenance.ai_research_record_id,source_file:research.provenance.source_file}});
+ }
  const evidenceStrings=extractApprovedEvidenceStrings({research,memory,message});
  if(!aiResearchAllowed&&!evidenceStrings.length){
    return json({answer:projectKnowledgeRefusal('NO_APPROVED_PROJECT_EVIDENCE'),mode,language:'bn',provider:'project-knowledge-gate',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'EMPTY_APPROVED_EVIDENCE_CONTEXT',evidence_refs:[]}},200,origin);
