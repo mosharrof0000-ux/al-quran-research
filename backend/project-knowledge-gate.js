@@ -3,7 +3,8 @@
    AI providers are never allowed to answer unless approved project evidence
    covers the requested scope. Draft and pending records are not answer sources.
 */
-const TRANSLATION_QUERY=/(?:অনুবাদ|তরজমা|বাংলা অর্থ)/i;
+const TRANSLATION_QUERY=/(?:অনুবাদ|তরজমা|অর্থ|মানে)/i;
+const TEXT_QUERY=/(?:আরবি|পাঠ|লিখুন|দেখান|arabic|text)/i;
 const ANALYSIS_QUERY=/(?:ব্যাখ্যা|বিশ্লেষণ|শব্দ|root|রুট|ধাতু|ব্যাকরণ|morphology|সর্ফ|তাফসির|তাফসীর|গবেষণা|প্রমাণ|উৎস)/i;
 
 function isVerifiedRecord(record){
@@ -54,8 +55,8 @@ export function evaluateProjectKnowledgeGate({message='',research=null,memory=nu
     if(ANALYSIS_QUERY.test(query)&&!analysisVerified&&!approvedAyahMemory){
       return {allowed:false,reason:'ANALYSIS_NOT_APPROVED',evidence_refs:[]};
     }
-    if(!TRANSLATION_QUERY.test(query)&&!ANALYSIS_QUERY.test(query)&&!textVerified&&!approvedAyahMemory){
-      return {allowed:false,reason:'AYAH_TEXT_NOT_APPROVED',evidence_refs:[]};
+    if(!TRANSLATION_QUERY.test(query)&&!ANALYSIS_QUERY.test(query)&&(!TEXT_QUERY.test(query)||!textVerified)&&!approvedAyahMemory){
+      return {allowed:false,reason:TEXT_QUERY.test(query)?'AYAH_TEXT_NOT_APPROVED':'QUESTION_TYPE_NOT_APPROVED',evidence_refs:[]};
     }
     return {allowed:true,reason:'APPROVED_AYAH_EVIDENCE',evidence_refs:[
       ...(p.source_file?[p.source_file]:[]),
@@ -76,6 +77,7 @@ export function projectKnowledgeRefusal(reason='NO_APPROVED_PROJECT_EVIDENCE'){
     TRANSLATION_NOT_APPROVED:'এই আয়াতের বাংলা অনুবাদ এখনো প্রকল্পে অনুমোদিত হয়নি। অনুমোদিত অনুবাদ ছাড়া উত্তর দেওয়া হবে না।',
     ANALYSIS_NOT_APPROVED:'এই আয়াতের বিশ্লেষণ এখনো প্রকল্পে অনুমোদিত হয়নি। অনুমোদিত গবেষণা সম্পন্ন না হওয়া পর্যন্ত উত্তর দেওয়া হবে না।',
     AYAH_TEXT_NOT_APPROVED:'এই আয়াতের পাঠ এখনো প্রকল্পে অনুমোদিত নয়। যাচাই সম্পন্ন না হওয়া পর্যন্ত পাঠ বা তথ্য তৈরি করা হবে না.',
+    QUESTION_TYPE_NOT_APPROVED:'এই প্রশ্নের ধরনটি সমর্থন করার মতো অনুমোদিত প্রকল্প-তথ্য এখনো নেই। তাই অনুমান করে উত্তর দেওয়া হবে না.',
     NO_APPROVED_PROJECT_EVIDENCE:'এই বিষয়ে প্রকল্পের অনুমোদিত গবেষণা-তথ্য এখনো পাওয়া যায়নি। তাই AI-এর নিজস্ব জ্ঞান বা বাইরের তথ্য দিয়ে উত্তর দেওয়া হবে না।'
   };
   return messages[reason]||messages.NO_APPROVED_PROJECT_EVIDENCE;
