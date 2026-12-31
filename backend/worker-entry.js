@@ -346,7 +346,7 @@ async function storedDatabaseQuestionResponse(message,mode,origin,env){
   answer=renderStoredSurahOverview(surah,ayahs);
  }else if(query.intent==='AYAH_COUNT'){
   const result=analyzeStoredSurahAyahCount(surah);if(!result.ok)return projectOnlyRefusal(message,result.reason,origin,mode);
-  answer=name+'-এ মোট '+result.count+'টি আয়াত আছে।\\n\\nউৎস: প্রকল্পের সংরক্ষিত ধারাবাহিক VERIFIED আয়াত-রেকর্ড।';
+  answer=name+'-এ মোট '+result.count+'টি আয়াত আছে।\n\nউৎস: প্রকল্পের সংরক্ষিত ধারাবাহিক VERIFIED আয়াত-রেকর্ড।';
   analysis={metric:result.metric,count:result.count,method:result.method,dataset_version:result.dataset_version};
  }else if(query.intent==='WORD_COUNT'){
   const result=analyzeStoredSurahWordCount(surah);if(!result.ok)return projectOnlyRefusal(message,result.reason,origin,mode);
@@ -354,21 +354,21 @@ async function storedDatabaseQuestionResponse(message,mode,origin,env){
   analysis={metric:'orthographic_word_count',count:result.word_count,method:result.counting_method,per_ayah:result.per_ayah,dataset_version:result.dataset_version};
  }else if(query.intent==='ARABIC_LETTER_COUNT'){
   const result=analyzeStoredSurahArabicLetters(surah);if(!result.ok)return projectOnlyRefusal(message,result.reason,origin,mode);
-  answer=name+'-এর আরবি পাঠে মোট '+result.count+'টি আরবি অক্ষর পাওয়া গেছে।\\n\\nআয়াতভিত্তিক সংখ্যা: '+result.per_ayah.map(x=>'আয়াত '+x.ayah_number+': '+x.count).join(' | ')+'।\\n\\nগণনার নিয়ম: '+result.method+'\\nডেটাসেট: '+(result.dataset_version||'সংস্করণ উল্লেখ নেই');
+  answer=name+'-এর আরবি পাঠে মোট '+result.count+'টি আরবি অক্ষর পাওয়া গেছে।\n\nআয়াতভিত্তিক সংখ্যা: '+result.per_ayah.map(x=>'আয়াত '+x.ayah_number+': '+x.count).join(' | ')+'।\n\nগণনার নিয়ম: '+result.method+'\nডেটাসেট: '+(result.dataset_version||'সংস্করণ উল্লেখ নেই');
   analysis={metric:result.metric,count:result.count,method:result.method,per_ayah:result.per_ayah,dataset_version:result.dataset_version};
  }else if(['WORD_TABLE','WORD_CONCORDANCE','SORTED_WORDS'].includes(query.intent)){
   const aiAyahs=await loadStoredAiAyahs(surah,env);if(!aiAyahs)return projectOnlyRefusal(message,'AI_WORD_RECORDS_INCOMPLETE',origin,mode);
   const tokens=analyzeStoredSurahWordTokens(aiAyahs);if(!tokens.ok)return projectOnlyRefusal(message,tokens.reason,origin,mode);
   recordStatus='AI_RESEARCH_PROVISIONAL';
   const cell=v=>String(v||'—').replace(/\|/g,'\\|').replace(/[\r\n]/g,' ');
-  const table=(headers,rows)=>['| '+headers.join(' | ')+' |','| '+headers.map(()=> '---').join(' | ')+' |',...rows.map(row=>'| '+row.map(cell).join(' | ')+' |')].join('\\n');
+  const table=(headers,rows)=>['| '+headers.join(' | ')+' |','| '+headers.map(()=> '---').join(' | ')+' |',...rows.map(row=>'| '+row.map(cell).join(' | ')+' |')].join('\n');
   if(query.intent==='WORD_CONCORDANCE'){
    const result=buildStoredWordConcordance(tokens);if(!result.ok||!result.groups.length)return projectOnlyRefusal(message,'NO_REPEATED_WORDS_IN_STORED_AI_RECORD',origin,mode);
-   answer=name+' — একই লিখিত শব্দের পুনরাবৃত্তি\\n\\n'+table(['শব্দ','কতবার','যে আয়াত ও অবস্থানে আছে'],result.groups.map(g=>[g.word,String(g.occurrences.length),g.occurrences.map(o=>'আয়াত '+o.ayah_number+', শব্দ '+o.position).join('; ')]))+'\\n\\nমিলের নিয়ম: '+result.method+'\\nঅবস্থা: AI_RESEARCH_PROVISIONAL';
+   answer=name+' — একই লিখিত শব্দের পুনরাবৃত্তি\n\n'+table(['শব্দ','কতবার','যে আয়াত ও অবস্থানে আছে'],result.groups.map(g=>[g.word,String(g.occurrences.length),g.occurrences.map(o=>'আয়াত '+o.ayah_number+', শব্দ '+o.position).join('; ')]))+'\n\nমিলের নিয়ম: '+result.method+'\nঅবস্থা: AI_RESEARCH_PROVISIONAL';
    analysis={metric:'repeated_surface_words',unique_word_count:result.unique_word_count,repeated_word_types:result.repeated_word_types,groups:result.groups};
   }else{
    const sorted=[...tokens.tokens].sort((a,b)=>a.ayah_number-b.ayah_number||a.position-b.position);
-   answer=name+' — শব্দভিত্তিক ধারাবাহিক তালিকা\\n\\n'+table(['ক্রম','আয়াত','আরবি শব্দ','মূল শব্দ','ধাতু','বাংলা অর্থ'],sorted.map((t,i)=>[String(i+1),'আয়াত '+t.ayah_number,t.arabic,t.lemma||'রেকর্ডে নেই',t.root_candidates.join(' / ')||'রেকর্ডে নেই',t.gloss_bn||'রেকর্ডে নেই']))+'\\n\\nউৎস: প্রকল্পের সংরক্ষিত AI গবেষণা-রেকর্ড। অবস্থা: AI_RESEARCH_PROVISIONAL; অনুপস্থিত ঘর অনুমান করে পূরণ করা হয়নি।';
+   answer=name+' — শব্দভিত্তিক ধারাবাহিক তালিকা\n\n'+table(['ক্রম','আয়াত','আরবি শব্দ','মূল শব্দ','ধাতু','বাংলা অর্থ'],sorted.map((t,i)=>[String(i+1),'আয়াত '+t.ayah_number,t.arabic,t.lemma||'রেকর্ডে নেই',t.root_candidates.join(' / ')||'রেকর্ডে নেই',t.gloss_bn||'রেকর্ডে নেই']))+'\n\nউৎস: প্রকল্পের সংরক্ষিত AI গবেষণা-রেকর্ড। অবস্থা: AI_RESEARCH_PROVISIONAL; অনুপস্থিত ঘর অনুমান করে পূরণ করা হয়নি।';
    analysis={metric:'stored_word_sequence',token_count:tokens.count,status:tokens.status};
   }
  }else{
