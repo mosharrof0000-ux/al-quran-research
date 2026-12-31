@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Apply the exact production migration/seed chain to disposable SQLite and assert integrity."""
+from pathlib import Path
+import sqlite3
+
+ROOT = Path(__file__).resolve().parents[1]
+db = sqlite3.connect(":memory:")
+db.execute("PRAGMA foreign_keys = ON")
+
+for path in sorted((ROOT / "migrations").glob("*.sql")):
+    db.executescript(path.read_text(encoding="utf-8"))
+    print("APPLIED", path.name)
+
+db.executescript((ROOT / "database" / "pilot_fatiha_v0.1.sql").read_text(encoding="utf-8"))
+
+checks = {
+    "surah": 1,
+    "ayah": 7,
+    "token": 4,
+    "token_lexeme": 4,
+    "morphology": 4,
+    "pronunciation": 4,
+    "root": 3,
+    "lexeme": 4,
+}
+for table, expected in checks.items():
+    actual = db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+    if actual != expected:
+        raise SystemExit(f"FAIL {table}: expected {expected}, got {actual}")
+    print("PASS", table, actual)
+
+fk_errors = db.execute("PRAGMA foreign_key_check").fetchall()
+if fk_errors:
+    raise SystemExit(f"FAIL foreign_key_check: {fk_errors}")
+
+# Validate the D1 API's primary joins against the migrated schema.
+row = db.execute("""
+SELECT s.surah_number, a.ayah_number, a.arabic_text
+FROM surah s JOIN ayah a ON a.surah_id=s.surah_id
+WHERE s.surah_number=1 AND a.ayah_number=1 AND s.status='ACTIVE' AND a.status='ACTIVE'
+""").fetchone()
+if not row or row[0] != 1 or row[1] != 1:
+    raise SystemExit("FAIL Research API ayah lookup")
+tokens = db.execute("""
+SELECT t.token_id, p.pronunciation, m.part_of_speech
+FROM token t
+LEFT JOIN pronunciation p ON p.token_id=t.token_id AND p.language_code='bn'
+LEFT JOIN morphology m ON m.token_id=t.token_id
+WHERE t.ayah_id='S001-A001' AND t.status='ACTIVE'
+ORDER BY t.position
+""").fetchall()
+if len(tokens) != 4:
+    raise SystemExit(f"FAIL Research API token join: expected 4, got {len(tokens)}")
+if db.execute("SELECT COUNT(*) FROM source").fetchone()[0] != 0:
+    raise SystemExit("FAIL: external reference source records must not be seeded into the project database")
+
+print("PASS foreign_key_check")
+print("PASS Research API joins")
+print("PASS first-party-only seed policy")
+print("RESULT: D1 migration chain and Fatiha pilot seed are structurally valid.")
