@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+
+const endpoint = process.env.WORKER_URL || 'https://al-quran-research.mosharrof0000.workers.dev/';
+async function ask(message) {
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message, mode: 'general', language: 'bn' })
+  });
+  const body = await response.json();
+  assert.equal(response.ok, true, 'Worker HTTP response must succeed for: ' + message);
+  assert.ok(body.answer, 'Worker must return an answer for: ' + message);
+  return body;
+}
+
+const words = await ask('সুরা ফাতেহা কয়টি শব্দ');
+assert.equal(words.provider, 'project-database-analysis');
+assert.equal(words.answer_format, 'STORED_DATASET_ANALYTICS');
+assert.equal(words.analysis?.count, 29);
+assert.deepEqual(words.analysis?.per_ayah?.map(x => x.count), [4, 4, 2, 3, 4, 3, 9]);
+assert.equal(words.knowledge_gate?.external_fallback, false);
+
+const ayahs = await ask('সুরা ফাতেহা কয়টি আয়াত');
+assert.equal(ayahs.provider, 'project-database-analysis');
+assert.equal(ayahs.answer_format, 'STORED_DATASET_ANALYTICS');
+assert.equal(ayahs.analysis?.count, 7);
+
+const letters = await ask('সুরা ফাতেহা আরবি হরফ কয়টি');
+assert.equal(letters.provider, 'project-database-analysis');
+assert.equal(letters.analysis?.count, 143);
+assert.equal(letters.knowledge_gate?.external_fallback, false);
+
+const table = await ask('সুরা ফাতেহার শব্দভিত্তিক টেবিল সাজাও');
+assert.equal(table.provider, 'project-ai-research-record');
+assert.equal(table.answer_format, 'AI_RESEARCH_PROVISIONAL');
+assert.equal(table.analysis?.token_count, 31);
+assert.ok(table.answer.includes('| আরবি শব্দ |'));
+
+const concordance = await ask('সুরা ফাতেহার কোন শব্দের সাথে একই রকম শব্দ আছে');
+assert.equal(concordance.answer_format, 'AI_RESEARCH_PROVISIONAL');
+assert.equal(concordance.analysis?.repeated_word_types, 5);
+assert.equal(concordance.analysis?.repeated_lemma_types, 7);
+
+const sorted = await ask('সুরা ফাতেহা শব্দভিত্তিকভাবে সিরিয়ালে সাজিয়ে দাও');
+assert.equal(sorted.answer_format, 'AI_RESEARCH_PROVISIONAL');
+assert.equal(sorted.analysis?.token_count, 31);
+
+const bare = await ask('সুরা ফাতেহা');
+assert.equal(bare.answer_format, 'STORED_QURAN_BOOK_LAYOUT');
+assert.equal(bare.knowledge_gate?.external_fallback, false);
+
+const translation = await ask('সুরা ফাতেহার বাংলা অনুবাদ');
+assert.equal(translation.answer_format, 'AI_RESEARCH_PROVISIONAL_TRANSLATION_ONLY');
+assert.ok(translation.answer.includes('বাংলা অনুবাদ:'));
+assert.ok(!translation.answer.includes('বাংলা উচ্চারণ:'));
+
+const research = await ask('সুরা ফাতেহার বিশ্লেষণ');
+assert.equal(research.answer_format, 'AI_RESEARCH_PROVISIONAL');
+assert.ok(research.answer.includes('শব্দ ও অর্থের তালিকা'));
+
+const ordinalAyah = await ask('সুরা ফাতেহার ষষ্ঠ আয়াতের বাংলা উচ্চারণ');
+assert.equal(ordinalAyah.answer_format, 'AI_RESEARCH_PROVISIONAL_PRONUNCIATION_ONLY');
+assert.ok(ordinalAyah.answer.includes('বাংলা উচ্চারণ:'));
+
+const numberWordAyah = await ask('সুরা ফাতেহার ছয় নম্বর আয়াতের বাংলা উচ্চারণ');
+assert.equal(numberWordAyah.answer_format, 'AI_RESEARCH_PROVISIONAL_PRONUNCIATION_ONLY');
+
+const invalidAyah = await ask('সুরা ফাতেহা 10 নম্বর আয়াত');
+assert.equal(invalidAyah.model_answer_blocked, true);
+assert.equal(invalidAyah.knowledge_gate?.external_fallback, false);
+
+const missingSurah = await ask('সুরা নাস');
+assert.equal(missingSurah.model_answer_blocked, true);
+assert.equal(missingSurah.knowledge_gate?.external_fallback, false);
+
+console.log('PASS: live Bengali Surah intent routing, database analytics, word tables, concordance, ordinal ayahs, and fail-closed missing records.');
