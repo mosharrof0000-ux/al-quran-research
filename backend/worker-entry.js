@@ -100,6 +100,55 @@ function buildStoredAiResearchAnswer(research){
  }catch{return '';}
 }
 
+
+function isFullFatihaReadingRequest(message){
+ const text=String(message||'').normalize('NFKC').toLowerCase();
+ if(!/(?:সূরা|সুরা)\\s*(?:আল[-\\s]?)?ফাতিহা/.test(text))return false;
+ // A request naming one specific ayah is not a whole-surah reading request.
+ if(/(?:১|1)\\s*[:：/]\\s*[১-৭1-7]|(?:প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম)\\s*আয়াত/.test(text))return false;
+ return true;
+}
+async function storedFatihaReaderResponse(message,mode,origin,env){
+ let data=null;
+ try{
+  const response=await handleResearchApi(new Request('https://research.local/api/v1/surah/1',{method:'GET'}),env);
+  if(response?.ok)data=await response.json();
+ }catch{}
+ const ayahs=Array.isArray(data?.ayahs)?data.ayahs:[];
+ const missing=[];
+ if(ayahs.length!==7)missing.push('সূরা ফাতিহার সম্পূর্ণ ৭টি আয়াতের রেকর্ড');
+ for(let i=0;i<7;i++){
+  const ayah=ayahs[i];
+  if(!ayah){missing.push('আয়াত '+(i+1));continue;}
+  if(Number(ayah.ayah_number)!==i+1)missing.push('আয়াত '+(i+1)-এর ক্রমিক/ক্রম');
+  if(typeof ayah.arabic_text!=='string'||!ayah.arabic_text.trim()||ayah.text_status!=='VERIFIED')missing.push('আয়াত '+(i+1)-এর VERIFIED আরবি পাঠ');
+  const pronunciation=ayah.bengali_pronunciation||ayah.pronunciation_bn||ayah.transliteration_bn;
+  if(typeof pronunciation!=='string'||!pronunciation.trim()||ayah.pronunciation_status!=='VERIFIED')missing.push('আয়াত '+(i+1)-এর VERIFIED বাংলা উচ্চারণ');
+  const translation=ayah.bengali_translation||ayah.translation_bn;
+  if(typeof translation!=='string'||!translation.trim()||ayah.translation_status!=='VERIFIED')missing.push('আয়াত '+(i+1)-এর VERIFIED বাংলা অনুবাদ');
+ }
+ if(missing.length){
+  const unique=[...new Set(missing)];
+  return json({
+   answer:'প্রকল্পের নিজস্ব ডেটাবেসে সূরা আল-ফাতিহার বইয়ের বিন্যাসে সম্পূর্ণ পাঠ দেওয়ার মতো যাচাইকৃত তথ্য এখনো সম্পূর্ণ নেই। তাই বাইরের উৎস বা AI-এর নিজস্ব জ্ঞান থেকে কোনো আয়াত, উচ্চারণ বা অনুবাদ এনে পূরণ করা হয়নি।\\n\\nডেটাবেসে অনুপস্থিত/যাচাই-অসম্পূর্ণ: '+unique.join('؛ ')+'।\\n\\nপ্রয়োজনীয় তিনটি ক্ষেত্র—আরবি মূল পাঠ, বাংলা উচ্চারণ ও বাংলা অনুবাদ—প্রতিটি আয়াতের জন্য সংরক্ষিত এবং VERIFIED হলে একই বইয়ের বিন্যাসে হুবহু দেখানো হবে।',
+   mode,language:'bn',provider:'project-database-only',model_answer_blocked:true,
+   answer_format:'STORED_QURAN_BOOK_LAYOUT',knowledge_gate:{allowed:false,reason:'INCOMPLETE_PROJECT_SURAH_RECORD',external_fallback:false,missing_fields:unique}
+  },200,origin);
+ }
+ const lines=['# بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ','# সূরা আল-ফাতিহা','*سُورَةُ الْفَاتِحَةِ — ৭টি আয়াত*',''];
+ for(let i=0;i<7;i++){
+  const ayah=ayahs[i];
+  const pronunciation=ayah.bengali_pronunciation||ayah.pronunciation_bn||ayah.transliteration_bn;
+  const translation=ayah.bengali_translation||ayah.translation_bn;
+  lines.push('### ۞ '+['প্রথম','দ্বিতীয়','তৃতীয়','চতুর্থ','পঞ্চম','ষষ্ঠ','সপ্তম'][i]+' আয়াত');
+  lines.push('**'+ayah.arabic_text+'**');
+  lines.push('**বাংলা উচ্চারণ:** '+pronunciation);
+  lines.push('**বাংলা অনুবাদ:** '+translation);
+  lines.push('');
+ }
+ return json({answer:lines.join('\\n\\n'),mode,language:'bn',provider:'project-database-only',answer_format:'STORED_QURAN_BOOK_LAYOUT',knowledge_gate:{allowed:true,reason:'EXACT_VERIFIED_PROJECT_RECORDS',external_fallback:false},dataset_version:data.dataset_version||data.version||null},200,origin);
+}
+
 async function directGemini(request,env,origin){
  if(request.method!=='POST'||!env.GEMINI_API_KEY)return null;let body;try{body=await request.clone().json();}catch{return null;}
  const message=String(body?.message||'').trim();if(!message)return null;
@@ -200,6 +249,16 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
     const briefMessage=String(briefBody?.message||'').trim().toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ');
     if(/^(?:quran|qur'an|al quran|al-quran|কুরআন|আল কুরআন|আল-কুরআন)$/.test(briefMessage)){
       return json({answer:'কুরআন বিষয়ে ভাষাভিত্তিক গবেষণা করতে প্রস্তুত। কোন সূরা ও আয়াত নিয়ে কাজ করব? উদাহরণ: “সূরা ফাতিহা ১:২-এর শব্দ, ধাতু, রূপতত্ত্ব ও ব্যাকরণ বিশ্লেষণ করুন।”',mode:String(briefBody?.mode||'general'),language:'bn',provider:'research-request-router',next_step:'SPECIFY_SURAH_AND_AYAH',model_answer_blocked:false},200,origin);
+    }
+  }
+
+  // Whole-Surah Fatiha reading is served only from complete, VERIFIED project records.
+  // It never calls Gemini, the external Reader proxy, or any third-party Quran source.
+  if(request.method==='POST'){
+    let surahBody=null;try{surahBody=await request.clone().json();}catch{}
+    const surahMessage=String(surahBody?.message||'').trim();
+    if(surahMessage&&isFullFatihaReadingRequest(surahMessage)){
+      return await storedFatihaReaderResponse(surahMessage,String(surahBody?.mode||'general'),origin,env);
     }
   }
   // Fail-closed project evidence gate: runs before every conversational provider/fallback.
