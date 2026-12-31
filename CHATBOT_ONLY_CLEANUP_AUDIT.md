@@ -53,6 +53,21 @@ Base commit: `08c42c821d16df6e6c6f9e83ff182c16d8b50932`
 5. `.github/workflows/chat-smoke-test.yml` checks the live Worker health and a Bengali AI chat response.
 6. `.github/workflows/worker-bundle-contract.yml` builds a dry-run Worker bundle; preserve as a regression guard.
 
+
+## Live-entrypoint conflict resolved from current source files
+- Current `main/index.html` embeds `ui/home-v1/home-v1.html` and loads `chat-system.js`.
+- `.github/workflows/live-entrypoint-sync.yml` explicitly verifies that same target (`ui/home-v1/home-v1.html`) and preserves the chat-system script. This supports `ui/home-v1` as the current repository-canonical Pages entrypoint.
+- `LIVE_CONNECTION_MAP.md` and `MASTER_INSTRUCTION.md` still describe an older path through `chatbox-v28-live.html`; that documentation is stale relative to the current index and the canonical sync workflow.
+- `chatbox-v28-live.html` still contains a standalone chat implementation and worker URLs, but the current root index does not load it. Treat it as legacy/standalone until live runtime is confirmed.
+- Direct live-site and Worker checks could not be completed through the available read-only web access in this audit; no live endpoint success is claimed.
+- Two GitHub Actions run records were created by the audit-branch documentation commits for the D1 workflow, but both show zero jobs. The workflow itself is configured for `workflow_dispatch` only and its deploy job additionally requires `ENABLE_D1_PROVISION_DEPLOY == 'true'`. No D1 provisioning or deployment occurred.
+
+## Strong removal candidates (still branch-only; not deleted)
+- Robot/animation standalone pages: `design-preview-page1-chatbox-robot-demo.html`, `design-preview-page1-robot-walk-demo.html`, `design-preview-two-robots-40.html`, `design-preview-work*.html`, `design-preview.html`, `project-agent-demo.html`, and related wrapper pages. Search results show some older wrapper pages reference the robot demo; remove wrapper + target only as a set after checking all references.
+- Historical design preview backups are not current runtime dependencies, but should be retained in Git history rather than copied into the reduced app.
+- `chat.html` appears to be a separate general-purpose Mosharrof assistant interface, not the current Al-Quran home/chat UI. Do not keep it as a second chatbot unless user confirms it is required.
+- `chatbox-v28-live.html` is an older standalone chatbot candidate, not the current root index target; keep until live deployment is conclusively checked.
+
 ## Required next checks before any deletion
 - Read all script/link imports in current UI and all dynamic imports/fetch routes.
 - Inspect all backend imports, Worker route handlers, environment bindings and deployment entrypoints.
