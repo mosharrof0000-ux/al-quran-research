@@ -24,8 +24,8 @@ export function classifyStoredQuestion(message) {
   const q = normalizeQuestionText(message);
   const surahName = extractRequestedSurahName(q);
   const ayahMatch =
-    q.match(/(?:আয়াত|ayat|verse)\s*(?:নম্বর|নং|নাম্বার|number|no\.?)?\s*(\d{1,3})/u) ||
-    q.match(/(\d{1,3})\s*(?:নম্বর|নং|নাম্বার|number|no\.?)?\s*(?:আয়াত|ayat|verse)/u) ||
+    q.match(/(?:আয়াত|আয়াত|ayat|verse)\s*(?:নম্বর|নং|নাম্বার|number|no\.?)?\s*(\d{1,3})/u) ||
+    q.match(/(\d{1,3})\s*(?:নম্বর|নং|নাম্বার|number|no\.?)?\s*(?:আয়াত|আয়াত|ayat|verse)/u) ||
     q.match(/(\d{1,3})\s*[:/]\s*(\d{1,3})/u);
   const ayahNumber = ayahMatch
     ? (ayahMatch[2] && /[:/]/.test(ayahMatch[0]) ? Number(ayahMatch[2]) : Number(ayahMatch[1]))
