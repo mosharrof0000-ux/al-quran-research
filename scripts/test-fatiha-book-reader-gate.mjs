@@ -6,11 +6,16 @@ const pronunciationFixture={
   proposed_pronunciation_bn:'ইহদিনাস সিরাতাল মুস্তাকীম',pronunciation_status:'AI_RESEARCH_PROVISIONAL',
   proposed_translation_bn:'আমাদের সঠিক পথ দেখাও।',tokens:[{position:1,arabic:'اهْدِنَا',gloss_bn:'আমাদের পথ দেখাও'}]
 };
-const singleAyahOutput=renderStoredAiResearchAyah(pronunciationFixture);
+const grammarGlossary=[{term_ar:'مفعول به',pronunciation_bn:'মাফউল বিহি',meaning_bn:'ক্রিয়ার সরাসরি কর্ম',status:'AI_RESEARCH_PROVISIONAL'},{term_ar:'مجرور',pronunciation_bn:'মাজরুর',meaning_bn:'কাসরা-যুক্ত পদ',status:'AI_RESEARCH_PROVISIONAL'}];
+pronunciationFixture.tokens[0].syntax_bn='مفعول به; منصوب নয়, مجرور।';
+const singleAyahOutput=renderStoredAiResearchAyah(pronunciationFixture,grammarGlossary);
 assert.match(singleAyahOutput,/বাংলা উচ্চারণ: ইহদিনাস সিরাতাল মুস্তাকীম/);
-assert.match(singleAyahOutput,/AI-গবেষণার বাংলা প্রস্তাব: আমাদের সঠিক পথ দেখাও।/);
-assert.equal(renderStoredAiResearchAyah({...pronunciationFixture,proposed_pronunciation_bn:''}),'','missing pronunciation must fail closed');
-assert.equal(renderStoredAiResearchAyah({...pronunciationFixture,pronunciation_status:'PENDING'}),'','non-provisional pronunciation must fail closed');
+assert.match(singleAyahOutput,/বাংলা অনুবাদের AI-প্রস্তাব: আমাদের সঠিক পথ দেখাও।/);
+assert.match(singleAyahOutput,/مفعول به — উচ্চারণ: মাফউল বিহি — অর্থ: ক্রিয়ার সরাসরি কর্ম/);
+assert.match(singleAyahOutput,/مجرور — উচ্চারণ: মাজরুর — অর্থ: কাসরা-যুক্ত পদ/);
+assert.doesNotMatch(singleAyahOutput,/Lemma:|Root:|Confidence:/);
+assert.equal(renderStoredAiResearchAyah({...pronunciationFixture,proposed_pronunciation_bn:''},grammarGlossary),'','missing pronunciation must fail closed');
+assert.equal(renderStoredAiResearchAyah({...pronunciationFixture,pronunciation_status:'PENDING'},grammarGlossary),'','non-provisional pronunciation must fail closed');
 
 const originalFetch=globalThis.fetch;
 const originalCaches=globalThis.caches;
@@ -82,7 +87,11 @@ try{
 
   const specific=await ask('সূরা ফাতিহার ষষ্ঠী আয়াত দিন');
   assert.notEqual(specific.body.answer_format,'STORED_QURAN_BOOK_LAYOUT','a single-ayah request must not be expanded into the full surah');
-  console.log('PASS: incomplete stored fields fail closed; complete stored provisional records render in book order; no external Quran source or AI model is used.');
+  console.log('PASS: Arabic grammar terms render with Bengali pronunciation and meaning; English labels are removed; missing pronunciation fails closed.');
+  assert.equal(aiResearchData.version,3);
+  assert.ok(aiResearchData.arabic_grammar_glossary_bn.length>=40);
+  assert.ok(aiResearchData.arabic_grammar_glossary_bn.every(x=>x.term_ar&&x.pronunciation_bn&&x.meaning_bn));
+  console.log('PASS: D1-bound AI research record includes a complete provisional Bengali grammar glossary.');
 } finally {
   globalThis.fetch=originalFetch;
   if(originalCaches===undefined)delete globalThis.caches;else globalThis.caches=originalCaches;
