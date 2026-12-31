@@ -55,3 +55,5 @@ jobs:
           test -s database/pilot_fatiha_v0.1.sql
           test -s migrations/002_workspace_versioning.sql
           test -s migrations/003_api_hardening.sql
+          test -s migrations/004_ai_research_dataset.sql
+          test -s migrations/005_master_research_schema_compatibility.sql
