@@ -1,5 +1,6 @@
 -- Migration 001: Core research schema
--- Replays the canonical database/schema.sql in D1 migration form.
+-- Establishes the D1 core subset of database/schema.sql.
+-- Later additive schema extensions are applied by subsequent numbered migrations.
 -- Safe/idempotent table/index creation.
 
 PRAGMA foreign_keys = ON;
