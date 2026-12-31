@@ -27,8 +27,8 @@ assert.equal(verified.allowed,true);
 assert.deepEqual(verified.evidence_refs,['RR-Q001001']);
 
 const unapprovedTranslation=evaluateProjectKnowledgeGate({message:'সূরা ফাতিহা আয়াত ১-এর বাংলা অনুবাদ দিন',research:{reference_detected:true,used:true,ref:[1,1],provenance:{text_status:'VERIFIED',translation_status:'PENDING',analysis_status:'PENDING'}},memory:{records:[]}});
-assert.equal(unapprovedTranslation.allowed,false);
-assert.equal(unapprovedTranslation.reason,'TRANSLATION_NOT_APPROVED');
+assert.equal(unapprovedTranslation.allowed,true,'AI-only translation research is allowed from VERIFIED Arabic text without human approval');
+assert.equal(unapprovedTranslation.reason,'AI_RESEARCH_ALLOWED_PROVISIONAL');
 
 const approvedTranslation=evaluateProjectKnowledgeGate({message:'সূরা ফাতিহা আয়াত ১-এর বাংলা অনুবাদ দিন',research:{reference_detected:true,used:true,ref:[1,1],provenance:{text_status:'VERIFIED',translation_status:'VERIFIED'}},memory:{records:[]}});
 assert.equal(approvedTranslation.allowed,true);
@@ -42,7 +42,8 @@ assert.equal(missingAyah.allowed,false);
 assert.equal(missingAyah.reason,'REQUESTED_AYAH_RECORD_MISSING');
 
 const malformedFinding=evaluateProjectKnowledgeGate({message:'সূরা ফাতিহা আয়াত ১-এর বিশ্লেষণ দিন',research:{reference_detected:true,used:true,ref:[1,1],provenance:{text_status:'VERIFIED',analysis_status:'PENDING'}},memory:{records:[{...approvedAnalysis,findings:[{text:'unapproved',status:'PENDING_REVIEW'}]}]}});
-assert.equal(malformedFinding.allowed,false,'finding-level approval is required even when record status says VERIFIED');
+assert.equal(malformedFinding.allowed,true,'pending memory is not used as evidence; AI may still produce a separately labelled provisional analysis from VERIFIED Arabic text');
+assert.equal(malformedFinding.reason,'AI_RESEARCH_ALLOWED_PROVISIONAL');
 
 
 const sourceContext={context:JSON.stringify({provenance:{text_status:'VERIFIED',translation_status:'PENDING',analysis_status:'PENDING'},record:{ayah_id:'S001-A001',arabic_text:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',translation_bn:'pending translation',tokens:[{surface_form:'ANALYSIS_ONLY_TOKEN'}]}})};
