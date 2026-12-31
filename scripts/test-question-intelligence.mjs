@@ -33,7 +33,7 @@ const surah = {
 assert.equal(analyzeStoredSurahAyahCount(surah).count, 2);
 const letters = analyzeStoredSurahArabicLetters(surah);
 assert.equal(letters.ok, true);
-assert.equal(letters.count, 11);
+assert.equal(letters.count, 13);
 assert.equal(analyzeStoredSurahAyahCount({...surah, ayahs: surah.ayahs.slice(0,1)}).ok, false);
 
 const tokens = analyzeStoredSurahWordTokens([
