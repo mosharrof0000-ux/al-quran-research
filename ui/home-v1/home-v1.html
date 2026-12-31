@@ -95,7 +95,7 @@
     <a href="#notifications" class="drawer-item"><span class="item-icon" aria-hidden="true">🔔</span> নোটিফিকেশন</a>
     <a href="#settings" class="drawer-item"><span class="item-icon" aria-hidden="true">⚙️</span> গবেষণা সেটিংস</a>
     <a href="#theme" class="drawer-item"><span class="item-icon" aria-hidden="true">🌙</span> থিম পরিবর্তন</a>
-    <hr class="drawer-divider"><a href="#logout" class="drawer-item logout-btn" onclick="handleLogout(event)"><span class="item-icon" aria-hidden="true">🚪</span> লগআউট</a>
+    <hr class="drawer-divider"><button type="button" class="drawer-item" id="aqrMenuInstall" hidden><span class="item-icon" aria-hidden="true">⬇️</span> অ্যাপ ইনস্টল করুন</button><a href="#logout" class="drawer-item logout-btn" onclick="handleLogout(event)"><span class="item-icon" aria-hidden="true">🚪</span> লগআউট</a>
   </nav>
 </aside>
 <div class="private-research-dialog" id="privateResearchDialog" hidden aria-label="Private Research">
@@ -125,5 +125,18 @@
 <script src="../../assets/icon-engine/aqr-icon-engine.js?v=1.0.0"></script>
 <script src="../auth/drawer-v1.js"></script>
 <script src="home-v1.js"></script>
+
+<script>
+(function(){
+ const installButton=document.getElementById('aqrMenuInstall');
+ if(!installButton)return;
+ installButton.addEventListener('click',()=>parent.postMessage({type:'AQR_PWA_INSTALL_REQUEST'},location.origin));
+ window.addEventListener('message',event=>{
+  if(event.origin!==location.origin||event.source!==parent||event.data?.type!=='AQR_PWA_INSTALL_STATE')return;
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  installButton.hidden=standalone||!!event.data.installed||!event.data.available;
+ });
+})();
+</script>
 </body>
 </html>
