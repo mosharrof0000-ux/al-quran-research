@@ -330,7 +330,7 @@ async function loadStoredSurahForQuestion(message,env){
  const index=await indexResponse.json();
  const needle=normalizeStoredSurahName(target);
  const rows=Array.isArray(index?.results)?index.results:[];
- const aliasNumber=/^(?:ফাতিহা|ফাতেহা)$/u.test(target)?1:
+ const aliasNumber=/^(?:ফাতিহা|ফাতেহা|fatiha|fatihah|fateha)$/iu.test(target)?1:
   /^(?:নাস|আননাস|আন[- ]নাস|nas|annas|an-nas|الناس)$/iu.test(target)?114:
   /^(?:বাকারা|বাকারাহ|baqarah|albaqarah)$/iu.test(target)?2:null;
  const match=rows.find(row=>{
@@ -516,7 +516,7 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
   if(request.method==='POST'){
     let projectOnlyBody=null;try{projectOnlyBody=await request.clone().json();}catch{}
     const projectOnlyMessage=String(projectOnlyBody?.message||'').trim();
-    const isQuranDomain=/(?:কুরআন|কোরআন|qur['’]?an|সূরা|সুরা|আয়াত|আয়াত|ayat|verse|আরবি পাঠ|arabic text|তিলাওয়াত)/i.test(projectOnlyMessage);
+    const isQuranDomain=/(?:কুরআন|কোরআন|qur['’]?an|সূরা|সুরা|আয়াত|আয়াত|ayat|verse|আরবি পাঠ|arabic text|তিলাওয়াত|ফাত(?:ি|ে)হা|নাস|বাকারা|fatiha|fatihah|fateha|baqarah|an-nas|\u0627\u0644\u0641\u0627\u062a\u062d\u0629|\u0627\u0644\u0646\u0627\u0633)/i.test(projectOnlyMessage);
     if(isQuranDomain&&!isFullFatihaReadingRequest(projectOnlyMessage)){
       const questionIntent=classifyStoredQuestion(projectOnlyMessage);
       if(questionIntent.surah_name_query&&questionIntent.intent!=='AYAH_LOOKUP'){
