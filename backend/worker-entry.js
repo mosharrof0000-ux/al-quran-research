@@ -122,11 +122,11 @@ async function storedFatihaReaderResponse(message,mode,origin,env){
   const ayah=ayahs[i];
   if(!ayah){missing.push('আয়াত '+(i+1));continue;}
   if(Number(ayah.ayah_number)!==i+1)missing.push('আয়াত '+(i+1)+'-এর ক্রমিক/ক্রম');
-  if(typeof ayah.arabic_text!=='string'||!ayah.arabic_text.trim()||ayah.text_status!=='VERIFIED')missing.push('আয়াত '+(i+1)-এর VERIFIED আরবি পাঠ');
+  if(typeof ayah.arabic_text!=='string'||!ayah.arabic_text.trim()||ayah.text_status!=='VERIFIED')missing.push('আয়াত '+(i+1)+'-এর VERIFIED আরবি পাঠ');
   const pronunciation=ayah.bengali_pronunciation||ayah.pronunciation_bn||ayah.transliteration_bn;
-  if(typeof pronunciation!=='string'||!pronunciation.trim()||ayah.pronunciation_status!=='VERIFIED')missing.push('আয়াত '+(i+1)-এর VERIFIED বাংলা উচ্চারণ');
+  if(typeof pronunciation!=='string'||!pronunciation.trim()||ayah.pronunciation_status!=='VERIFIED')missing.push('আয়াত '+(i+1)+'-এর VERIFIED বাংলা উচ্চারণ');
   const translation=ayah.bengali_translation||ayah.translation_bn;
-  if(typeof translation!=='string'||!translation.trim()||ayah.translation_status!=='VERIFIED')missing.push('আয়াত '+(i+1)-এর VERIFIED বাংলা অনুবাদ');
+  if(typeof translation!=='string'||!translation.trim()||ayah.translation_status!=='VERIFIED')missing.push('আয়াত '+(i+1)+'-এর VERIFIED বাংলা অনুবাদ');
  }
  if(missing.length){
   const unique=[...new Set(missing)];
