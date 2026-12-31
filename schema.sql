@@ -294,7 +294,9 @@ INSERT OR IGNORE INTO project_meta(key, value) VALUES
   ('project', 'al-quran-research'),
   ('schema_version', '1.0'),
   ('architecture', 'Master Database + Research API + Website + AI'),
-  ('research_mode', 'aqidah-neutral'),
+  ('research_mode', 'AI_ONLY_LANGUAGE_BASED'),
+  ('doctrinal_policy', 'linguistic-evidence-only; no sectarian or aqidah adoption'),
+  ('human_approval_required', 'false'),
   ('raw_data_policy', 'append-only/versioned'),
   ('ai_verification_policy', 'AI output is never automatically verified');
 
