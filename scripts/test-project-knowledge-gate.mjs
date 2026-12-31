@@ -18,8 +18,8 @@ const exactAyah=evaluateProjectKnowledgeGate({message:'সূরা ফাতি
 assert.equal(exactAyah.allowed,true,'verified source text may answer a text-only ayah request');
 
 const unapprovedAnalysis=evaluateProjectKnowledgeGate({message:'সূরা ফাতিহা আয়াত ১-এর শব্দ বিশ্লেষণ দিন',research:{reference_detected:true,used:true,ref:[1,1],provenance:{text_status:'VERIFIED',analysis_status:'PENDING'}},memory:{records:[]}});
-assert.equal(unapprovedAnalysis.allowed,false);
-assert.equal(unapprovedAnalysis.reason,'ANALYSIS_NOT_APPROVED');
+assert.equal(unapprovedAnalysis.allowed,true,'AI-only language research is allowed from VERIFIED Arabic text without human doctrinal approval');
+assert.equal(unapprovedAnalysis.reason,'AI_RESEARCH_ALLOWED_PROVISIONAL');
 
 const approvedAnalysis={...ayahOnly,scope:{ayah_id:'S001-A001'}};
 const verified=evaluateProjectKnowledgeGate({message:'সূরা ফাতিহা আয়াত ১-এর শব্দ বিশ্লেষণ দিন',research:{reference_detected:true,used:true,ref:[1,1],provenance:{text_status:'VERIFIED',analysis_status:'PENDING'}},memory:{records:[approvedAnalysis]}});
