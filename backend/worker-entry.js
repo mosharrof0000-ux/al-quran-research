@@ -287,7 +287,7 @@ function normalizeStoredSurahName(value){
  return String(value||'').normalize('NFKC').toLowerCase()
   .replace(/^(?:সূরা|সুরা|আল|al)[\s-]*/u,'')
   .replace(/ফাতেহা/g,'ফাতিহা')
-  .replace(/[^\\p{L}\\p{M}]/gu,'');
+  .replace(/[^A-Za-z০-৯ঀ-৿؀-ۿ]/g,'');
 }
 async function loadStoredSurahForQuestion(message,env){
  const target=extractRequestedSurahName(message);
