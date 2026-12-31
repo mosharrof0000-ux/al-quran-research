@@ -182,10 +182,13 @@ function aqrBuildIntentChoices(raw){
 function aqrNeedsClarification(q){
  const isQuran=/(কুরআন|কোরআন|সূরা|সুরা|আয়াত|আয়াত|আরবি|qur['’]?an|surah|ayat|verse|আরবি শব্দ)/i.test(q);
  const vague=/(এটা|ওটা|এইটা|ওইটা|এটির|ওটির|এটার|ওটার|সেটা|ওই বিষয়ে|এই বিষয়ে|ওখানে|এখানে)/i.test(q);
- if(!isQuran)return vague||q.trim().split(/\s+/).length<3;
- const hasTarget=/(সূরা|সুরা|surah)\s*[\p{L}\p{M}0-9০-৯-]+/iu.test(q)||/(\d+|[০-৯]+)\s*(নম্বর|নং|নাম্বার|:|নম্বরের)?\s*(আয়াত|আয়াত|ayat|verse)/i.test(q)||/\b[1-9]\s*:\s*[1-9]/.test(q);
- const hasTask=/(বিশ্লেষণ|ব্যাকরণ|ধাতু|শব্দরূপ|অনুবাদ|অর্থ|উচ্চারণ|দেখান|বলুন|তুলনা|গবেষণা|খুঁজুন|পড়ুন|পড়ুন|শুনান|প্রতিটি শব্দ|শব্দে শব্দে|meaning|translation|grammar|analysis)/i.test(q);
- return !(hasTarget&&hasTask);
+ // Short everyday questions are still complete questions; do not interrupt them.
+ if(!isQuran)return vague;
+ const hasSurahTarget=/(সূরা|সুরা|surah)\s*[\p{L}\p{M}0-9০-৯-]+/iu.test(q);
+ const hasAyahTarget=/(\d+|[০-৯]+)\s*(নম্বর|নং|নাম্বার|:|নম্বরের)?\s*(আয়াত|আয়াত|ayat|verse)/i.test(q)||/\b[1-9]\s*:\s*[1-9]/.test(q);
+ const hasTask=/(কয়টি|কয়টি|কতটি|কত\s*(আয়াত|আয়াত|শব্দ)|সংখ্যা|মোট|বিশ্লেষণ|ব্যাকরণ|ধাতু|শব্দরূপ|অনুবাদ|অর্থ|উচ্চারণ|দেখান|বলুন|তুলনা|গবেষণা|খুঁজুন|পড়ুন|পড়ুন|শুনান|প্রতিটি শব্দ|শব্দে শব্দে|meaning|translation|grammar|analysis|how many|count)/i.test(q);
+ if(hasSurahTarget&&/(কয়টি|কয়টি|কতটি|সংখ্যা|মোট|how many|count)/i.test(q))return false;
+ return !(hasSurahTarget||hasAyahTarget||hasTask);
 }
 function aqrShowIntentChoices(raw){
  let panel=document.getElementById('aqrIntentChoices');
@@ -194,21 +197,18 @@ function aqrShowIntentChoices(raw){
   const wrap=document.querySelector('.composer-wrap');wrap.parentNode.insertBefore(panel,wrap);
  }
  panel.innerHTML='';
- const title=document.createElement('strong');title.textContent='আপনার কথার তিনটি সম্ভাব্য অর্থ';panel.appendChild(title);
- const note=document.createElement('p');note.textContent='আমি নিশ্চিত নই আপনি কোনটি বোঝাতে চেয়েছেন। সঠিক নমুনাটি টাচ করলে শুধু নির্বাচিত কথাটিই সার্ভারে পাঠানো হবে। কিছু না টাচ করলে কিছুই পাঠানো হবে না।';panel.appendChild(note);
- aqrBuildIntentChoices(raw).forEach((choice,index)=>{
+ aqrBuildIntentChoices(raw).forEach(choice=>{
   const button=document.createElement('button');button.type='button';button.className='aqr-intent-choice';
-  const number=document.createElement('span');number.className='aqr-intent-number';number.textContent=String(index+1);
-  const label=document.createElement('span');label.className='aqr-intent-label';label.textContent=choice.label;
-  const sample=document.createElement('small');sample.textContent=choice.query;
-  button.append(number,label,sample);button.addEventListener('click',()=>{panel.hidden=true;panel.innerHTML='';document.getElementById('prompt').value='';sendQuestion(choice.query)});
+  const simple=choice.query.replace(/^আমার কথার উদ্দেশ্য(?: হলো| কি):?\s*[“"]?/,'').replace(/[”"]?।.*$/,'').trim();
+  button.textContent=simple||choice.label;
+  button.setAttribute('aria-label',button.textContent);
+  button.addEventListener('click',()=>{panel.hidden=true;panel.innerHTML='';document.getElementById('prompt').value='';sendQuestion(choice.query)});
   panel.appendChild(button);
  });
- const cancel=document.createElement('button');cancel.type='button';cancel.className='aqr-intent-cancel';cancel.textContent='কোনোটিই নয় — আমি আবার লিখব';cancel.addEventListener('click',()=>{panel.hidden=true;panel.innerHTML='';document.getElementById('prompt').focus()});panel.appendChild(cancel);
- panel.hidden=false;panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+ panel.hidden=false;
 }
 const aqrIntentStyle=document.createElement('style');
-aqrIntentStyle.textContent='.aqr-intent-choices{margin:10px clamp(8px,2vw,18px);padding:13px;border:1px solid #35c9aa;border-radius:18px;background:linear-gradient(145deg,#0b302d,#082321);color:#e7f7f2;box-shadow:0 8px 25px #0005}.aqr-intent-choices[hidden]{display:none}.aqr-intent-choices>strong{display:block;color:#72f0d1;font-size:15px;margin-bottom:6px}.aqr-intent-choices>p{margin:0 0 10px;color:#c4d9d3;font-size:12px;line-height:1.7}.aqr-intent-choice{width:100%;display:grid;grid-template-columns:30px 1fr;gap:3px 9px;text-align:left;align-items:center;margin:7px 0;padding:11px;border:1px solid #267c70;border-radius:13px;background:#092b2b;color:#e7f7f2;font:inherit}.aqr-intent-number{grid-row:span 2;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#16b98f;color:#04231c;font-weight:800}.aqr-intent-label{font-size:13px;font-weight:700}.aqr-intent-choice small{grid-column:2;color:#a9c9c1;font-size:11px;line-height:1.6;overflow-wrap:anywhere}.aqr-intent-choice:focus-visible,.aqr-intent-cancel:focus-visible{outline:2px solid #8effdf;outline-offset:2px}.aqr-intent-cancel{width:100%;padding:10px;border:1px dashed #6a9489;border-radius:12px;background:transparent;color:#d5e9e3;font:inherit;font-size:12px}@media(max-width:650px){.aqr-intent-choices{padding:10px}.aqr-intent-choices>strong{font-size:14px}.aqr-intent-choice{padding:10px}.aqr-intent-choice small{font-size:10px}}';
+aqrIntentStyle.textContent='.aqr-intent-choices{margin:8px clamp(8px,2vw,18px);padding:4px 0;background:transparent;color:inherit}.aqr-intent-choices[hidden]{display:none}.aqr-intent-choice{display:block;width:100%;margin:0;padding:10px 4px;border:0;border-bottom:1px solid var(--border-color,#ddd);border-radius:0;background:transparent;color:inherit;text-align:left;font:inherit;font-size:14px;line-height:1.5;cursor:pointer}.aqr-intent-choice:active{opacity:.65}.aqr-intent-choice:focus-visible{outline:2px solid currentColor;outline-offset:2px}';
 document.head.appendChild(aqrIntentStyle);
 async function sendQuestion(selectedQuery){
 const prompt=document.getElementById('prompt');const raw=prompt.value.trim();const chosen=typeof selectedQuery==='string'?selectedQuery.trim():'';const q=chosen||raw;if(!q){toast('প্রশ্ন লিখুন বা বলুন');return}
