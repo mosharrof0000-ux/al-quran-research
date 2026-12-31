@@ -27,6 +27,10 @@ jobs:
         run: node --experimental-default-type=module scripts/test-project-knowledge-gate.mjs
       - name: Run database-only Fatiha book reader regression tests
         run: node --experimental-default-type=module scripts/test-fatiha-book-reader-gate.mjs
+      - name: Validate Bengali Arabic glossary and D1 seed payload
+        run: |
+          node --check scripts/build-ai-research-d1-seed.mjs
+          node scripts/build-ai-research-d1-seed.mjs data/ai-research/fatiha-ai-research-v2.json /tmp/ai-research-d1-seed.sql
       - name: Run chat provider enforcement integration test
         run: node --experimental-default-type=module scripts/test-project-chat-enforcement.mjs
       - name: Run research context regression tests
