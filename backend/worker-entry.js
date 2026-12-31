@@ -129,7 +129,7 @@ async function storedFatihaReaderResponse(message,mode,origin,env){
    const response=await handleResearchApi(new Request('https://research.local/api/v1/ai-research/1/'+(i+1),{method:'GET'}),env);
    if(response?.ok)research=await response.json();
   }catch{}
-  if(!research||research.status!=='AI_RESEARCH_PROVISIONAL'||research.ayah_id!==ayah.ayah_id||research.arabic_text!==ayah.arabic_text){
+  if(!research||research.status!=='AI_RESEARCH_PROVISIONAL'||research.ayah_id!==ayah.ayah_id||research.arabic_text!==ayah.arabic_text||research.dataset_version!==data.dataset_version){
    missing.push('আয়াত '+(i+1)+'-এর মিলযুক্ত সংরক্ষিত AI গবেষণা রেকর্ড');
    continue;
   }
