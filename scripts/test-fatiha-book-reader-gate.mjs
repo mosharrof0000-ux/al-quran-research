@@ -106,6 +106,14 @@ try{
   assert.match(wholeResearch.body.answer,/مفعول به — উচ্চারণ: মাফউল বিহি — অর্থ: ক্রিয়ার সরাসরি কর্ম/);
   assert.equal(modelCalls,0,'whole-surah stored research must not call a model');
 
+  const numericSingle=await ask('সূরা আল-ফাতিহার ৬ নম্বর আয়াতের প্রতিটি আরবি শব্দের বাংলা উচ্চারণ, ধাতু, শব্দরূপ, ব্যাকরণগত ভূমিকা এবং বাংলা অনুবাদ বিশ্লেষণ করুন। প্রতিটি সিদ্ধান্তের ভাষাগত কারণ দেখান। গবেষণাটি প্রকল্পের সংরক্ষিত তথ্যের ভিত্তিতে দিন এবং AI_RESEARCH_PROVISIONAL হিসেবে চিহ্নিত করুন।');
+  assert.equal(numericSingle.body.provider,'project-ai-research-record','a numbered single-ayah request must not enter the whole-surah gate');
+  assert.equal(numericSingle.body.research_context_ref,'1:6');
+  assert.equal(numericSingle.body.answer_format,'AI_RESEARCH_PROVISIONAL');
+  assert.equal(numericSingle.body.knowledge_gate.allowed,true);
+  assert.match(numericSingle.body.answer,/اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ/);
+  assert.equal(modelCalls,0,'a numbered single-ayah request should use the stored provisional record');
+
   const readerResponse=await entry.fetch(new Request('https://worker.test/reader/translation/1',{method:'GET'}),{});
   const readerBody=await readerResponse.json();
   assert.equal(readerResponse.status,410,'external reader proxy must be disabled');
