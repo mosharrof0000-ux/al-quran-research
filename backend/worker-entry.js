@@ -368,11 +368,16 @@ async function storedDatabaseQuestionResponse(message,mode,origin,env){
   const cell=v=>String(v||'—').replace(/\|/g,'\\|').replace(/[\r\n]/g,' ');
   const table=(headers,rows)=>['| '+headers.join(' | ')+' |','| '+headers.map(()=> '---').join(' | ')+' |',...rows.map(row=>'| '+row.map(cell).join(' | ')+' |')].join('\n');
   if(query.intent==='WORD_CONCORDANCE'){
-   const result=buildStoredWordConcordance(tokens);if(!result.ok||!result.groups.length)return projectOnlyRefusal(message,'NO_REPEATED_WORDS_IN_STORED_AI_RECORD',origin,mode);
-   answer=name+' — একই লিখিত শব্দের পুনরাবৃত্তি\n\n'+table(['শব্দ','কতবার','যে আয়াত ও অবস্থানে আছে'],result.groups.map(g=>[g.word,String(g.occurrences.length),g.occurrences.map(o=>'আয়াত '+o.ayah_number+', শব্দ '+o.position).join('; ')]))+'\n\nমিলের নিয়ম: '+result.method+'\nঅবস্থা: AI_RESEARCH_PROVISIONAL';
-   analysis={metric:'repeated_surface_words',unique_word_count:result.unique_word_count,repeated_word_types:result.repeated_word_types,groups:result.groups};
+   const result=buildStoredWordConcordance(tokens);
+   if(!result.ok||(!result.groups.length&&!result.lemma_groups.length))return projectOnlyRefusal(message,'NO_REPEATED_WORDS_IN_STORED_AI_RECORD',origin,mode);
+   const sections=[];
+   if(result.groups.length)sections.push('#### একই লিখিত শব্দ\\n'+table(['শব্দ','কতবার','যে আয়াত ও অবস্থানে আছে'],result.groups.map(g=>[g.word,String(g.occurrences.length),g.occurrences.map(o=>'আয়াত '+o.ayah_number+', শব্দ '+o.position).join('; ')])));
+   if(result.lemma_groups.length)sections.push('#### একই lemma-তে থাকা শব্দরূপ\\n'+table(['Lemma','সংরক্ষিত শব্দরূপ','কতবার','অবস্থান'],result.lemma_groups.map(g=>[g.lemma,g.forms.join(' / '),String(g.occurrences.length),g.occurrences.map(o=>'আয়াত '+o.ayah_number+', শব্দ '+o.position).join('; ')])));
+   answer=name+' — পুনরাবৃত্ত ও সম্পর্কিত শব্দ\\n\\n'+sections.join('\\n\\n')+'\\n\\nমিলের নিয়ম: '+result.method+'\\nঅবস্থা: AI_RESEARCH_PROVISIONAL';
+   analysis={metric:'repeated_surface_and_lemma_words',unique_word_count:result.unique_word_count,repeated_word_types:result.repeated_word_types,repeated_lemma_types:result.repeated_lemma_types,groups:result.groups,lemma_groups:result.lemma_groups};
   }else{
-   const sorted=[...tokens.tokens].sort((a,b)=>a.ayah_number-b.ayah_number||a.position-b.position);
+   const alphabetical=/(?:বর্ণানুক্রম|alphabetical)/u.test(message);
+   const sorted=[...tokens.tokens].sort((a,b)=>alphabetical?a.arabic.localeCompare(b.arabic,'ar'):a.ayah_number-b.ayah_number||a.position-b.position);
    answer=name+' — শব্দভিত্তিক ধারাবাহিক তালিকা\n\n'+table(['ক্রম','আয়াত','আরবি শব্দ','মূল শব্দ','ধাতু','বাংলা অর্থ'],sorted.map((t,i)=>[String(i+1),'আয়াত '+t.ayah_number,t.arabic,t.lemma||'রেকর্ডে নেই',t.root_candidates.join(' / ')||'রেকর্ডে নেই',t.gloss_bn||'রেকর্ডে নেই']))+'\n\nউৎস: প্রকল্পের সংরক্ষিত AI গবেষণা-রেকর্ড। অবস্থা: AI_RESEARCH_PROVISIONAL; অনুপস্থিত ঘর অনুমান করে পূরণ করা হয়নি।';
    analysis={metric:'stored_word_sequence',token_count:tokens.count,status:tokens.status};
   }
