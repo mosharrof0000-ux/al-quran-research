@@ -6,8 +6,7 @@ import { handleResearchApi } from '../backend/research-api.js';
 
 const VERIFIED_ARABIC = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
 
-// D1's current schema omits text_status, so reconcile the exact Arabic row
-// against the versioned master JSON before marking it VERIFIED.
+// D1 Arabic text is reconciled against the first-party master dataset stored in D1.
 globalThis.caches = { default: { match: async () => null, put: async () => {} } };
 globalThis.fetch = async (url) => {
   assert.match(String(url), /fatiha-master-v1\.json$/);
@@ -135,7 +134,7 @@ const tests = [
     const { response, body } = await request('/api/v1/status');
     assert.equal(response.status, 200);
     assert.equal(body.api_version, '1.1');
-    assert.equal(body.dataset_version, 'fatiha-master-v1');
+    assert.equal(body.dataset_version, '2026-09-04-fatiha-master-v1');
     assert.equal(body.source, 'data/fatiha-master-v1.json');
     assert.equal(body.storage, 'D1');
     assert.equal(body.ai_research_records, 1);
