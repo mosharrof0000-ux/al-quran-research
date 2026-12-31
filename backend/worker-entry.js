@@ -103,9 +103,9 @@ function buildStoredAiResearchAnswer(research){
 
 function isFullFatihaReadingRequest(message){
  const text=String(message||'').normalize('NFKC').toLowerCase();
- if(!/(?:সূরা|সুরা)\\s*(?:আল[-\\s]?)?ফাতিহা/.test(text))return false;
+ if(!/(?:সূরা|সুরা)\s*(?:আল[-\s]?)?ফাতিহা/.test(text))return false;
  // A request naming one specific ayah is not a whole-surah reading request.
- if(/(?:১|1)\\s*[:：/]\\s*[১-৭1-7]|(?:প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম)\\s*আয়াত/.test(text))return false;
+ if(/(?:১|1)\s*[:：/]\s*[১-৭1-7]|(?:প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম)\s*আয়াত/.test(text))return false;
  return true;
 }
 async function storedFatihaReaderResponse(message,mode,origin,env){
@@ -120,7 +120,7 @@ async function storedFatihaReaderResponse(message,mode,origin,env){
  for(let i=0;i<7;i++){
   const ayah=ayahs[i];
   if(!ayah){missing.push('আয়াত '+(i+1));continue;}
-  if(Number(ayah.ayah_number)!==i+1)missing.push('আয়াত '+(i+1)-এর ক্রমিক/ক্রম');
+  if(Number(ayah.ayah_number)!==i+1)missing.push('আয়াত '+(i+1)+'-এর ক্রমিক/ক্রম');
   if(typeof ayah.arabic_text!=='string'||!ayah.arabic_text.trim()||ayah.text_status!=='VERIFIED')missing.push('আয়াত '+(i+1)-এর VERIFIED আরবি পাঠ');
   const pronunciation=ayah.bengali_pronunciation||ayah.pronunciation_bn||ayah.transliteration_bn;
   if(typeof pronunciation!=='string'||!pronunciation.trim()||ayah.pronunciation_status!=='VERIFIED')missing.push('আয়াত '+(i+1)-এর VERIFIED বাংলা উচ্চারণ');
@@ -130,7 +130,7 @@ async function storedFatihaReaderResponse(message,mode,origin,env){
  if(missing.length){
   const unique=[...new Set(missing)];
   return json({
-   answer:'প্রকল্পের নিজস্ব ডেটাবেসে সূরা আল-ফাতিহার বইয়ের বিন্যাসে সম্পূর্ণ পাঠ দেওয়ার মতো যাচাইকৃত তথ্য এখনো সম্পূর্ণ নেই। তাই বাইরের উৎস বা AI-এর নিজস্ব জ্ঞান থেকে কোনো আয়াত, উচ্চারণ বা অনুবাদ এনে পূরণ করা হয়নি।\\n\\nডেটাবেসে অনুপস্থিত/যাচাই-অসম্পূর্ণ: '+unique.join('؛ ')+'।\\n\\nপ্রয়োজনীয় তিনটি ক্ষেত্র—আরবি মূল পাঠ, বাংলা উচ্চারণ ও বাংলা অনুবাদ—প্রতিটি আয়াতের জন্য সংরক্ষিত এবং VERIFIED হলে একই বইয়ের বিন্যাসে হুবহু দেখানো হবে।',
+   answer:'প্রকল্পের নিজস্ব ডেটাবেসে সূরা আল-ফাতিহার বইয়ের বিন্যাসে সম্পূর্ণ পাঠ দেওয়ার মতো যাচাইকৃত তথ্য এখনো সম্পূর্ণ নেই। তাই বাইরের উৎস বা AI-এর নিজস্ব জ্ঞান থেকে কোনো আয়াত, উচ্চারণ বা অনুবাদ এনে পূরণ করা হয়নি।\n\nডেটাবেসে অনুপস্থিত/যাচাই-অসম্পূর্ণ: '+unique.join('؛ ')+'।\n\nপ্রয়োজনীয় তিনটি ক্ষেত্র—আরবি মূল পাঠ, বাংলা উচ্চারণ ও বাংলা অনুবাদ—প্রতিটি আয়াতের জন্য সংরক্ষিত এবং VERIFIED হলে একই বইয়ের বিন্যাসে হুবহু দেখানো হবে।',
    mode,language:'bn',provider:'project-database-only',model_answer_blocked:true,
    answer_format:'STORED_QURAN_BOOK_LAYOUT',knowledge_gate:{allowed:false,reason:'INCOMPLETE_PROJECT_SURAH_RECORD',external_fallback:false,missing_fields:unique}
   },200,origin);
@@ -146,7 +146,7 @@ async function storedFatihaReaderResponse(message,mode,origin,env){
   lines.push('**বাংলা অনুবাদ:** '+translation);
   lines.push('');
  }
- return json({answer:lines.join('\\n\\n'),mode,language:'bn',provider:'project-database-only',answer_format:'STORED_QURAN_BOOK_LAYOUT',knowledge_gate:{allowed:true,reason:'EXACT_VERIFIED_PROJECT_RECORDS',external_fallback:false},dataset_version:data.dataset_version||data.version||null},200,origin);
+ return json({answer:lines.join('\n\n'),mode,language:'bn',provider:'project-database-only',answer_format:'STORED_QURAN_BOOK_LAYOUT',knowledge_gate:{allowed:true,reason:'EXACT_VERIFIED_PROJECT_RECORDS',external_fallback:false},dataset_version:data.dataset_version||data.version||null},200,origin);
 }
 
 async function directGemini(request,env,origin){
