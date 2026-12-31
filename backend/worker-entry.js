@@ -66,18 +66,30 @@ async function diagnostic(request,env){
 
 function renderStoredAiResearchAyah(item){
  if(!item||item.status!=='AI_RESEARCH_PROVISIONAL'||!Array.isArray(item.tokens)||!item.tokens.length)return '';
- const lines=[`আয়াত ${item.ayah_number||''}`,item.arabic_text||'',item.proposed_translation_bn?`AI-গবেষণার বাংলা প্রস্তাব: ${item.proposed_translation_bn}`:'',item.sentence_analysis_bn?`বাক্যগঠন: ${item.sentence_analysis_bn}`:'','শব্দভিত্তিক বিশ্লেষণ:'];
+ const lines=[
+  'আয়াত '+(item.ayah_number||''),
+  'আরবি মূল পাঠ: '+(item.arabic_text||''),
+  item.proposed_translation_bn?'বাংলা অনুবাদ-প্রস্তাব: '+item.proposed_translation_bn:'',
+  item.sentence_analysis_bn?'বাক্যগঠন ও ই‘রাব: '+item.sentence_analysis_bn:'',
+  'শব্দ বিভাজন ও শব্দভিত্তিক বিশ্লেষণ:'
+ ];
  for(const token of item.tokens){
   const roots=Array.isArray(token.root_candidates)&&token.root_candidates.length?token.root_candidates.join(' / '):'প্রযোজ্য নয়/নির্ধারিত নয়';
-  lines.push(`${token.position||''}. ${token.arabic||''} — ${token.gloss_bn||'অর্থ উল্লেখ নেই'}`);
-  lines.push(`   Lemma: ${token.lemma||'উল্লেখ নেই'} | Root: ${roots} (${token.root_status||'অনির্দিষ্ট'})`);
-  if(token.morphology_bn)lines.push(`   রূপতত্ত্ব: ${token.morphology_bn}`);
-  if(token.syntax_bn)lines.push(`   ব্যাকরণ: ${token.syntax_bn}`);
-  if(token.confidence)lines.push(`   Confidence: ${token.confidence}`);
-  if(token.uncertainty_bn)lines.push(`   অনিশ্চয়তা: ${token.uncertainty_bn}`);
+  lines.push((token.position||'')+'. আরবি শব্দ: '+(token.arabic||'উল্লেখ নেই'));
+  lines.push('   Lemma: '+(token.lemma||'উল্লেখ নেই'));
+  lines.push('   Root candidate/status: '+roots+' ('+(token.root_status||'অনির্দিষ্ট')+')');
+  if(token.morphology_bn)lines.push('   Morphology/রূপতত্ত্ব: '+token.morphology_bn);
+  if(token.syntax_bn)lines.push('   Syntax/ই‘রাব: '+token.syntax_bn);
+  if(token.gloss_bn)lines.push('   আক্ষরিক বাংলা gloss: '+token.gloss_bn);
+  if(token.semantic_range_bn)lines.push('   Semantic range/অর্থপরিসর: '+token.semantic_range_bn);
+  if(token.evidence)lines.push('   ভাষাগত প্রমাণ/উৎস: '+(typeof token.evidence==='string'?token.evidence:JSON.stringify(token.evidence)));
+  if(token.confidence)lines.push('   Confidence: '+token.confidence);
+  if(token.confidence_reason_bn)lines.push('   Confidence-এর কারণ: '+token.confidence_reason_bn);
+  if(token.uncertainty_bn)lines.push('   অনিশ্চয়তা: '+token.uncertainty_bn);
+  if(Array.isArray(token.alternatives)&&token.alternatives.length)lines.push('   বিকল্প বিশ্লেষণ: '+token.alternatives.join(' / '));
  }
  if(Array.isArray(item.uncertainties)&&item.uncertainties.length){
-  lines.push('আয়াত-সংক্রান্ত অনিশ্চয়তা:');
+  lines.push('অনিশ্চয়তা ও সংশোধন-চিহ্ন:');
   for(const note of item.uncertainties)lines.push('- '+note);
  }
  return lines.filter(Boolean).join('\\n');
@@ -91,11 +103,12 @@ function buildStoredAiResearchAnswer(research){
   if(!ayahs.length||ayahs.some(item=>!renderStoredAiResearchAyah(item)))return '';
   const whole=ayahs.length===7;
   return [
-   whole?'সূরা আল-ফাতিহা — প্রকল্পে সংরক্ষিত AI ভাষাগত গবেষণা':'সূরা আল-ফাতিহা — আয়াতভিত্তিক AI ভাষাগত গবেষণা',
-   'গবেষণার অবস্থা: AI_RESEARCH_PROVISIONAL (AI-উৎপন্ন খসড়া; VERIFIED নয়)।',
-   'উৎস: '+(envelope.provenance?.source_file||'প্রকল্পের AI গবেষণা রেকর্ড')+'; রেকর্ড: '+(ai.record_id||'AI research record')+'; সংস্করণ: '+(ai.version||1),
+   'গবেষণার পরিচয়: '+(whole?'সূরা আল-ফাতিহার সাত আয়াত':'সূরা আল-ফাতিহার আয়াতভিত্তিক')+' ভাষাগত গবেষণা',
+   'গবেষণার অবস্থা: AI_RESEARCH_PROVISIONAL (AI-উৎপন্ন গবেষণা; VERIFIED/HUMAN_VERIFIED নয়)।',
+   'উৎস ও provenance: '+(envelope.provenance?.source_file||'প্রকল্পের AI গবেষণা রেকর্ড')+'; record ID: '+(ai.record_id||'AI research record')+'; version: '+(ai.version||1),
    ...ayahs.map(renderStoredAiResearchAyah),
-   'নীতি: Root/ব্যাকরণে মতভেদ ও অনিশ্চয়তা আলাদাভাবে দেখানো হয়েছে। এই ফলাফলকে মানব-যাচাইকৃত বা VERIFIED বলা হচ্ছে না।'
+   'সামগ্রিক সিদ্ধান্ত: এই রেকর্ডে সংরক্ষিত AI ভাষাগত বিশ্লেষণ দেখানো হয়েছে। confidence গবেষণার অনুমানগত শক্তি বোঝায়, verification নয়। অনুপস্থিত evidence/semantic field ইচ্ছাকৃতভাবে বানিয়ে পূরণ করা হয়নি।',
+   'নীতি: Root, morphology, grammar ও অনুবাদের মতভেদ/অনিশ্চয়তা পৃথকভাবে বজায় থাকবে; AI_RESEARCH-কে VERIFIED বলা হবে না।'
   ].join('\\n\\n');
  }catch{return '';}
 }
