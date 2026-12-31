@@ -1,0 +1,78 @@
+name: Deploy AI Research Chat Worker
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+      - '.github/workflows/deploy-worker-main.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: al-quran-research-production-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      WORKER_URL: https://al-quran-research.mosharrof0000.workers.dev
+      ORIGIN: https://mosharrof0000-ux.github.io
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Validate deployment credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${CLOUDFLARE_API_TOKEN:-}" || {
+            echo "::error::CLOUDFLARE_API_TOKEN is not configured."
+            exit 1
+          }
+
+      - name: Validate Worker modules
+        run: |
+          set -euo pipefail
+          find backend -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+          npx --yes wrangler@latest deploy --dry-run --config backend/wrangler.jsonc
+
+      - name: Deploy production Worker
+        run: npx --yes wrangler@latest deploy --config backend/wrangler.jsonc
+
+      - name: Verify Research API and AI language research
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --retry 8 --retry-all-errors --retry-delay 5 --connect-timeout 8 --max-time 25 \
+            -fsS -H "Origin: $ORIGIN" "$WORKER_URL/api/v1/status" -o /tmp/status.json
+          node -e 'const x=require("/tmp/status.json"); if(!x.api_version || !x.dataset_version) throw new Error("Research API status invalid"); console.log("Research API OK:",x.api_version,x.dataset_version)'
+          curl --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 8 --max-time 25 \
+            -fsS -H "Origin: $ORIGIN" "$WORKER_URL/api/v1/ayah/1/2" -o /tmp/ayah.json
+          node -e 'const x=require("/tmp/ayah.json"); if(!x.arabic_text || x.text_status!=="VERIFIED") throw new Error("Fatiha ayah 2 text is not verified"); console.log("Fatiha 1:2 source OK")'
+          curl --connect-timeout 8 --max-time 90 -fsS \
+            -H "Origin: $ORIGIN" -H 'Content-Type: application/json' \
+            --data '{"message":"সূরা ১ আয়াত ২-এর শব্দ, ধাতু, রূপতত্ত্ব, ব্যাকরণ ও আক্ষরিক বাংলা অর্থ ভাষাতাত্ত্বিকভাবে বিশ্লেষণ করুন","mode":"general","language":"bn"}' \
+            "$WORKER_URL/" -o /tmp/ai-research.json
+          node <<'NODE'
+          const fs=require('node:fs');
+          const x=JSON.parse(fs.readFileSync('/tmp/ai-research.json','utf8'));
+          if(x.answer_format!=="AI_RESEARCH_PROVISIONAL" ||
+             x.knowledge_gate?.reason!=="AI_RESEARCH_ALLOWED_PROVISIONAL" ||
+             !String(x.answer||"").trim() ||
+             x.research_record_proposal?.persisted!==false) {
+            console.error(JSON.stringify(x,null,2));
+            throw new Error("AI_RESEARCH provisional live-chat smoke test failed.");
+          }
+          console.log("AI_RESEARCH provisional live chat OK; persisted=false; never VERIFIED.");
+          NODE
