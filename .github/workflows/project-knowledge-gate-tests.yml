@@ -25,9 +25,9 @@ jobs:
           node-version: 22
       - name: Run evidence gate unit tests
         run: node --experimental-default-type=module scripts/test-project-knowledge-gate.mjs
-      - name: Run chat provider enforcement integration test
-        run: node --experimental-default-type=module scripts/test-project-chat-enforcement.mjs
       - name: Run database-only Fatiha book reader regression tests
         run: node --experimental-default-type=module scripts/test-fatiha-book-reader-gate.mjs
+      - name: Run chat provider enforcement integration test
+        run: node --experimental-default-type=module scripts/test-project-chat-enforcement.mjs
       - name: Run research context regression tests
         run: node --experimental-default-type=module scripts/test-research-context-routing.mjs
