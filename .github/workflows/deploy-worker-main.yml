@@ -138,6 +138,27 @@ jobs:
           }
           console.log("AI_RESEARCH provisional live chat OK; persisted=false; never VERIFIED.");
           NODE
+          curl --connect-timeout 8 --max-time 90 -fsS \\
+            -H "Origin: $ORIGIN" -H 'Content-Type: application/json' \\
+            --data '{"message":"সূরা ফাতিহার ষষ্ঠ আয়াতের শব্দ, ধাতু, রূপতত্ত্ব, ব্যাকরণ ও বাংলা অনুবাদ ভাষাতাত্ত্বিকভাবে বিশ্লেষণ করুন","mode":"general","language":"bn"}' \\
+            "$WORKER_URL/" -o /tmp/fatiha-ayah-6.json
+          node <<'NODE'
+          const fs=require('node:fs');
+          const x=JSON.parse(fs.readFileSync('/tmp/fatiha-ayah-6.json','utf8'));
+          const answer=String(x.answer||'');
+          if(x.provider!=="project-ai-research-record" ||
+             x.answer_format!=="AI_RESEARCH_PROVISIONAL" ||
+             x.knowledge_gate?.allowed!==true ||
+             x.research_context_ref!=="1:6" ||
+             x.research_record_proposal?.persisted!==false ||
+             !answer.includes("اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ") ||
+             !answer.includes("বাংলা উচ্চারণ: ইহদিনাস সিরাতাল মুস্তাকীম") ||
+             !answer.includes("AI-গবেষণার বাংলা প্রস্তাব:")) {
+            console.error(JSON.stringify(x,null,2));
+            throw new Error("Single-ayah Fatiha 1:6 pronunciation/translation live-chat test failed.");
+          }
+          console.log("Single-ayah Fatiha 1:6 live chat OK: Arabic, Bengali pronunciation, translation and provisional status.");
+          NODE
           curl --connect-timeout 8 --max-time 15 -fsS \
             -H "Origin: $ORIGIN" -H 'Content-Type: application/json' \
             --data '{"message":"quran","mode":"general","language":"bn"}' \
