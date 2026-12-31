@@ -516,7 +516,7 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
   if(request.method==='POST'){
     let projectOnlyBody=null;try{projectOnlyBody=await request.clone().json();}catch{}
     const projectOnlyMessage=String(projectOnlyBody?.message||'').trim();
-    const isQuranDomain=/(?:কুরআন|কোরআন|qur['’]?an|সূরা|সুরা|আয়াত|আয়াত|ayat|verse|আরবি পাঠ|arabic text|তিলাওয়াত|ফাত(?:ি|ে)হা|নাস|বাকারা|fatiha|fatihah|fateha|baqarah|an-nas|\u0627\u0644\u0641\u0627\u062a\u062d\u0629|\u0627\u0644\u0646\u0627\u0633)/i.test(projectOnlyMessage);
+    const isQuranDomain=/(?:কুরআন|কোরআন|qur['’]?an|সূরা|সুরা|আয়াত|আয়াত|ayat|verse|আরবি পাঠ|arabic text|তিলাওয়াত|ফাত(?:ি|ে)হা|নাস|বাকারা|fatiha|fatihah|fateha|baqarah|an-nas|\u0627\u0644\u0641\u0627\u062a\u062d\u0629|\u0627\u0644\u0646\u0627\u0633|[\u0600-\u06FF])/i.test(projectOnlyMessage);
     if(isQuranDomain&&!isFullFatihaReadingRequest(projectOnlyMessage)){
       const questionIntent=classifyStoredQuestion(projectOnlyMessage);
       if(questionIntent.surah_name_query&&questionIntent.intent!=='AYAH_LOOKUP'){
