@@ -45,11 +45,11 @@ const malformedFinding=evaluateProjectKnowledgeGate({message:'সূরা ফ�
 assert.equal(malformedFinding.allowed,false,'finding-level approval is required even when record status says VERIFIED');
 
 
-const sourceContext={context:JSON.stringify({provenance:{text_status:'VERIFIED',translation_status:'PENDING',analysis_status:'PENDING'},record:{ayah_id:'S001-A001',arabic_text:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',translation_bn:'pending translation',tokens:[{surface_form:'بِسْمِ'}]}})};
+const sourceContext={context:JSON.stringify({provenance:{text_status:'VERIFIED',translation_status:'PENDING',analysis_status:'PENDING'},record:{ayah_id:'S001-A001',arabic_text:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',translation_bn:'pending translation',tokens:[{surface_form:'ANALYSIS_ONLY_TOKEN'}]}})};
 const textEvidence=extractApprovedEvidenceStrings({research:sourceContext,memory:{records:[pending]},message:'সূরা ফাতিহা আয়াত ১-এর আরবি পাঠ দেখান'});
 assert.ok(textEvidence.includes('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ'));
 assert.ok(!textEvidence.includes('pending translation'),'unapproved translation must not enter the quote corpus');
-assert.ok(!textEvidence.includes('بِسْمِ'),'pending analysis token must not enter the text-only quote corpus');
+assert.ok(!textEvidence.includes('ANALYSIS_ONLY_TOKEN'),'pending analysis token must not enter the text-only quote corpus');
 assert.equal(validateQuotedAnswer(JSON.stringify({quotes:['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ']}),textEvidence).ok,true);
 assert.equal(validateQuotedAnswer(JSON.stringify({quotes:['আল-ফাতিহা হলো কুরআনের সারসংক্ষেপ']}),textEvidence).ok,false,'paraphrased or invented text must be rejected');
 
