@@ -255,3 +255,32 @@ body.night .chat-message.ai{background:transparent;border:0;color:#f1f5f3}
  .composer{gap:3px;padding-left:8px;padding-right:7px}
  .composer-left .small-btn,.composer-right .small-btn,.composer-right .send{width:32px;height:32px;flex-basis:32px}
 }
+
+
+/* Responsive full-width research tables — narrow, even side gutters on phones. */
+.messages{width:min(760px,100%);padding-left:8px;padding-right:8px}
+.chat-message.ai{width:100%;max-width:100%;padding:6px 0}
+.chat-message.ai .message-body{width:100%;min-width:0;overflow-wrap:anywhere}
+.aqr-table-wrap{display:block;width:100%;max-width:100%;min-width:0;margin:9px 0 14px;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid #dce5e1;border-radius:10px;background:rgba(255,255,255,.72);-webkit-overflow-scrolling:touch}
+.aqr-research-table{width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;line-height:1.5;direction:ltr}
+.aqr-research-table th,.aqr-research-table td{padding:7px 6px;border:1px solid #e2e8e5;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:normal;white-space:normal}
+.aqr-research-table th{background:#edf4f1;color:#183b2b;font-weight:700}
+.aqr-research-table td{color:inherit}
+.aqr-research-table tr:nth-child(even) td{background:rgba(15,118,110,.035)}
+.aqr-research-table strong{font-weight:700}
+.aqr-research-table code{font-size:.9em;overflow-wrap:anywhere}
+body.night .aqr-table-wrap{background:rgba(20,32,28,.82);border-color:#33433e}
+body.night .aqr-research-table th{background:#20352e;color:#e7ecea}
+body.night .aqr-research-table th,body.night .aqr-research-table td{border-color:#33433e}
+body.night .aqr-research-table tr:nth-child(even) td{background:rgba(99,199,167,.045)}
+@media(max-width:600px){
+ .messages{width:100%;padding-left:5px;padding-right:5px}
+ .chat-message.ai{padding-left:0;padding-right:0}
+ .aqr-table-wrap{margin:7px 0 12px;border-radius:8px}
+ .aqr-research-table{font-size:11px;line-height:1.42}
+ .aqr-research-table th,.aqr-research-table td{padding:6px 4px}
+}
+@media(max-width:360px){
+ .aqr-research-table{font-size:10px}
+ .aqr-research-table th,.aqr-research-table td{padding:5px 3px}
+}
