@@ -39,6 +39,21 @@ export function parseAyahReference(message) {
       const ref = [surahNumber, Number(number[1])];
       return { ref: isValidAyahReference(ref) ? ref : null, detected: true };
     }
+
+    // Resolve Bengali ordinal wording to a single ayah; do not misroute it
+    // as a whole-surah request.
+    const ordinal = rest.match(/^\s*(প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|১ম|২য়|২য়|৩য়|৩য়|৪র্থ|৫ম|৬ষ্ঠ|৭ম)\s*(?:নম্বর|নং)?\s*(?:আয়াত|আয়াত|verse|ayat)/i);
+    if (ordinal) {
+      const ordinalMap = {
+        'প্রথম': 1, '১ম': 1,
+        'দ্বিতীয়': 2, 'দ্বিতীয়': 2, '২য়': 2, '২য়': 2,
+        'তৃতীয়': 3, 'তৃতীয়': 3, '৩য়': 3, '৩য়': 3,
+        'চতুর্থ': 4, '৪র্থ': 4, 'পঞ্চম': 5, '৫ম': 5,
+        'ষষ্ঠ': 6, '৬ষ্ঠ': 6, 'সপ্তম': 7, '৭ম': 7
+      };
+      const ref = [surahNumber, ordinalMap[ordinal[1]]];
+      return { ref: isValidAyahReference(ref) ? ref : null, detected: true };
+    }
   }
 
   const explicit =

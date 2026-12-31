@@ -4,6 +4,10 @@ import { formatResearchContextReference, getResearchContext, parseAyahReference 
 const cases = [
   ['সূরা ফাতিহা আয়াত ১', { ref: [1, 1], detected: true }],
   ['আল-ফাতিহার ১ নম্বর আয়াত', { ref: [1, 1], detected: true }],
+  ['সূরা ফাতিহার প্রথম আয়াত বিশ্লেষণ', { ref: [1, 1], detected: true }],
+  ['সূরা ফাতিহার ষষ্ঠ আয়াত বিশ্লেষণ', { ref: [1, 6], detected: true }],
+  ['সূরা আল-ফাতিহার সপ্তম আয়াত', { ref: [1, 7], detected: true }],
+  ['সূরা ফাতিহার ৬ষ্ঠ আয়াত', { ref: [1, 6], detected: true }],
   ['সূরা 1:1', { ref: [1, 1], detected: true }],
   ['সূরা ২:২৫৫', { ref: [2, 255], detected: true }],
   ['সূরা 0:1', { ref: null, detected: true }],
@@ -67,6 +71,19 @@ const missing = await getResearchContext('সূরা বাকারা আয়
 assert.deepEqual(missing.ref, [2, 255]);
 assert.equal(missing.reference_detected, true);
 assert.equal(missing.used, false);
+
+const ordinalAyah = await getResearchContext('সূরা ফাতিহার ষষ্ঠ আয়াত বিশ্লেষণ', env, async request => {
+  const url = new URL(request.url);
+  assert.equal(url.pathname, '/api/v1/ayah/1/6', 'ordinal single-ayah wording must request only ayah 6');
+  return new Response(JSON.stringify({
+    ...record,
+    ayah_id: 'S001-A006',
+    ayah_number: 6,
+    arabic_text: 'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ'
+  }), { status: 200 });
+});
+assert.deepEqual(ordinalAyah.ref, [1, 6]);
+assert.equal(ordinalAyah.used, true, 'a Bengali ordinal ayah reference must load a single scoped record');
 
 const wholeSurahFixture = {
   dataset_version: '2026-09-04-fatiha-master-v1',

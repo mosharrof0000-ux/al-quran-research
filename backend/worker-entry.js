@@ -255,6 +255,9 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
     if(/^(?:quran|qur'an|al quran|al-quran|কুরআন|আল কুরআন|আল-কুরআন)$/.test(briefMessage)){
       return json({answer:'কুরআন বিষয়ে ভাষাভিত্তিক গবেষণা করতে প্রস্তুত। কোন সূরা ও আয়াত নিয়ে কাজ করব? উদাহরণ: “সূরা ফাতিহা ১:২-এর শব্দ, ধাতু, রূপতত্ত্ব ও ব্যাকরণ বিশ্লেষণ করুন।”',mode:String(briefBody?.mode||'general'),language:'bn',provider:'research-request-router',next_step:'SPECIFY_SURAH_AND_AYAH',model_answer_blocked:false},200,origin);
     }
+    if(/^(?:research|analysis|ayah|verse|গবেষণা|বিশ্লেষণ|আয়াত|আয়াত)$/.test(briefMessage)){
+      return json({answer:'গবেষণার বিষয় বা নির্দিষ্ট আয়াতটি উল্লেখ করুন। উদাহরণ: “সূরা ফাতিহার ষষ্ঠ আয়াত বিশ্লেষণ করুন” অথবা “সূরা ফাতিহার সম্পূর্ণ ভাষাগত গবেষণা দেখান।”',mode:String(briefBody?.mode||'general'),language:'bn',provider:'research-request-router',next_step:'SPECIFY_RESEARCH_SCOPE',model_answer_blocked:false},200,origin);
+    }
   }
 
   // Whole-Surah Fatiha reading is served only from complete, VERIFIED project records.
