@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Apply the exact production migration/seed chain to disposable SQLite and assert integrity."""
 from pathlib import Path
+import json
 import sqlite3
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,6 +13,18 @@ for path in sorted((ROOT / "migrations").glob("*.sql")):
     print("APPLIED", path.name)
 
 db.executescript((ROOT / "database" / "pilot_fatiha_v0.1.sql").read_text(encoding="utf-8"))
+
+ai_path = ROOT / "data" / "ai-research" / "fatiha-ai-research-v2.json"
+ai = json.loads(ai_path.read_text(encoding="utf-8"))
+if ai.get("status") != "AI_RESEARCH_PROVISIONAL" or len(ai.get("ayahs", [])) != 7:
+    raise SystemExit("FAIL AI research source must contain seven provisional ayah records")
+db.execute("""
+INSERT OR IGNORE INTO ai_research_dataset
+(record_id, version, status, dataset_version, scope_surah_number, source_file, dataset_json, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+""", (ai["record_id"], ai["version"], ai["status"], ai["scope"]["dataset_version"],
+      ai["scope"]["surah_number"], "data/ai-research/fatiha-ai-research-v2.json",
+      json.dumps(ai, ensure_ascii=False), ai["created_at"]))
 
 checks = {
     "surah": 1,
@@ -53,7 +66,14 @@ if len(tokens) != 4:
     raise SystemExit(f"FAIL Research API token join: expected 4, got {len(tokens)}")
 if db.execute("SELECT COUNT(*) FROM source").fetchone()[0] != 0:
     raise SystemExit("FAIL: external reference source records must not be seeded into the project database")
+ai_row = db.execute("SELECT status, dataset_json FROM ai_research_dataset WHERE record_id=? AND version=?",
+                    (ai["record_id"], ai["version"])).fetchone()
+if not ai_row or ai_row[0] != "AI_RESEARCH_PROVISIONAL":
+    raise SystemExit("FAIL AI research record missing or incorrectly promoted")
+if len(json.loads(ai_row[1]).get("ayahs", [])) != 7:
+    raise SystemExit("FAIL AI research D1 payload must contain all seven ayahs")
 
+print("PASS AI research dataset: 7 provisional ayahs")
 print("PASS foreign_key_check")
 print("PASS Research API joins")
 print("PASS first-party-only seed policy")
