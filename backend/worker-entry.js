@@ -13,6 +13,7 @@ import { buildResearchRecordProposal } from './research-record-gate.js';
 import { handlePrivateResearch } from './private-research.js';
 import { classifyResearchQuery } from './research-intelligence-router.js';
 import { formatResearchContextReference, getResearchContext } from './research-context.js';
+import { isSurahAggregateQuestion, analyzeStoredSurahWordCount, renderStoredSurahWordCount } from './surah-analytics.js';
 import { evaluateProjectKnowledgeGate, projectKnowledgeRefusal, extractApprovedEvidenceStrings, validateGroundedAnswer, approvedMemoryRecordsForMessage, projectGovernanceAnswer } from './project-knowledge-gate.js';
 
 const ALLOWED_ORIGINS=['https://mosharrof0000-ux.github.io'];
@@ -380,6 +381,23 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
     const projectOnlyMessage=String(projectOnlyBody?.message||'').trim();
     const isQuranDomain=/(?:কুরআন|কোরআন|qur['’]?an|সূরা|সুরা|আয়াত|আয়াত|ayat|verse|আরবি পাঠ|arabic text|তিলাওয়াত)/i.test(projectOnlyMessage);
     if(isQuranDomain&&!isFullFatihaReadingRequest(projectOnlyMessage)){
+      // Whole-Surah aggregate questions are answered by deterministic analysis of
+      // the complete VERIFIED Arabic text already stored in the project database.
+      if(isSurahAggregateQuestion(projectOnlyMessage)){
+        let surahData=null;
+        try{
+          const response=await handleResearchApi(new Request('https://research.local/api/v1/surah/1',{method:'GET'}),env);
+          if(response?.ok)surahData=await response.json();
+        }catch{}
+        if(!surahData||!Array.isArray(surahData.ayahs)||surahData.ayahs.length!==7){
+          return json({answer:'সূরা ফাতিহার সম্পূর্ণ সাতটি আয়াতের সংরক্ষিত রেকর্ড পাওয়া যায়নি। তাই শব্দসংখ্যা গণনা করা হয়নি।',mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-database-analysis',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'INCOMPLETE_SURAH_DATASET',external_fallback:false}},200,origin);
+        }
+        const metrics=analyzeStoredSurahWordCount({...surahData,ayah_count:7,name_bn:'সূরা আল-ফাতিহা'});
+        if(!metrics.ok){
+          return json({answer:'সূরা ফাতিহার সব আয়াতের VERIFIED আরবি পাঠ নিশ্চিত করা যায়নি। তাই অসম্পূর্ণ তথ্য থেকে শব্দসংখ্যা দেওয়া হচ্ছে না।',mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-database-analysis',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:metrics.reason,external_fallback:false}},200,origin);
+        }
+        return json({answer:renderStoredSurahWordCount(metrics),mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-database-analysis',answer_format:'STORED_DATASET_ANALYTICS',knowledge_gate:{allowed:true,reason:'DETERMINISTIC_ANALYSIS_OF_COMPLETE_VERIFIED_STORED_TEXT',external_fallback:false,evidence_refs:[surahData.source_file||'data/fatiha-master-v1.json']},research_context_used:true,research_context_ref:'1:0',analysis:{metric:'orthographic_word_count',method:metrics.counting_method,word_count:metrics.word_count,ayah_count:metrics.ayah_count,per_ayah:metrics.per_ayah,dataset_version:metrics.dataset_version}},200,origin);
+      }
       const projectResearch=await getResearchContext(projectOnlyMessage,env);
       if(!projectResearch?.used||!projectResearch?.reference_detected){
         return json({answer:'আপনার প্রশ্নের উদ্দেশ্য বুঝেছি, কিন্তু এই প্রশ্নের নির্দিষ্ট প্রকল্প-রেকর্ড শনাক্ত করা যায়নি। সূরা ও আয়াত উল্লেখ করুন। প্রকল্পের ডেটাবেজে তথ্য না থাকলে উত্তর দেওয়া হবে না; বাইরের উৎস বা AI-এর নিজস্ব জ্ঞান ব্যবহার করা হবে না।',mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-database-only',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'PROJECT_RECORD_NOT_RESOLVED',external_fallback:false}},200,origin);
