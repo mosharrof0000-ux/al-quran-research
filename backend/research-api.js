@@ -140,7 +140,7 @@ export async function handleResearchApi(request,env={}){
       const dataset=await loadAIResearchDataset();
       if(Number(dataset.scope?.surah_number)!==sn)return apiJson({ok:false,error:'AI_RESEARCH_NOT_FOUND'},404);
       const ayah=dataset.ayahs.find(item=>Number(item.ayah_number)===an);
-      return ayah?apiJson({record_id:dataset.record_id,version:dataset.version,status:dataset.status,source_file:'data/ai-research/fatiha-ai-research-v1.json',dataset_version:dataset.scope?.dataset_version,...ayah}):apiJson({ok:false,error:'AI_RESEARCH_NOT_FOUND'},404);
+      return ayah?apiJson({record_id:dataset.record_id,version:dataset.version,status:dataset.status,source_file:'data/ai-research/fatiha-ai-research-v2.json',dataset_version:dataset.scope?.dataset_version,...ayah}):apiJson({ok:false,error:'AI_RESEARCH_NOT_FOUND'},404);
     }
 
     if(parts[2]==='status'){
@@ -151,7 +151,7 @@ export async function handleResearchApi(request,env={}){
 
     if(parts[2]==='surah'&&parts[3]){
       const n=validNumber(parts[3],1,114);if(!n)return apiJson({ok:false,error:'INVALID_SURAH'},400);
-      if(dbReady(env)){const row=await d1Surah(env,n);return row?apiJson({...row,dataset_version:db.dataset_version||null,dataset_status:db.status||null,source_file:'data/fatiha-master-v1.json'}):apiJson({ok:false,error:'SURAH_NOT_FOUND'},404);}
+      if(dbReady(env)){const row=await d1Surah(env,n);return row?apiJson(row):apiJson({ok:false,error:'SURAH_NOT_FOUND'},404);}
       const db=await loadJsonDataset();const row=fallbackSurahs(db).find(s=>Number(s.surah_number)===n);
       return row?apiJson(row):apiJson({ok:false,error:'SURAH_NOT_FOUND'},404);
     }
