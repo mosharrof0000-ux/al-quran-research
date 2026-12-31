@@ -65,4 +65,4 @@ assert.deepEqual(verifiedMemoryEvidence,['approved ayah finding'],'only verified
 assert.match(projectGovernanceAnswer('এই প্রকল্পের মূল ধারা কি'),/AI নিজেই কুরআনের আরবি ভাষাভিত্তিক গবেষণা/);
 assert.match(projectGovernanceAnswer('প্রকল্পের প্রধান নীতি কী?'),/কোনো মানুষের আকিদা/);
 assert.equal(projectGovernanceAnswer('সূরা ফাতিহা আয়াত ১-এর অনুবাদ দিন'),null);
-console.log('PASS: project knowledge gate blocks missing, pending, out-of-scope and unapproved evidence; allows only verified scoped evidence.');
+console.log('PASS: project knowledge gate blocks missing, pending and out-of-scope evidence; allows AI_RESEARCH_PROVISIONAL language work from VERIFIED Arabic text.');
