@@ -10,7 +10,7 @@ const grammarGlossary=[{term_ar:'مفعول به',pronunciation_bn:'মাফউ
 pronunciationFixture.tokens[0].syntax_bn='مفعول به; منصوب নয়, مجرور।';
 const singleAyahOutput=renderStoredAiResearchAyah(pronunciationFixture,grammarGlossary);
 assert.match(singleAyahOutput,/বাংলা উচ্চারণ: ইহদিনাস সিরাতাল মুস্তাকীম/);
-assert.match(singleAyahOutput,/বাংলা অনুবাদের AI-প্রস্তাব: আমাদের সঠিক পথ দেখাও।/);
+assert.match(singleAyahOutput,/কৃত্রিম বুদ্ধিমত্তার বাংলা অনুবাদ-প্রস্তাব: আমাদের সঠিক পথ দেখাও।/);
 assert.match(singleAyahOutput,/مفعول به — উচ্চারণ: মাফউল বিহি — অর্থ: ক্রিয়ার সরাসরি কর্ম/);
 assert.match(singleAyahOutput,/مجرور — উচ্চারণ: মাজরুর — অর্থ: কাসরা-যুক্ত পদ/);
 assert.doesNotMatch(singleAyahOutput,/Lemma:|Root:|Confidence:|object pronoun|relative pronoun|HIGH|DISPUTED/);
