@@ -113,12 +113,18 @@ export async function getResearchContext(message, env, researchApi = handleResea
         return { context: '', ref, reference_detected: true, used: false, provenance: null };
       }
       const aiAyahs = [];
+      let arabicGrammarGlossary = null;
+      let glossaryVersion = null;
       for (let ayah = 1; ayah <= 7; ayah++) {
         const aiResponse = await researchApi(new Request('https://research.local/api/v1/ai-research/1/' + ayah, { method: 'GET' }), env);
         if (!aiResponse?.ok) return { context: '', ref, reference_detected: true, used: false, provenance: null };
         const item = await aiResponse.json();
         if (item?.status !== 'AI_RESEARCH_PROVISIONAL' || item?.ayah_id !== data.ayahs[ayah - 1]?.ayah_id) {
           return { context: '', ref, reference_detected: true, used: false, provenance: null };
+        }
+        if (!arabicGrammarGlossary && Array.isArray(item.arabic_grammar_glossary_bn)) {
+          arabicGrammarGlossary = item.arabic_grammar_glossary_bn;
+          glossaryVersion = item.glossary_version || null;
         }
         aiAyahs.push(item);
       }
@@ -141,7 +147,8 @@ export async function getResearchContext(message, env, researchApi = handleResea
         ai_research_record_id: 'AI-RR-S001-FATIHA-001',
         ai_research_version: aiResearchVersion
       };
-      const context = JSON.stringify({ provenance, record: data, ai_research: { status: 'AI_RESEARCH_PROVISIONAL', record_id: 'AI-RR-S001-FATIHA-001', version: aiResearchVersion, ayahs: aiAyahs } }, null, 2).slice(0, 30000);
+      if (!Array.isArray(arabicGrammarGlossary) || !arabicGrammarGlossary.length) return { context: '', ref, reference_detected: true, used: false, provenance: null };
+      const context = JSON.stringify({ provenance, record: data, ai_research: { status: 'AI_RESEARCH_PROVISIONAL', record_id: 'AI-RR-S001-FATIHA-001', version: aiResearchVersion, glossary_version: glossaryVersion, arabic_grammar_glossary_bn: arabicGrammarGlossary, ayahs: aiAyahs } }, null, 2).slice(0, 30000);
       return { context, ref, reference_detected: true, used: true, provenance };
     } catch {
       return { context: '', ref, reference_detected: true, used: false, provenance: null };
