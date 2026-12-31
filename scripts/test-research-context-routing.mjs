@@ -104,17 +104,21 @@ const wholeSurah = await getResearchContext('সূরা আল-ফাতিহ
   const ayahNumber = Number(match[1]);
   return new Response(JSON.stringify({
     record_id: 'AI-RR-S001-FATIHA-001',
-    version: 2,
+    version: 3,
     status: 'AI_RESEARCH_PROVISIONAL',
     source_file: 'data/ai-research/fatiha-ai-research-v2.json',
+    glossary_version: 'arabic-grammar-bn-v1',
+    arabic_grammar_glossary_bn: [{term_ar:'مجرور',pronunciation_bn:'মাজরুর',meaning_bn:'কাসরা-যুক্ত পদ',status:'AI_RESEARCH_PROVISIONAL'}],
     ayah_id: `S001-A${String(ayahNumber).padStart(3, '0')}`,
     ayah_number: ayahNumber
   }), { status: 200 });
 });
 assert.equal(wholeSurah.used, true, 'all seven verified ayah texts and matching provisional research records should load');
 const wholeEnvelope = JSON.parse(wholeSurah.context);
-assert.equal(wholeEnvelope.provenance.ai_research_version, 2, 'provenance must expose the actual v2 record version');
-assert.equal(wholeEnvelope.ai_research.version, 2, 'whole-surah context must not mislabel v2 records as v1');
+assert.equal(wholeEnvelope.provenance.ai_research_version, 3, 'provenance must expose the actual v3 record version');
+assert.equal(wholeEnvelope.ai_research.version, 3, 'whole-surah context must expose the v3 record version');
+assert.equal(wholeEnvelope.ai_research.glossary_version, 'arabic-grammar-bn-v1');
+assert.ok(wholeEnvelope.ai_research.arabic_grammar_glossary_bn[0].pronunciation_bn);
 assert.equal(wholeEnvelope.ai_research.ayahs.length, 7);
 
 const mixedVersion = await getResearchContext('সূরা ফাতিহার সম্পূর্ণ ভাষাগত গবেষণা', env, async request => {
@@ -126,7 +130,9 @@ const mixedVersion = await getResearchContext('সূরা ফাতিহা�
   const ayahNumber = Number(match[1]);
   return new Response(JSON.stringify({
     record_id: 'AI-RR-S001-FATIHA-001',
-    version: ayahNumber === 7 ? 1 : 2,
+    version: ayahNumber === 7 ? 2 : 3,
+    glossary_version: 'arabic-grammar-bn-v1',
+    arabic_grammar_glossary_bn: [{term_ar:'مجرور',pronunciation_bn:'মাজরুর',meaning_bn:'কাসরা-যুক্ত পদ',status:'AI_RESEARCH_PROVISIONAL'}],
     status: 'AI_RESEARCH_PROVISIONAL',
     ayah_id: `S001-A${String(ayahNumber).padStart(3, '0')}`,
     ayah_number: ayahNumber
@@ -134,4 +140,4 @@ const mixedVersion = await getResearchContext('সূরা ফাতিহা�
 });
 assert.equal(mixedVersion.used, false, 'mixed AI research versions must fail closed');
 
-console.log('PASS: 11 reference parsing cases; bounds validation; env/provenance; missing-record fail-closed; whole-Fatiha v2 version consistency and mixed-version rejection.');
+console.log('PASS: 11 reference parsing cases; bounds validation; env/provenance; missing-record fail-closed; whole-Fatiha v3 glossary/version consistency and mixed-version rejection.');
