@@ -319,7 +319,8 @@ async function storedFatihaReaderResponse(message,mode,origin,env){
 
 function normalizeStoredSurahName(value){
  return String(value||'').normalize('NFKC').toLowerCase()
-  .replace(/^(?:সূরা|সুরা|আল|al)[\s-]*/u,'')
+  .replace(/^(?:সূরা|সুরা)\s*/u,'')
+  .replace(/^(?:আল|al)[\s-]*/iu,'')
   .replace(/[ًٌٍَُِّْٰـ]/g,'')
   .replace(/ফাতেহা/g,'ফাতিহা')
   .replace(/[^A-Za-z০-৯ঀ-৿؀-ۿ]/g,'');
@@ -332,7 +333,7 @@ async function loadStoredSurahForQuestion(message,env){
  const index=await indexResponse.json();
  const needle=normalizeStoredSurahName(target);
  const rows=Array.isArray(index?.results)?index.results:[];
- const aliasNumber=/^(?:ফাতিহা|ফাতেহা|fatiha|fatihah|fateha)$/iu.test(target)?1:
+ const aliasNumber=/^(?:(?:আল|al)[- ]?)?(?:ফাতিহা|ফাতেহা|fatiha|fatihah|fateha)$/iu.test(target)?1:
   /^(?:নাস|আননাস|আন[- ]নাস|nas|annas|an-nas|الناس)$/iu.test(target)?114:
   /^(?:বাকারা|বাকারাহ|baqarah|albaqarah)$/iu.test(target)?2:null;
  const match=rows.find(row=>{
