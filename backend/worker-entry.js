@@ -12,6 +12,7 @@ import { loadResearchMemory } from './research-memory.js';
 import { buildResearchRecordProposal } from './research-record-gate.js';
 import { handlePrivateResearch } from './private-research.js';
 import { classifyResearchQuery } from './research-intelligence-router.js';
+// Existing Quran Researcher remains the sole user-facing chat; Research Center is a read-only backend engine.
 import { loadResearchCenterLexicon } from './research-center-lexicon.js';
 import { formatResearchContextReference, getResearchContext } from './research-context.js';
 import { isSurahAggregateQuestion, analyzeStoredSurahWordCount, renderStoredSurahWordCount } from './surah-analytics.js';
