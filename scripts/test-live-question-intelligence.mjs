@@ -65,6 +65,17 @@ assert.equal(translation.answer_format, 'AI_RESEARCH_PROVISIONAL_TRANSLATION_ONL
 assert.ok(translation.answer.includes('বাংলা অনুবাদ:'));
 assert.ok(!translation.answer.includes('বাংলা উচ্চারণ:'));
 
+// Natural Bengali wording "বাংলা আয়াত" means the stored Bengali translation,
+// not a Surah named "Fatehar Bangla" and not a missing-record refusal.
+const bengaliAyahs = await ask('সুরা ফাতেহার বাংলা আয়াত');
+assert.equal(bengaliAyahs.answer_format, 'AI_RESEARCH_PROVISIONAL_TRANSLATION_ONLY');
+assert.equal(bengaliAyahs.knowledge_gate?.external_fallback, false);
+assert.ok(bengaliAyahs.answer.includes('বাংলা অনুবাদ:'));
+assert.ok(bengaliAyahs.answer.includes('আয়াত 7'));
+assert.ok(!bengaliAyahs.answer.includes('ব্যাকরণ'));
+assert.ok(!bengaliAyahs.answer.includes('ধাতু'));
+assert.ok(!bengaliAyahs.answer.includes('প্রয়োজনীয় রেকর্ড প্রকল্পের ডেটাবেজে পাওয়া যায়নি'));
+
 const research = await ask('সুরা ফাতেহার বিশ্লেষণ');
 assert.equal(research.answer_format, 'AI_RESEARCH_PROVISIONAL');
 assert.ok(research.answer.includes('শব্দ ও অর্থের তালিকা'));
