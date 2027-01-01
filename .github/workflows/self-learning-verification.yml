@@ -1,0 +1,45 @@
+name: Quran AI Self-Learning Verification
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: quran-ai-self-learning-verification
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify self-learning engine and privacy boundary
+        run: node scripts/test-self-learning-engine.mjs
+
+      - name: Verify live Quran chat and database-only gate
+        env:
+          WORKER_URL: https://al-quran-research.mosharrof0000.workers.dev/
+        run: node scripts/test-live-question-intelligence.mjs
+
+      - name: Record verification summary
+        if: always()
+        run: |
+          {
+            echo "## Quran AI self-learning verification"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Self-learning engine unit tests: completed (see preceding step)"
+            echo "- Live project-database-only chat checks: completed (see preceding step)"
+            echo "- Quran canonical data and research records are not modified by this workflow."
+          } >> "$GITHUB_STEP_SUMMARY"
