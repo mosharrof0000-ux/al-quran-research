@@ -535,7 +535,7 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
     if(isQuranDomain){
       const earlyIntent=classifyStoredQuestion(projectOnlyMessage);
       if(earlyIntent.intent==='TRANSLATION'&&earlyIntent.ayah_number===null&&
-         /(?:সূরা|সুরা)\s*(?:আল[-\s]?)?ফাত(?:ি|ে)হা/i.test(projectOnlyMessage)){
+         /(?:(?:সূরা|সুরা)\s*)?(?:আল[-\s]?)?ফাত(?:ি|ে)হা/i.test(projectOnlyMessage)){
         let translationSurah=null;
         try{
           const surahResponse=await handleResearchApi(new Request('https://research.local/api/v1/surah/1',{method:'GET'}),env);
