@@ -77,19 +77,33 @@ async function loadCommandRegistry(env){
     const file=await readFile(env,{path:COMMAND_STORE_PATH,branch:COMMAND_STORE_BRANCH});
     const data=JSON.parse(file.content);
     if(data?.schema_version!==COMMAND_SCHEMA_VERSION||!Array.isArray(data.commands))throw new Error('Command registry schema mismatch.');
+    data._storage_sha=file.sha;
     return data;
   }catch(e){
     const message=String(e?.message||e);
     if(message.includes('schema mismatch'))throw e;
     if(!message.includes('GitHub HTTP 404'))throw e;
-    return {schema_version:COMMAND_SCHEMA_VERSION,updated_at:nowIso(),commands:[],events:[]};
+    return {schema_version:COMMAND_SCHEMA_VERSION,updated_at:nowIso(),commands:[],events:[],_storage_sha:null};
   }
 }
 async function saveCommandRegistry(env,registry){
   registry.updated_at=nowIso();
   registry.events=(Array.isArray(registry.events)?registry.events:[]).slice(-499);
-  const result=await writeFile(env,{path:COMMAND_STORE_PATH,branch:COMMAND_STORE_BRANCH,content:JSON.stringify(registry,null,2)+'\n',message:'Persist research command registry'});
-  return result;
+  const payload={message:'Persist research command registry',content:btoa(unescape(encodeURIComponent(JSON.stringify(Object.fromEntries(Object.entries(registry).filter(([key])=>key!=='_storage_sha')),null,2)+'\n'))),branch:COMMAND_STORE_BRANCH};
+  if(registry._storage_sha)payload.sha=registry._storage_sha;
+  const data=await gh(env,'/repos/'+repo(env)+'/contents/'+encPath(COMMAND_STORE_PATH),{method:'PUT',body:JSON.stringify(payload),headers:{'Content-Type':'application/json'}});
+  registry._storage_sha=data.content?.sha||registry._storage_sha||null;
+  return {path:COMMAND_STORE_PATH,branch:COMMAND_STORE_BRANCH,commit_sha:data.commit?.sha||null,content_sha:data.content?.sha||null};
+}
+async function acquireCommandLease(env,registry,command,action,leaseId){
+  const expiry=Date.now()+120000;
+  if(command.lease&&Date.parse(command.lease.expires_at)>Date.now())throw new Error('COMMAND_ALREADY_RUNNING: an active lease exists for this command.');
+  command.lease={lease_id:leaseId,action,acquired_at:nowIso(),expires_at:new Date(expiry).toISOString()};
+  registry.events.push({event_id:'EV-'+leaseId,type:'COMMAND_LEASE_ACQUIRED',command_id:command.command_id,at:nowIso(),expires_at:command.lease.expires_at});
+  await saveCommandRegistry(env,registry);
+}
+function releaseCommandLease(registry,command,leaseId){
+  if(command.lease?.lease_id===leaseId)command.lease=null;
 }
 function commandPublicView(c){
   return {command_id:c.command_id,instruction_original:c.instruction_original,instruction_normalized:c.instruction_normalized,status:c.status,mode:c.mode,automatic_execution_enabled:Boolean(c.automatic_execution_enabled),automation_state:c.automation_state,created_at:c.created_at,updated_at:c.updated_at,next_run_at:c.next_run_at||null,progress:c.progress||{},last_run_id:c.last_run_id||null,blocked_reason:c.blocked_reason||null,version:c.version||1};
