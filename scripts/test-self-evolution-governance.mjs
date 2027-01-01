@@ -21,7 +21,11 @@ for (const path of [
   'database/migrations/0001.sql',
   'backend/migrations/0002.sql',
   '.github/workflows/d1-provision-deploy.yml',
+  '.github/workflows/self-evolution-sandbox.yml',
   'backend/wrangler.jsonc',
+  'backend/wrangler.toml',
+  'backend/self-evolution-governance.js',
+  'scripts/test-self-evolution-governance.mjs',
   '../outside.js'
 ]) {
   assert.equal(inspectEvolutionFileScope([path]).allowed, false, path);
