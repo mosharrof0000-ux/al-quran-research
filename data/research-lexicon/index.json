@@ -1,0 +1,25 @@
+{
+  "schema_version": "1",
+  "lexicon_id": "QURANIC-ARABIC-BENGALI",
+  "title": "কুরআনিক আরবি–বাংলা গবেষণা অভিধান",
+  "status": "FOUNDATION_EMPTY",
+  "entry_schema": "schemas/research-lexicon-entry-v1.schema.json",
+  "contract": "docs/research-center/LEXICON_DATA_CONTRACT_V1.md",
+  "entries": [],
+  "coverage": {
+    "surahs_in_scope": [],
+    "verses_processed": 0,
+    "tokens_processed": 0,
+    "lemmas_identified": 0,
+    "senses_proposed": 0,
+    "senses_evidence_supported": 0,
+    "bengali_candidates_evaluated": 0,
+    "unresolved_entries": 0
+  },
+  "policy": {
+    "auto_accept": false,
+    "unverified_sources_are_evidence": false,
+    "production_sync": false
+  },
+  "updated_at": "2027-01-02T00:00:00.000Z"
+}
