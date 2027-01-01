@@ -1,25 +1,28 @@
 # Eight-role orchestration — implementation backlog
 
-Status: contract/planning foundation added; runtime execution is not enabled.
+Status: deterministic planning and result-contract foundation exists; independent runtime execution is not enabled.
 
 ## Delivery checklist
 
 - [x] Preserve the existing Al-Quran Researcher as the only user-facing chatbot.
-- [x] Define stable IDs and intent domains for all eight registered roles.
+- [x] Define stable IDs and intent domains for all eight roles.
 - [x] Add deterministic specialist selection and explicit task contracts.
-- [x] Make planned tasks explicitly say PLANNED_NOT_EXECUTED.
-- [x] Add a result-contract validator for provenance/evidence/uncertainty/status fields.
+- [x] Keep planned tasks explicitly marked PLANNED_NOT_EXECUTED.
+- [x] Add result validation for evidence identity, provenance status, uncertainty, and research status.
+- [x] Add explicit coordinator → specialist → provenance → independent evaluator → proposal-curator stages and task dependencies.
+- [x] Require an independent evaluator stage in every plan, including general requests.
+- [x] Add a truthful execution summary that counts only explicit COMPLETED/FAILED runtime records.
 - [x] Default all research output to AI_GENERATED_PROVISIONAL.
-- [x] Hard-code safety boundaries in the plan: no doctrinal authority, no human-verification claim, no canonical D1 writes, no production deploy, no unattended schedule, and no paid model calls.
+- [x] Keep guardrails: no doctrinal authority, no human-verification claim, no canonical D1 writes, no production deploy, no unattended research, and no paid model calls.
 - [ ] Connect the planner to the existing chat request path without changing its UI or endpoint.
-- [ ] Add independent model execution with separate calls/contexts and a genuine evaluator pass.
+- [ ] Implement isolated per-role model execution with separate contexts and a genuine independent evaluator pass.
 - [ ] Add bounded retry, timeout, quota-aware fallback, and per-role execution telemetry.
-- [ ] Add contract and integration tests using fixture responses (no paid model calls).
+- [ ] Add integration tests using fixture responses (no paid model calls).
 - [ ] Add an authenticated, read-only team status diagnostic.
-- [ ] Add a proposal-only knowledge-curation path with provenance and version history.
+- [ ] Add proposal-only knowledge curation with provenance and version history.
 - [ ] Verify live Gemini generation after quota permits; do not infer it from health checks.
 - [ ] Obtain explicit approval before enabling scheduled Quran research, canonical D1 writes, or production deployment.
 
 ## Execution boundary
 
-This branch is non-production. The new module only plans work and validates result objects. It does not instantiate independent agents, call an AI provider, enqueue background jobs, save research records, or mutate D1. No production workflow or deployment is authorized by this change.
+The orchestration module remains pure planning/validation code. It does not instantiate agents, call an AI provider, enqueue background jobs, save research records, or mutate D1. All tasks remain PLAN_ONLY until a separately authorized runtime is implemented. No production workflow, Cron change, deployment, or unattended Quran research is authorized by this PR.
