@@ -6,6 +6,10 @@ on:
       - agent/research-center-foundation
     paths:
       - 'backend/project-agent/worker.js'
+      - 'backend/worker-entry.js'
+      - 'backend/research-center-lexicon.js'
+      - 'backend/research-intelligence-router.js'
+      - 'scripts/test-chat-research-center-integration.mjs'
       - 'backend/project-agent/wrangler.jsonc'
       - 'docs/research-center/**'
       - 'scripts/test-research-center-contract.mjs'
@@ -43,6 +47,13 @@ jobs:
           node-version: '22'
       - name: Check Worker JavaScript syntax
         run: node --check backend/project-agent/worker.js
+      - name: Check existing chatbot integration syntax
+        run: |
+          node --check backend/worker-entry.js
+          node --check backend/research-center-lexicon.js
+          node --check backend/research-intelligence-router.js
+      - name: Test existing chatbot Research Center bridge
+        run: node scripts/test-chat-research-center-integration.mjs
       - name: Run Research Center contract checks
         run: node scripts/test-research-center-contract.mjs
       - name: Run Quranic lexicon contract checks
