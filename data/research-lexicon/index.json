@@ -11,14 +11,35 @@
       "file": "entries/LEX-AR-RHM-001.json",
       "status": "PROPOSED",
       "lemma": "الرَّحْمَٰنِ",
-      "root": "ر-ح-م"
+      "root": "ر-ح-م",
+      "search_keys": [
+        "الرَّحْمَٰنِ",
+        "الرحمن",
+        "رحمن",
+        "rahman",
+        "রহমান",
+        "পরম দয়াময়",
+        "অত্যন্ত দয়াশীল",
+        "ر ح م"
+      ]
     },
     {
       "entry_id": "LEX-AR-RHM-002",
       "file": "entries/LEX-AR-RHM-002.json",
       "status": "PROPOSED",
       "lemma": "الرَّحِيمِ",
-      "root": "ر-ح-م"
+      "root": "ر-ح-م",
+      "search_keys": [
+        "الرَّحِيمِ",
+        "الرحيم",
+        "رحيم",
+        "raheem",
+        "rahim",
+        "রহিম",
+        "অতি দয়াশীল",
+        "করুণাময়",
+        "ر ح م"
+      ]
     }
   ],
   "coverage": {
