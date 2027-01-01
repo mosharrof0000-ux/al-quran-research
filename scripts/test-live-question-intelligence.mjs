@@ -52,7 +52,7 @@ assert.equal(sorted.analysis?.token_count, 31);
 // A bare Surah name is an overview/reading request, never an implicit grammar or root analysis.
 for (const question of ['সুরা ফাতেহা', 'সূরা আল-ফাতিহা', 'সুরা ফাতেহা দেখাও']) {
   const bare = await ask(question);
-  assert.equal(bare.answer_format, 'VERIFIED_STORED_TEXT', question);
+  assert.equal(bare.answer_format, 'VERIFIED_STORED_TEXT', question + ' | live response: ' + JSON.stringify(bare));
   assert.equal(bare.knowledge_gate?.external_fallback, false, question);
   for (const unwanted of ['ব্যাকরণ', 'ধাতু', 'Root', 'শব্দরূপ', 'রূপতত্ত্ব', 'শব্দ ও অর্থের তালিকা', 'বাংলা উচ্চারণ:', 'বাংলা অনুবাদ:']) {
     assert.equal(String(bare.answer || '').includes(unwanted), false,
