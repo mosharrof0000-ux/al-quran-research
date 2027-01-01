@@ -88,7 +88,7 @@ jobs:
 
       - name: End-to-end authenticated Agent runtime and resume proof
         env:
-          AGENT_ACCESS_TOKEN: \${{ secrets.AGENT_ACCESS_TOKEN }}
+          AGENT_ACCESS_TOKEN: ${{ secrets.AGENT_ACCESS_TOKEN }}
         run: |
           set -euo pipefail
           URL='https://al-quran-research-project-agent.mosharrof0000.workers.dev'
@@ -141,7 +141,3 @@ jobs:
           echo "Runtime task=$TASK branch=$BRANCH"
           echo "$BODY" | jq .
 
-      - name: Verify production Worker is not targeted
-        run: |
-          set -euo pipefail
-          test 'https://al-quran-research-project-agent.mosharrof0000.workers.dev' != 'https://al-quran-research.mosharrof0000.workers.dev'
