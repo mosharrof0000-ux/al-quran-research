@@ -1,0 +1,537 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://al-quran-research.local/schemas/research-lexicon-entry-v1.schema.json",
+  "title": "Quranic Arabic-Bengali Lexicon Entry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "entry_id",
+    "arabic",
+    "morphology",
+    "senses",
+    "occurrences",
+    "bengali_equivalents",
+    "sense_relations",
+    "evidence",
+    "alternatives",
+    "review",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "entry_id": {
+      "type": "string",
+      "pattern": "^LEX-[A-Z0-9-]{3,80}$"
+    },
+    "arabic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "surface_forms",
+        "normalized_forms",
+        "lemma",
+        "root_letters",
+        "root_type"
+      ],
+      "properties": {
+        "surface_forms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "normalized_forms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "lemma": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "root_letters": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "root_type": {
+          "enum": [
+            "TRILITERAL",
+            "QUADRILITERAL",
+            "OTHER",
+            "UNKNOWN"
+          ]
+        },
+        "transliteration": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "morphology": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "token_ref",
+          "parse_status"
+        ],
+        "properties": {
+          "token_ref": {
+            "type": "string"
+          },
+          "pattern": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "form": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "part_of_speech": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "features": {
+            "type": "object"
+          },
+          "parse_status": {
+            "enum": [
+              "PROPOSED",
+              "EVIDENCE_SUPPORTED",
+              "DISPUTED",
+              "UNKNOWN"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "senses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sense_id",
+          "definition",
+          "sense_class",
+          "status"
+        ],
+        "properties": {
+          "sense_id": {
+            "type": "string"
+          },
+          "definition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sense_class": {
+            "enum": [
+              "CORE",
+              "EXTENDED",
+              "CONTEXTUAL",
+              "FUNCTIONAL"
+            ]
+          },
+          "semantic_domain": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "usage_notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scope_limits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "enum": [
+              "UNVERIFIED",
+              "PROPOSED",
+              "EVIDENCE_SUPPORTED",
+              "INDEPENDENTLY_CORROBORATED",
+              "REJECTED"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "occurrences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "surah",
+          "ayah",
+          "token",
+          "analysis_status"
+        ],
+        "properties": {
+          "surah": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 114
+          },
+          "ayah": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "token": {
+            "type": "string"
+          },
+          "phrase": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "token_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sense_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "analysis_status": {
+            "enum": [
+              "PROPOSED",
+              "EVIDENCE_SUPPORTED",
+              "DISPUTED",
+              "UNKNOWN"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "bengali_equivalents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "candidate",
+          "relation_class",
+          "semantic_overlap",
+          "semantic_difference",
+          "status"
+        ],
+        "properties": {
+          "candidate": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relation_class": {
+            "enum": [
+              "EXACT_SYNONYM",
+              "NEAR_SYNONYM",
+              "CONTEXTUAL_EQUIVALENT",
+              "EXPLANATORY_GLOSS",
+              "NOT_EQUIVALENT"
+            ]
+          },
+          "register": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "semantic_overlap": {
+            "type": "string"
+          },
+          "semantic_difference": {
+            "type": "string"
+          },
+          "suitable_contexts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unsuitable_contexts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "enum": [
+              "UNVERIFIED",
+              "PROPOSED",
+              "EVIDENCE_SUPPORTED",
+              "INDEPENDENTLY_CORROBORATED",
+              "REJECTED"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "sense_relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "target_entry_id",
+          "relation_type",
+          "direction",
+          "rationale"
+        ],
+        "properties": {
+          "target_entry_id": {
+            "type": "string"
+          },
+          "target_sense_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "relation_type": {
+            "enum": [
+              "SYNONYM",
+              "NEAR_SYNONYM",
+              "ANTONYM",
+              "HYPERNYM",
+              "HYPONYM",
+              "DERIVATION",
+              "CONTEXTUAL_OVERLAP"
+            ]
+          },
+          "direction": {
+            "enum": [
+              "OUTGOING",
+              "INCOMING",
+              "BIDIRECTIONAL"
+            ]
+          },
+          "rationale": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "evidence_id",
+          "source_id",
+          "role",
+          "verification_status",
+          "rights_note"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "locator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "excerpt_or_paraphrase": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "enum": [
+              "SUPPORTS",
+              "OPPOSES",
+              "QUALIFIES"
+            ]
+          },
+          "verification_status": {
+            "enum": [
+              "UNVERIFIED",
+              "METADATA_CHECKED",
+              "CONTENT_CHECKED",
+              "INDEPENDENTLY_CORROBORATED"
+            ]
+          },
+          "rights_note": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "alternatives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "analysis",
+          "status"
+        ],
+        "properties": {
+          "analysis": {
+            "type": "string"
+          },
+          "supporting_evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "opposing_evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "enum": [
+              "PROPOSED",
+              "DISPUTED",
+              "REJECTED",
+              "RETAINED"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "review": {
+      "type": "object",
+      "required": [
+        "status",
+        "certainty_rationale",
+        "unresolved_questions"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "UNVERIFIED",
+            "PROPOSED",
+            "EVIDENCE_SUPPORTED",
+            "INDEPENDENTLY_CORROBORATED",
+            "REJECTED"
+          ]
+        },
+        "certainty_rationale": {
+          "type": "string"
+        },
+        "evaluator_notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unresolved_questions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "created_at",
+        "authoring_agent",
+        "contract_version",
+        "source_dataset_version",
+        "revision"
+      ],
+      "properties": {
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "authoring_agent": {
+          "type": "string"
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "contract_version": {
+          "const": "LEXICON_DATA_CONTRACT_V1"
+        },
+        "source_dataset_version": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "supersedes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rollback_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
