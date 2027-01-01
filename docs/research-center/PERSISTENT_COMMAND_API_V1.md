@@ -26,7 +26,7 @@ The API stores the original instruction and a normalized interpretation, stable 
   "idempotency_key": "unique-run-key"
 }
 ```
-This calls the configured model to produce a bounded research plan and stores it at `docs/agent-work/research-runs/<run-id>.json`. The run status is `PLAN_ONLY`: it is not external source retrieval, completed research, or verified findings. Repeating the same idempotency key after the first run returns the prior result. Concurrent locking/leases are not yet implemented; do not run the same command concurrently.
+This calls the configured model to produce a bounded research plan and stores it at `docs/agent-work/research-runs/<run-id>.json`. The run status is `PLAN_ONLY`: it is not external source retrieval, completed research, or verified findings. Repeating the same idempotency key after the first run returns the prior result. The registry uses compare-and-swap writes and a per-command two-minute lease to reject overlapping manual runs. If a lease expires after a crashed request, a later run may recover it; any orphaned artifact remains non-canonical.
 
 ## Manual source discovery
 \`\`\`json
