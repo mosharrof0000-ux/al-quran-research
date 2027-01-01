@@ -44,6 +44,10 @@ Self-evolution must not alter:
 
 The AI can propose changes to evaluation policy and explain why a safeguard is overbroad. Such a proposal must be reviewed as a separate, versioned governance change; it cannot silently disable the existing safeguard in the same candidate run.
 
+## Governance enforcement boundary
+
+The JavaScript evaluator is an advisory validation layer, not an authorization service. It cannot authenticate a human approver or enforce GitHub permissions by itself. A caller cannot turn a candidate into an approved release by setting a boolean flag; the evaluator always returns `AWAITING_HUMAN_APPROVAL`. Actual release protection must be enforced by repository branch protection, required reviews, and deployment environment approvals. Those repository settings have not been changed by this PR.
+
 ## What v1 does and does not do
 
 Implemented in v1:
@@ -51,7 +55,7 @@ Implemented in v1:
 - Protected file-scope inspection.
 - Versioned, additive benchmark revisions with a required rationale.
 - Same-version and cross-version benchmark comparison.
-- Explicit checks for sandbox branch, tests, security checks, project invariants, and human release approval.
+- Explicit checks for sandbox branch, tests, security checks, project invariants, and a hard requirement for external human release approval.
 - Regression tests covering allowed and rejected cases.
 
 Not yet enabled:
