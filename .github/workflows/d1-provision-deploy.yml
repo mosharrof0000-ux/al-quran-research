@@ -23,7 +23,6 @@ jobs:
   # Pushes to isolated development branches run local checks only.
   # They never receive Cloudflare credentials or access the production environment.
   preflight:
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
