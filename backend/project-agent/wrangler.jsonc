@@ -9,5 +9,8 @@
   },
   "vars": {
     "GEMINI_MODEL": "gemini-3.6-flash"
+  },
+  "triggers": {
+    "crons": ["*/15 * * * *"]
   }
 }
