@@ -13,6 +13,7 @@ for (const action of ['create','pause','resume','cancel','update','run','discove
 }
 assert.ok(worker.includes("automatic_execution_enabled:false"), 'new commands must not silently enable unattended runs');
 assert.ok(worker.includes('PENDING_EXPLICIT_SCHEDULE_APPROVAL'), 'schedule approval gate missing');
+assert.ok(worker.includes('acquireCommandLease') && worker.includes("method:'PUT'"), 'run lease and compare-and-swap registry writes missing');
 assert.ok(worker.includes("status:'PLAN_ONLY'"), 'manual planner must remain clearly labelled PLAN_ONLY');
 assert.ok(worker.includes("verification_status:'UNVERIFIED'"), 'discovered bibliography must remain unverified');
 for (const provider of ['crossref','openalex','google_books']) assert.ok(worker.includes(provider), 'bibliographic provider missing: ' + provider);
