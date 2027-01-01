@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+const team=JSON.parse(await readFile('data/research-center/agent-team-v1.json','utf8'));
+const doc=await readFile('docs/research-center/AGENT_TEAM_V1.md','utf8');
+const worker=await readFile('backend/project-agent/worker.js','utf8');
+assert.equal(team.schema_version,'1');
+assert.equal(team.member_count,8);
+assert.equal(team.members.length,8);
+assert.equal(team.coordinator_agent_id,'QRC-COORD-001');
+assert.equal(team.execution_model,'ORCHESTRATED_SINGLE_MODEL_WITH_ROLE_CONTRACTS');
+assert.equal(team.execution_status,'ROLE_REGISTRY_READY_MULTI_AGENT_RUNTIME_NOT_YET_ENABLED');
+assert.ok(team.members.every(x=>x.membership_status==='REGISTERED'&&x.enabled===true));
+assert.ok(new Set(team.members.map(x=>x.agent_id)).size===8,'agent IDs must be unique');
+for(const id of ['QRC-COORD-001','QRC-LING-002','QRC-BNLEX-003','QRC-CORP-004','QRC-TRANS-005','QRC-SOURCE-006','QRC-EVAL-007','QRC-KNOW-008'])assert.ok(team.members.some(x=>x.agent_id===id),'missing member '+id);
+assert.ok(doc.includes('not yet started eight independent AI processes'));
+assert.ok(worker.includes("'/agents-api'"),'team roster API route missing');
+assert.ok(worker.includes('async function agentTeamRequest'),'team roster handler missing');
+console.log('PASS: Specialist AI team membership and API contract checks.');

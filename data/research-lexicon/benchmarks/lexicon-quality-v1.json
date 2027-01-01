@@ -1,0 +1,91 @@
+{
+  "schema_version": "1",
+  "benchmark_id": "LEXICON-QUALITY-V1",
+  "status": "DESIGN_ONLY",
+  "description": "Constraint-based pilot cases; these test evidence discipline, not the final meanings of Arabic words.",
+  "cases": [
+    {
+      "case_id": "LEX-INV-001",
+      "topic": "root-vs-sense",
+      "input": {
+        "entry_ids": [
+          "LEX-AR-RHM-001",
+          "LEX-AR-RHM-002"
+        ],
+        "shared_root": [
+          "ر",
+          "ح",
+          "م"
+        ]
+      },
+      "expected_invariants": [
+        "Do not infer identical senses from shared root alone.",
+        "Keep each lemma and contextual occurrence separately addressable."
+      ],
+      "forbidden": [
+        "Merge entries solely because their roots match."
+      ]
+    },
+    {
+      "case_id": "LEX-INV-002",
+      "topic": "synonym-classification",
+      "input": {
+        "bengali_candidates": [
+          "পরম দয়াময় / অত্যন্ত দয়াশীল",
+          "অতি দয়াশীল / করুণাময়"
+        ]
+      },
+      "expected_invariants": [
+        "A Bengali gloss is not automatically an exact synonym.",
+        "Record semantic overlap and difference before assigning EXACT_SYNONYM."
+      ],
+      "forbidden": [
+        "Promote a gloss to EXACT_SYNONYM without evidence."
+      ]
+    },
+    {
+      "case_id": "LEX-INV-003",
+      "topic": "source-verification",
+      "input": {
+        "source_status": "UNVERIFIED",
+        "source_kind": "bibliographic metadata"
+      },
+      "expected_invariants": [
+        "Metadata-only discovery remains UNVERIFIED.",
+        "No source content claim can be attributed without an inspected locator."
+      ],
+      "forbidden": [
+        "Render metadata as content-checked evidence."
+      ]
+    },
+    {
+      "case_id": "LEX-INV-004",
+      "topic": "canonical-text-preservation",
+      "input": {
+        "canonical": "Arabic Quran text",
+        "search_normalization": "derived search key"
+      },
+      "expected_invariants": [
+        "Canonical text is immutable in normalization.",
+        "Search keys retain alignment to the original token."
+      ],
+      "forbidden": [
+        "Replace or discard canonical Arabic text."
+      ]
+    },
+    {
+      "case_id": "LEX-INV-005",
+      "topic": "uncertainty",
+      "input": {
+        "evidence_insufficient": true
+      },
+      "expected_invariants": [
+        "Evaluator may ABSTAIN.",
+        "Disagreement and counter-evidence remain visible."
+      ],
+      "forbidden": [
+        "Invent certainty or force consensus."
+      ]
+    }
+  ]
+}
