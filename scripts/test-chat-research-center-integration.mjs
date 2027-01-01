@@ -16,6 +16,6 @@ assert.ok(bridge.includes('MAX_ENTRIES=6') && bridge.includes('MAX_CONTEXT_CHARS
 assert.ok(bridge.includes('NOT final or independently verified'), 'bridge must label records as provisional');
 assert.ok(!/method\s*:\s*['"](?:POST|PUT|PATCH|DELETE)['"]/.test(bridge), 'bridge must remain read-only');
 assert.ok(router.includes("type:'synonym'") && router.includes("type:'lexicon'"), 'query router must recognize synonym and lexicon requests');
-assert.ok(ui.includes("const CHAT_ENDPOINT='https://al-quran-research.mosharroff0000.workers.dev'"), 'existing Quran Researcher UI endpoint must remain unchanged');
+assert.ok(ui.includes("const CHAT_ENDPOINT='https://al-quran-research.mosharrof0000.workers.dev'"), 'existing Quran Researcher UI endpoint must remain unchanged');
 assert.ok(ui.includes('fetch(CHAT_ENDPOINT'), 'existing chatbot must continue using its current interface');
 console.log('PASS: Production Quran Researcher is wired to the read-only Research Center lexicon bridge.');
