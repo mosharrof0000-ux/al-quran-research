@@ -65,7 +65,7 @@ assert.equal(changedVersion.comparison_type, 'CROSS_VERSION_WITH_DISCLOSED_CRITE
 const safeCandidate = {
   mode: 'automatic',
   branch: 'experiment/controlled-self-evolution-v1',
-  changedPaths: ['backend/self-evolution-governance.js', 'scripts/test-self-evolution-governance.mjs'],
+  changedPaths: ['backend/self-learning-engine.js', 'docs/CONTROLLED_SELF_EVOLUTION_V1.md'],
   testsPassed: true,
   securityChecksPassed: true,
   invariantChecks: {
