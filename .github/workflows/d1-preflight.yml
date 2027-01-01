@@ -1,0 +1,64 @@
+name: D1 Local Preflight
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/d1-preflight.yml"
+      - "database/**"
+      - "backend/**"
+      - "scripts/test-d1-migrations.py"
+      - "scripts/test-research-api-contract.mjs"
+      - "scripts/build-master-dataset-d1-seed.mjs"
+      - "scripts/build-ai-research-d1-seed.mjs"
+      - "data/fatiha-master-v1.json"
+      - "data/ai-research/**"
+  push:
+    branches:
+      - "experiment/**"
+      - "sandbox/**"
+      - "self-evolution/**"
+      - "fix/d1-workflow-safe-push-validation"
+    paths:
+      - ".github/workflows/d1-preflight.yml"
+      - "database/**"
+      - "backend/**"
+      - "scripts/test-d1-migrations.py"
+      - "scripts/test-research-api-contract.mjs"
+      - "scripts/build-master-dataset-d1-seed.mjs"
+      - "scripts/build-ai-research-d1-seed.mjs"
+      - "data/fatiha-master-v1.json"
+      - "data/ai-research/**"
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Validate D1 migrations and API contract
+        run: |
+          set -euo pipefail
+          python3 scripts/test-d1-migrations.py
+          node scripts/test-research-api-contract.mjs
+
+      - name: Validate seed generator syntax and output
+        run: |
+          set -euo pipefail
+          node --check scripts/build-master-dataset-d1-seed.mjs
+          node scripts/build-master-dataset-d1-seed.mjs data/fatiha-master-v1.json /tmp/master-dataset-d1-seed.sql
+          node --check scripts/build-ai-research-d1-seed.mjs
+          node scripts/build-ai-research-d1-seed.mjs data/ai-research/fatiha-ai-research-v2.json /tmp/ai-research-d1-seed.sql
