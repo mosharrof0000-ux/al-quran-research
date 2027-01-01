@@ -171,17 +171,26 @@ async function commandRequest(request,env,origin){
     if(action==='discover_sources'){
       if(command.status!=='ACTIVE')return json({ok:false,error:'Only ACTIVE commands can discover sources.',status:command.status},409,origin);
       const query=String(body.query||command.instruction_normalized||command.instruction_original).trim();
-      const discovered=await discoverBibliography(query);
       const runId='SRC-'+(await fingerprint(id+'|'+query+'|'+Date.now()))+'-'+Date.now().toString(36);
-      const artifact={schema_version:'1',run_id:runId,command_id:id,command_version:command.version,trigger:'MANUAL',status:'SOURCE_CANDIDATES_ONLY',...discovered};
-      const artifactPath='docs/agent-work/source-candidates/'+runId+'.json';
-      await writeFile(env,{path:artifactPath,branch:COMMAND_STORE_BRANCH,content:JSON.stringify(artifact,null,2)+'\n',message:'Save bibliographic source candidates '+runId});
-      const run={run_id:runId,command_id:id,command_version:command.version,started_at:discovered.discovered_at,finished_at:nowIso(),trigger:'MANUAL',status:'SOURCE_CANDIDATES_ONLY',artifact_path:artifactPath,source_count:discovered.items.length,providers:discovered.providers.map(x=>({provider:x.provider,status:x.status}))};
-      registry.runs=(Array.isArray(registry.runs)?registry.runs:[]).concat(run).slice(-200);
-      command.last_run_id=runId;command.updated_at=nowIso();command.progress={...(command.progress||{}),checkpoint_ref:artifactPath,last_run_status:'SOURCE_CANDIDATES_ONLY'};
-      registry.events.push({event_id:'EV-'+runId,type:'SOURCE_CANDIDATES_DISCOVERED',command_id:id,run_id:runId,at:nowIso(),source_count:discovered.items.length});
-      await saveCommandRegistry(env,registry);
-      return json({ok:true,run,query:discovered.query,providers:discovered.providers.map(x=>({provider:x.provider,status:x.status,error:x.error||null,result_count:x.items.length})),sources:discovered.items,message:'এগুলো কেবল স্বয়ংক্রিয়ভাবে পাওয়া bibliographic candidate; প্রতিটি উৎস এখনো UNVERIFIED।'},200,origin);
+      await acquireCommandLease(env,registry,command,'discover_sources',runId);
+      try{
+        const discovered=await discoverBibliography(query);
+        const artifact={schema_version:'1',run_id:runId,command_id:id,command_version:command.version,trigger:'MANUAL',status:'SOURCE_CANDIDATES_ONLY',...discovered};
+        const artifactPath='docs/agent-work/source-candidates/'+runId+'.json';
+        await writeFile(env,{path:artifactPath,branch:COMMAND_STORE_BRANCH,content:JSON.stringify(artifact,null,2)+'\n',message:'Save bibliographic source candidates '+runId});
+        const run={run_id:runId,command_id:id,command_version:command.version,started_at:discovered.discovered_at,finished_at:nowIso(),trigger:'MANUAL',status:'SOURCE_CANDIDATES_ONLY',artifact_path:artifactPath,source_count:discovered.items.length,providers:discovered.providers.map(x=>({provider:x.provider,status:x.status}))};
+        registry.runs=(Array.isArray(registry.runs)?registry.runs:[]).concat(run).slice(-200);
+        command.last_run_id=runId;command.updated_at=nowIso();command.progress={...(command.progress||{}),checkpoint_ref:artifactPath,last_run_status:'SOURCE_CANDIDATES_ONLY'};
+        releaseCommandLease(registry,command,runId);
+        registry.events.push({event_id:'EV-'+runId,type:'SOURCE_CANDIDATES_DISCOVERED',command_id:id,run_id:runId,at:nowIso(),source_count:discovered.items.length});
+        await saveCommandRegistry(env,registry);
+        return json({ok:true,run,query:discovered.query,providers:discovered.providers.map(x=>({provider:x.provider,status:x.status,error:x.error||null,result_count:x.items.length})),sources:discovered.items,message:'এগুলো কেবল স্বয়ংক্রিয়ভাবে পাওয়া bibliographic candidate; প্রতিটি উৎস এখনো UNVERIFIED।'},200,origin);
+      }catch(e){
+        releaseCommandLease(registry,command,runId);
+        registry.events.push({event_id:'EV-'+runId,type:'SOURCE_DISCOVERY_FAILED',command_id:id,run_id:runId,at:nowIso(),error:String(e?.message||e).slice(0,250)});
+        try{await saveCommandRegistry(env,registry);}catch{}
+        throw e;
+      }
     }
     if(action==='run'){
       if(command.status!=='ACTIVE')return json({ok:false,error:'Only ACTIVE commands can be run.',status:command.status},409,origin);
@@ -191,6 +200,7 @@ async function commandRequest(request,env,origin){
       if(previous)return json({ok:true,duplicate:true,run:previous,message:'এই idempotency key দিয়ে কাজটি আগেই নথিভুক্ত হয়েছে।'},200,origin);
       if(!env.GEMINI_API_KEY)return json({ok:false,error:'GEMINI_API_KEY is not configured.'},503,origin);
       const runId='RUN-'+(await fingerprint(id+'|'+idem))+'-'+Date.now().toString(36);
+      await acquireCommandLease(env,registry,command,'run',runId);
       const model=env.GEMINI_MODEL||'gemini-2.5-flash';
       const prompt='তুমি আল-কুরআন গবেষণা কেন্দ্রের Research Planning Agent। এটি একটি সীমিত MANUAL planning run; তোমার কাছে এই অনুরোধে বাইরের ওয়েব/গ্রন্থ অনুসন্ধান টুল নেই। তাই কোনো অভিধান, বই, অনুবাদ, পৃষ্ঠা, URL, অনুবাদক-পরিচয় বা তথ্য যাচাই হয়েছে বলে দাবি করবে না। ব্যবহারকারীর স্থায়ী নির্দেশ থেকে পরবর্তী গবেষণার একটি ছোট, যাচাইযোগ্য কাজের পরিকল্পনা তৈরি করো। কুরআনিক ভাষাগত বিশ্লেষণে ধাতু, শব্দরূপ, নাহু/সরফ, কুরআনের অভ্যন্তরীণ ব্যবহার এবং প্রসঙ্গকে অগ্রাধিকার দাও। exact synonym, near-synonym ও context-specific equivalent আলাদা রাখো। অনুবাদকের আকিদা অনুমান করবে না; কেবল প্রকাশ্য, প্রাসঙ্গিক ও সূত্রযুক্ত আত্মবর্ণনা থাকলে পরে metadata হিসেবে নথিভুক্ত করার পরামর্শ দাও। কোনো সিদ্ধান্তকে প্রমাণিত বলবে না যদি এই run-এ প্রমাণ না থাকে। শুধুমাত্র JSON দাও: {"summary_bn":"...","research_questions":["..."],"next_steps":["..."],"required_sources":["..."],"evidence_gaps":["..."],"risk_notes":["..."],"completion":"PLAN_ONLY"}। প্রতিটি তালিকা সর্বোচ্চ 5টি আইটেম; সংক্ষিপ্ত ও বাস্তবসম্মত হও।';
       try{
@@ -206,10 +216,16 @@ async function commandRequest(request,env,origin){
         const run={run_id:runId,command_id:id,idempotency_key:idem,command_version:command.version,started_at:artifact.created_at,finished_at:nowIso(),trigger:'MANUAL',status:'PLAN_ONLY',artifact_path:artifactPath,model:model};
         registry.runs=(Array.isArray(registry.runs)?registry.runs:[]).concat(run).slice(-200);
         command.last_run_id=runId;command.updated_at=nowIso();command.progress={...(command.progress||{}),checkpoint_ref:artifactPath,last_run_status:'PLAN_ONLY'};
+        releaseCommandLease(registry,command,runId);
         registry.events.push({event_id:'EV-'+runId,type:'MANUAL_PLAN_CREATED',command_id:id,run_id:runId,at:nowIso()});
         await saveCommandRegistry(env,registry);
         return json({ok:true,run,plan,message:'পরিকল্পনা তৈরি হয়েছে; এটি বাইরের উৎস যাচাই বা সম্পূর্ণ গবেষণা নয়।'},200,origin);
-      }catch(e){return json({ok:false,error:'RESEARCH_PLAN_FAILED',detail:String(e?.message||e).slice(0,450)},503,origin);}
+      }catch(e){
+        releaseCommandLease(registry,command,runId);
+        registry.events.push({event_id:'EV-'+runId,type:'MANUAL_PLAN_FAILED',command_id:id,run_id:runId,at:nowIso(),error:String(e?.message||e).slice(0,250)});
+        try{await saveCommandRegistry(env,registry);}catch{}
+        return json({ok:false,error:'RESEARCH_PLAN_FAILED',detail:String(e?.message||e).slice(0,450)},503,origin);
+      }
     }
     const now=nowIso();
     if(action==='pause'){command.status='PAUSED';command.updated_at=now;}
