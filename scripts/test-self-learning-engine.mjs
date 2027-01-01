@@ -38,6 +38,8 @@ const saved = await recordLearningObservation(mockEnv, {
 assert.equal(saved.persisted, true);
 assert.equal(saved.stored_raw_question, false);
 assert.match(sql, /ON CONFLICT/);
+assert.ok(!sql.includes('\\\\n'), 'SQL must contain a real line break, not a literal \\n escape');
+assert.match(sql, /failure_count=ai_learning_pattern\\.failure_count\\+excluded\\.failure_count/);
 assert.equal(values[0], 'WORD_COUNT:SURAH');
 const failedSaved = await recordLearningObservation(mockEnv, {intent:'WORD_COUNT',evaluation:unsafe});
 assert.equal(failedSaved.persisted, true);
