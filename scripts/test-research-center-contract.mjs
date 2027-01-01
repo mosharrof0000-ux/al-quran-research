@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const worker = await readFile('backend/project-agent/worker.js', 'utf8');
+const wrangler = await readFile('backend/project-agent/wrangler.jsonc', 'utf8');
+const architecture = await readFile('docs/research-center/ARCHITECTURE.md', 'utf8');
+const commandContract = await readFile('docs/research-center/PERSISTENT_COMMAND_CONTRACT_V1.md', 'utf8');
+const evidenceContract = await readFile('docs/research-center/RESEARCH_RUN_AND_EVIDENCE_CONTRACT_V1.md', 'utf8');
+
+for (const route of ["'/commands-api'"]) assert.ok(worker.includes(route), 'commands API route missing');
+for (const action of ['create','pause','resume','cancel','update','run','discover_sources']) {
+  assert.ok(worker.includes("action==='" + action + "'"), 'command action missing: ' + action);
+}
+assert.ok(worker.includes("automatic_execution_enabled:false"), 'new commands must not silently enable unattended runs');
+assert.ok(worker.includes('PENDING_EXPLICIT_SCHEDULE_APPROVAL'), 'schedule approval gate missing');
+assert.ok(worker.includes("status:'PLAN_ONLY'"), 'manual planner must remain clearly labelled PLAN_ONLY');
+assert.ok(worker.includes("verification_status:'UNVERIFIED'"), 'discovered bibliography must remain unverified');
+for (const provider of ['crossref','openalex','google_books']) assert.ok(worker.includes(provider), 'bibliographic provider missing: ' + provider);
+assert.ok(worker.includes("const COMMAND_STORE_BRANCH='agent/research-center-foundation'"), 'registry must remain isolated');
+assert.ok(wrangler.includes('"*/15 * * * *"'), 'existing cron schedule unexpectedly changed');
+assert.ok(architecture.includes('Model-neutral interfaces'), 'model-neutral architecture contract missing');
+assert.ok(commandContract.includes('PAUSED') && commandContract.includes('CANCELLED'), 'command lifecycle contract incomplete');
+assert.ok(evidenceContract.includes('SOURCE_CANDIDATES_ONLY') && evidenceContract.includes('UNVERIFIED'), 'evidence provenance contract incomplete');
+console.log('PASS: Research Center static safety and contract checks.');
