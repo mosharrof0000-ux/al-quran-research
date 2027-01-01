@@ -7,7 +7,7 @@
   "branch": "agent/general-reader_data-9788785899f6",
   "fingerprint": "9788785899f67481fa4a",
   "parent_task_id": null,
-  "state": "RECEIVED",
+  "state": "BLOCKED",
   "resume_count": 0,
   "last_commit": null,
   "last_verified_step": null,
@@ -18,7 +18,7 @@
   "max_active_ms": 7200000,
   "max_same_failures": 3,
   "timeout_policy": "TIME_LIMIT_REACHED -> CHECKPOINTED -> WAITING_FOR_RECOVERY",
-  "updated_at": "2027-01-01T16:45:22.111Z",
+  "updated_at": "2027-01-01T16:47:24.905Z",
   "history": [
     {
       "state": "RECEIVED",
@@ -27,6 +27,14 @@
       "commit_sha": null,
       "recovery_point": null,
       "error": null
+    },
+    {
+      "state": "BLOCKED",
+      "at": "2027-01-01T16:47:24.905Z",
+      "resume_count": 0,
+      "commit_sha": null,
+      "recovery_point": null,
+      "error": "Gemini HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
     }
   ],
   "lineage": {
@@ -38,7 +46,8 @@
     "resume_count": 0,
     "last_commit": null,
     "recovery_point": null,
-    "previous_state": null,
-    "updated_at": "2027-01-01T16:45:22.111Z"
-  }
+    "previous_state": "RECEIVED",
+    "updated_at": "2027-01-01T16:47:24.905Z"
+  },
+  "error": "Gemini HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
 }
