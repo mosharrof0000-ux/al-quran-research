@@ -22,4 +22,16 @@ assert.ok(wrangler.includes('"*/15 * * * *"'), 'existing cron schedule unexpecte
 assert.ok(architecture.includes('Model-neutral interfaces'), 'model-neutral architecture contract missing');
 assert.ok(commandContract.includes('PAUSED') && commandContract.includes('CANCELLED'), 'command lifecycle contract incomplete');
 assert.ok(evidenceContract.includes('SOURCE_CANDIDATES_ONLY') && evidenceContract.includes('UNVERIFIED'), 'evidence provenance contract incomplete');
+assert.ok(worker.includes("display_schema:'quran-research-v1'"), 'versioned chat display schema missing');
+assert.ok(worker.includes("responseMimeType:'application/json'"), 'chat must request structured JSON output');
+assert.ok(worker.includes('function renderAnswer(answer)'), 'structured answer renderer missing');
+assert.ok(worker.includes('research-table') && worker.includes('table-wrap'), 'responsive research tables missing');
+assert.ok(worker.includes('x.dataset.modelJson||x.textContent'), 'structured answer must be preserved in chat history');
+assert.ok(!worker.includes('innerHTML='), 'model content must not be injected as HTML');
+const presentation = await readFile('docs/research-center/ANSWER_PRESENTATION_SCHEMA_V1.md', 'utf8');
+for (const type of ['Verse / ayah study','Word / lemma study','Root study','Morphology / grammar study','Synonym / Bengali equivalent study','Translation comparison','Theme / topic study','Source review']) {
+  assert.ok(presentation.includes(type), 'research-specific display pattern missing: ' + type);
+}
+assert.ok(architecture.includes('Specialist chat presentation'), 'specialist chat presentation not in architecture');
+
 console.log('PASS: Research Center static safety and contract checks.');
