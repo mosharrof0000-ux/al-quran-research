@@ -26,6 +26,8 @@ assert.ok(worker.includes("display_schema:'quran-research-v1'"), 'versioned chat
 assert.ok(worker.includes('async function loadLexiconContext(env,message)'), 'project lexicon retrieval missing');
 assert.ok(worker.includes("path:'data/research-lexicon/index.json'"), 'lexicon index read missing');
 assert.ok(worker.includes('PROJECT LEXICON CONTEXT'), 'provisional lexicon context boundary missing');
+assert.ok(worker.includes('normalizeKey=value=>'), 'multilingual lexicon search normalization missing');
+assert.ok(worker.includes('no exact matching entry was found'), 'lexicon no-match honesty boundary missing');
 assert.ok(worker.includes("responseMimeType:'application/json'"), 'chat must request structured JSON output');
 assert.ok(worker.includes('function renderAnswer(answer)'), 'structured answer renderer missing');
 assert.ok(worker.includes('research-table') && worker.includes('table-wrap'), 'responsive research tables missing');
