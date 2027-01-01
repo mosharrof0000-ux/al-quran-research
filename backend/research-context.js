@@ -100,7 +100,7 @@ export async function getResearchContext(message, env, researchApi = handleResea
   // Whole-surah requests must load the complete project dataset, not be treated as
   // an unscoped question. The current pilot dataset contains all seven Fatiha ayahs.
   const wholeFatiha = !parsed.ref && /(?:সূরা|সুরা)?\s*(?:আল[-\s]?)?ফাত(?:ি|ে)হা/i.test(String(message||'')) &&
-    /(?:বিশ্লেষণ|গবেষণা|অনুবাদ|তরজমা|অর্থ|ব্যাখ্যা|শব্দ|ধাতু|ব্যাকরণ|উচ্চারণ|pronunciation|research|analysis|translation|grammar|morphology|linguistic)/i.test(String(message||''));
+    /(?:বিশ্লেষণ|গবেষণা|বাংলা\s*(?:আয়াত|আয়াত)|অনুবাদ|তরজমা|অর্থ|ব্যাখ্যা|শব্দ|ধাতু|ব্যাকরণ|উচ্চারণ|pronunciation|research|analysis|translation|grammar|morphology|linguistic)/i.test(String(message||''));
   if (!parsed.detected && !wholeFatiha) return { context: '', ref: null, reference_detected: false, used: false, provenance: null };
   if (wholeFatiha) {
     const ref = [1, 0];
