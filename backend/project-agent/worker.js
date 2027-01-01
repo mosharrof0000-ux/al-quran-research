@@ -249,7 +249,12 @@ async function loadLexiconContext(env,message){
  try{
   const branch='agent/research-center-foundation';
   const index=JSON.parse((await readFile(env,{path:'data/research-lexicon/index.json',branch})).content);
-  const selected=(Array.isArray(index.entries)?index.entries:[]).slice(0,6);
+  const normalizeKey=value=>String(value||'').toLowerCase().normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const query=normalizeKey(q);
+  const selected=(Array.isArray(index.entries)?index.entries:[]).filter(meta=>{
+   const keys=[meta.lemma,meta.root,...(Array.isArray(meta.search_keys)?meta.search_keys:[])].filter(Boolean);
+   return keys.some(key=>{const normalized=normalizeKey(key);return normalized.length>1&&query.includes(normalized);});
+  }).slice(0,6);
   const entries=[];
   for(const meta of selected){
    try{
@@ -258,7 +263,7 @@ async function loadLexiconContext(env,message){
    }catch{}
   }
   const payload={lexicon_id:index.lexicon_id,status:index.status,coverage:index.coverage,policy:index.policy,entries};
-  return {used:entries.length>0,entries:entries.map(x=>x.entry_id),context:entries.length?'\n\nPROJECT LEXICON CONTEXT (versioned internal proposals; NOT final or independently verified):\n'+JSON.stringify(payload).slice(0,14000):''};
+  return {used:entries.length>0,entries:entries.map(x=>x.entry_id),context:entries.length?'\n\nPROJECT LEXICON CONTEXT (matched by Arabic/Bengali search keys; versioned internal proposals; NOT final or independently verified):\n'+JSON.stringify(payload).slice(0,14000):'\n\nPROJECT LEXICON: no exact matching entry was found for this query; do not claim that a matching dictionary entry was consulted.'};
  }catch(e){
   return {used:false,entries:[],context:'\n\nPROJECT LEXICON: unavailable for this request; do not claim that the project dictionary was consulted.'};
  }
