@@ -122,6 +122,22 @@ const wholeSurah = await getResearchContext('সূরা আল-ফাতিহ
   }), { status: 200 });
 });
 assert.equal(wholeSurah.used, true, 'all seven verified ayah texts and matching provisional research records should load');
+const bengaliAyahRequest = await getResearchContext('সুরা ফাতেহার বাংলা আয়াত', env, async request => {
+  const url = new URL(request.url);
+  if (url.pathname === '/api/v1/surah/1') return new Response(JSON.stringify(wholeSurahFixture), { status: 200 });
+  const match = url.pathname.match(/\\/api\\/v1\\/ai-research\\/1\\/(\\d+)$/);
+  assert.ok(match, `unexpected Bengali-ayah research route: ${url.pathname}`);
+  const ayahNumber = Number(match[1]);
+  return new Response(JSON.stringify({
+    record_id: 'AI-RR-S001-FATIHA-001', version: 3, status: 'AI_RESEARCH_PROVISIONAL',
+    source_file: 'data/ai-research/fatiha-ai-research-v2.json',
+    glossary_version: 'arabic-grammar-bn-v1',
+    arabic_grammar_glossary_bn: [{term_ar:'مجرور',pronunciation_bn:'মাজরুর',meaning_bn:'কাসরা-যুক্ত পদ',status:'AI_RESEARCH_PROVISIONAL'}],
+    ayah_id: `S001-A${String(ayahNumber).padStart(3, '0')}`, ayah_number: ayahNumber
+  }), { status: 200 });
+});
+assert.equal(bengaliAyahRequest.used, true, 'the phrase বাংলা আয়াত must resolve to the complete stored Fatiha translation context');
+assert.deepEqual(bengaliAyahRequest.ref, [1, 0]);
 const wholeEnvelope = JSON.parse(wholeSurah.context);
 assert.equal(wholeEnvelope.provenance.ai_research_version, 3, 'provenance must expose the actual v3 record version');
 assert.equal(wholeEnvelope.ai_research.version, 3, 'whole-surah context must expose the v3 record version');
