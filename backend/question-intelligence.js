@@ -43,7 +43,7 @@ export function classifyStoredQuestion(message) {
   else if (/(?:একই|একইরকম|একই রকম|পুনরাবৃত্ত|বারবার|কোন শব্দ.*(?:মিলে|একই)|concordance|repeated|frequency)/u.test(q)) intent = 'WORD_CONCORDANCE';
   else if (/(?:শব্দভিত্তিক|শব্দ\s*ভিত্তিক|টেবিল|সারণি|table)/u.test(q)) intent = 'WORD_TABLE';
   else if (/(?:বিশ্লেষণ|গবেষণা|ব্যাকরণ|ধাতু|শব্দরূপ|রূপতত্ত্ব|ভাষাগত|ভাষাতাত্ত্বিক|analysis|research|grammar|morphology)/u.test(q)) intent = 'FULL_RESEARCH';
-  else if (/(?:বাংলা\s*(?:(?:আয়াত|আয়াত)|অনুবাদ|তরজমা|অর্থ)|(?:অনুবাদ|তরজমা)|(?:অর্থ|মানে)(?:\s*(?:দিন|দাও|বলুন))?|translation)/u.test(q)) intent = 'TRANSLATION';
+  else if (/(?:বাংলা\s*(?:(?:আয়াত|আয়াত)|অনুবাদ|তরজমা|অর্থ)|বাংলা(?:য়|তে)?(?!\s*(?:উচ্চারণ|পাঠ|গবেষণা|বিশ্লেষণ|ব্যাকরণ|ধাতু|শব্দরূপ))|(?:অনুবাদ|তরজমা)|(?:অর্থ|মানে)(?:\s*(?:দিন|দাও|বলুন))?|translation)/u.test(q)) intent = 'TRANSLATION';
   else if (/(?:উচ্চারণ|পাঠ|pronunciation|transliteration)/u.test(q)) intent = 'PRONUNCIATION';
   return {
     version: QUESTION_INTELLIGENCE_VERSION,

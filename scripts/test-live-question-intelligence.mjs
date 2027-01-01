@@ -60,6 +60,20 @@ for (const question of ['সুরা ফাতেহা', 'সূরা আল-
   }
 }
 
+// Short natural wording "সূরা ফাতেহার বাংলা" selects the complete stored Bengali translation.
+for (const question of ['সুরা ফাতেহার বাংলা', 'সূরা ফাতেহার বাংলা', 'ফাতেহার বাংলা', 'সূরা ফাতিহা বাংলায়']) {
+  const shortTranslation = await ask(question);
+  assert.equal(shortTranslation.answer_format, 'AI_RESEARCH_PROVISIONAL_TRANSLATION_ONLY', question);
+  assert.equal(shortTranslation.knowledge_gate?.external_fallback, false, question);
+  assert.ok(shortTranslation.answer.includes('বাংলা অনুবাদ:'), question);
+  assert.ok(shortTranslation.answer.includes('আয়াত 7'), question);
+  assert.ok(!shortTranslation.answer.includes('ব্যাকরণ'), question);
+}
+const bengaliPronunciation = await ask('সুরা ফাতেহার বাংলা উচ্চারণ');
+assert.equal(bengaliPronunciation.answer_format, 'AI_RESEARCH_PROVISIONAL_PRONUNCIATION_ONLY');
+const bengaliResearch = await ask('সুরা ফাতেহার বাংলা গবেষণা');
+assert.equal(bengaliResearch.answer_format, 'AI_RESEARCH_PROVISIONAL');
+
 const translation = await ask('সুরা ফাতেহার বাংলা অনুবাদ');
 assert.equal(translation.answer_format, 'AI_RESEARCH_PROVISIONAL_TRANSLATION_ONLY');
 assert.ok(translation.answer.includes('বাংলা অনুবাদ:'));
