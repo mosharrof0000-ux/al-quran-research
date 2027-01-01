@@ -94,6 +94,38 @@ async function saveCommandRegistry(env,registry){
 function commandPublicView(c){
   return {command_id:c.command_id,instruction_original:c.instruction_original,instruction_normalized:c.instruction_normalized,status:c.status,mode:c.mode,automatic_execution_enabled:Boolean(c.automatic_execution_enabled),automation_state:c.automation_state,created_at:c.created_at,updated_at:c.updated_at,next_run_at:c.next_run_at||null,progress:c.progress||{},last_run_id:c.last_run_id||null,blocked_reason:c.blocked_reason||null,version:c.version||1};
 }
+
+async function fetchJsonBounded(url,label){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),9000);
+  try{
+    const r=await fetch(url,{headers:{'Accept':'application/json','User-Agent':'AlQuranResearchCenter/1.0 (bibliographic discovery)'},signal:controller.signal});
+    if(!r.ok)throw new Error(label+' HTTP '+r.status);
+    return await r.json();
+  }finally{clearTimeout(timeout);}
+}
+async function discoverBibliography(query){
+  const q=String(query||'').trim().slice(0,240);
+  if(q.length<3)throw new Error('source query must contain at least 3 characters');
+  const encoded=encodeURIComponent(q);
+  const providers=[
+    {name:'crossref',url:'https://api.crossref.org/works?rows=5&select=DOI,title,author,published,created,publisher,type,URL,container-title&query.bibliographic='+encoded},
+    {name:'openalex',url:'https://api.openalex.org/works?per-page=5&search='+encoded+'&select=id,doi,title,publication_year,authorships,primary_location,type'},
+    {name:'google_books',url:'https://www.googleapis.com/books/v1/volumes?maxResults=5&printType=books&q='+encoded}
+  ];
+  const results=await Promise.all(providers.map(async p=>{
+    try{
+      const data=await fetchJsonBounded(p.url,p.name);
+      let items=[];
+      if(p.name==='crossref')items=(data.message?.items||[]).map(x=>({source_id:x.DOI?'doi:'+x.DOI:null,source_type:'ACADEMIC_WORK',title:(x.title||[])[0]||null,author_editor:(x.author||[]).map(a=>[a.given,a.family].filter(Boolean).join(' ')).filter(Boolean),publication_year:x.published?.['date-parts']?.[0]?.[0]||null,publisher:x.publisher||null,container_title:(x['container-title']||[])[0]||null,doi:x.DOI||null,url:x.URL||null,provider:'Crossref',verification_status:'UNVERIFIED'}));
+      if(p.name==='openalex')items=(data.results||[]).map(x=>({source_id:x.id||null,source_type:'ACADEMIC_WORK',title:x.title||null,author_editor:(x.authorships||[]).slice(0,8).map(a=>a.author?.display_name).filter(Boolean),publication_year:x.publication_year||null,doi:x.doi||null,url:x.primary_location?.landing_page_url||x.doi||x.id||null,provider:'OpenAlex',verification_status:'UNVERIFIED'}));
+      if(p.name==='google_books')items=(data.items||[]).map(x=>{const v=x.volumeInfo||{};return {source_id:x.id||null,source_type:'REFERENCE_WORK',title:v.title||null,author_editor:v.authors||[],publication_year:v.publishedDate||null,publisher:v.publisher||null,isbn:(v.industryIdentifiers||[]).map(z=>z.identifier),url:v.infoLink||null,provider:'Google Books',verification_status:'UNVERIFIED'};});
+      return {provider:p.name,status:'OK',items};
+    }catch(e){return {provider:p.name,status:'UNAVAILABLE',error:String(e?.message||e).slice(0,220),items:[]};}
+  }));
+  return {query:q,discovered_at:nowIso(),providers:results,items:results.flatMap(x=>x.items).filter(x=>x.title).slice(0,15)};
+}
+
 async function commandRequest(request,env,origin){
   const auth=request.headers.get('Authorization')||'';
   const allowed=(env.AGENT_CHAT_PASSWORD&&auth==='Bearer '+env.AGENT_CHAT_PASSWORD)||(env.AGENT_ACCESS_TOKEN&&auth==='Bearer '+env.AGENT_ACCESS_TOKEN);
@@ -122,6 +154,21 @@ async function commandRequest(request,env,origin){
     const id=String(body.command_id||'');
     const command=registry.commands.find(x=>x.command_id===id);
     if(!command)return json({ok:false,error:'Command not found'},404,origin);
+    if(action==='discover_sources'){
+      if(command.status!=='ACTIVE')return json({ok:false,error:'Only ACTIVE commands can discover sources.',status:command.status},409,origin);
+      const query=String(body.query||command.instruction_normalized||command.instruction_original).trim();
+      const discovered=await discoverBibliography(query);
+      const runId='SRC-'+(await fingerprint(id+'|'+query+'|'+Date.now()))+'-'+Date.now().toString(36);
+      const artifact={schema_version:'1',run_id:runId,command_id:id,command_version:command.version,trigger:'MANUAL',status:'SOURCE_CANDIDATES_ONLY',...discovered};
+      const artifactPath='docs/agent-work/source-candidates/'+runId+'.json';
+      await writeFile(env,{path:artifactPath,branch:COMMAND_STORE_BRANCH,content:JSON.stringify(artifact,null,2)+'\n',message:'Save bibliographic source candidates '+runId});
+      const run={run_id:runId,command_id:id,command_version:command.version,started_at:discovered.discovered_at,finished_at:nowIso(),trigger:'MANUAL',status:'SOURCE_CANDIDATES_ONLY',artifact_path:artifactPath,source_count:discovered.items.length,providers:discovered.providers.map(x=>({provider:x.provider,status:x.status}))};
+      registry.runs=(Array.isArray(registry.runs)?registry.runs:[]).concat(run).slice(-200);
+      command.last_run_id=runId;command.updated_at=nowIso();command.progress={...(command.progress||{}),checkpoint_ref:artifactPath,last_run_status:'SOURCE_CANDIDATES_ONLY'};
+      registry.events.push({event_id:'EV-'+runId,type:'SOURCE_CANDIDATES_DISCOVERED',command_id:id,run_id:runId,at:nowIso(),source_count:discovered.items.length});
+      await saveCommandRegistry(env,registry);
+      return json({ok:true,run,query:discovered.query,providers:discovered.providers.map(x=>({provider:x.provider,status:x.status,error:x.error||null,result_count:x.items.length})),sources:discovered.items,message:'এগুলো কেবল স্বয়ংক্রিয়ভাবে পাওয়া bibliographic candidate; প্রতিটি উৎস এখনো UNVERIFIED।'},200,origin);
+    }
     if(action==='run'){
       if(command.status!=='ACTIVE')return json({ok:false,error:'Only ACTIVE commands can be run.',status:command.status},409,origin);
       const idem=String(body.idempotency_key||'').trim();
