@@ -88,7 +88,7 @@ jobs:
 
       - name: End-to-end authenticated Agent runtime and resume proof
         env:
-          AGENT_ACCESS_TOKEN: ${{ secrets.AGENT_ACCESS_TOKEN }}
+          AGENT_ACCESS_TOKEN: \${{ secrets.AGENT_ACCESS_TOKEN }}
         run: |
           set -euo pipefail
           URL='https://al-quran-research-project-agent.mosharrof0000.workers.dev'
@@ -99,7 +99,19 @@ jobs:
             -H "Origin: $ORIGIN" -H "Authorization: Bearer $AGENT_ACCESS_TOKEN" \
             -H 'Content-Type: application/json' \
             --data '{"message":"Runtime proof: inspect the project agent rules and create a small handoff proof file in the assigned agent branch. Do not modify main or protected paths."}' "$URL/")"
-          BODY="${RESPONSE%
+          BODY="\${RESPONSE%$'\n'HTTP_STATUS:*}"
+          STATUS="\${RESPONSE##*HTTP_STATUS:}"
+          echo "Agent runtime HTTP status: $STATUS"
+          if ! echo "$BODY" | jq -e . >/dev/null 2>&1; then
+            echo "Agent runtime returned a non-JSON response; body omitted."
+            exit 1
+          fi
+          if [ "$STATUS" != "200" ]; then
+            echo "Agent runtime safe error detail:"
+            echo "$BODY" | jq '{ok,error,detail,resumable,identity}'
+            exit 1
+          fi
+          echo "$BODY" | jq -e '.ok == true and .isolated == true and .merge == false and .deploy == false' >/dev/null
           BRANCH="$(echo "$BODY" | jq -r '.identity.branch')"
           TASK="$(echo "$BODY" | jq -r '.identity.task_id')"
           test -n "$BRANCH"; test -n "$TASK"
