@@ -2,19 +2,36 @@
   "schema_version": "1",
   "lexicon_id": "QURANIC-ARABIC-BENGALI",
   "title": "কুরআনিক আরবি–বাংলা গবেষণা অভিধান",
-  "status": "FOUNDATION_EMPTY",
+  "status": "PILOT_PROPOSALS",
   "entry_schema": "schemas/research-lexicon-entry-v1.schema.json",
   "contract": "docs/research-center/LEXICON_DATA_CONTRACT_V1.md",
-  "entries": [],
+  "entries": [
+    {
+      "entry_id": "LEX-AR-RHM-001",
+      "file": "entries/LEX-AR-RHM-001.json",
+      "status": "PROPOSED",
+      "lemma": "الرَّحْمَٰنِ",
+      "root": "ر-ح-م"
+    },
+    {
+      "entry_id": "LEX-AR-RHM-002",
+      "file": "entries/LEX-AR-RHM-002.json",
+      "status": "PROPOSED",
+      "lemma": "الرَّحِيمِ",
+      "root": "ر-ح-م"
+    }
+  ],
   "coverage": {
-    "surahs_in_scope": [],
-    "verses_processed": 0,
-    "tokens_processed": 0,
-    "lemmas_identified": 0,
-    "senses_proposed": 0,
+    "surahs_in_scope": [
+      1
+    ],
+    "verses_processed": 1,
+    "tokens_processed": 2,
+    "lemmas_identified": 2,
+    "senses_proposed": 2,
     "senses_evidence_supported": 0,
-    "bengali_candidates_evaluated": 0,
-    "unresolved_entries": 0
+    "bengali_candidates_evaluated": 2,
+    "unresolved_entries": 2
   },
   "policy": {
     "auto_accept": false,
