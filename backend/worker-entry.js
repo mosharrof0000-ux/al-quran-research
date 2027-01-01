@@ -229,8 +229,9 @@ function isFullFatihaReadingRequest(message){
  // A named single ayah must continue through the ordinary ayah route.
  if(/(?:১|1)\s*[:：/]\s*[১-৭1-7]|(?:প্রথম|একটি|এক|দ্বিতীয়|দ্বিতীয়|দুই|তৃতীয়|তৃতীয়|তিন|চতুর্থ|চার|পঞ্চম|পাঁচ|ষষ্ঠী?|ছয়|ছয়|সপ্তম|সাত|১ম|২য়|২য়|৩য়|৩য়|৪র্থ|৫ম|৬ষ্ঠ|৭ম)\s*(?:নং|নম্বর|নাম্বার)?\s*(?:আয়াত|আয়াত)|(?:আয়াত|আয়াত)\s*[০-৯0-9]|[০-৯0-9]+\s*(?:নম্বর|নং|নাম্বার)\s*(?:আয়াত|আয়াত)|[০-৯0-9]+\s*(?:তম|ষ্ঠ)?\s*আয়াত/.test(text))return false;
  const asksWholeResearch=/(?:বিশ্লেষণ|গবেষণা|অনুবাদ|তরজমা|অর্থ|উচ্চারণ|ধাতু|ব্যাকরণ|research|analysis|translation|grammar|morphology|linguistic)/i.test(text);
- const directBookRequest=/(?:সূরা|সুরা)\s*(?:আল[-\s]?)?ফাত(?:ি|ে)হা(?:র|কে|তে)?\s*(?:পাঠ\s*)?(?:দিন|দাও|দেখান|দেখাও)?$/i.test(text);
- return asksWholeResearch||directBookRequest||/(?:পাঠ|সম্পূর্ণ|পুরো|সাতটি|৭|7|সব\s*আয়াত|আয়াতগুলো)/.test(text);
+ // A bare Surah name (with or without a courtesy verb) is an overview request.
+ // Enter the full reader only when the user explicitly asks for the text/whole Surah.
+ return asksWholeResearch||/(?:পাঠ|সম্পূর্ণ|পুরো|সাতটি|৭|7|সব\s*আয়াত|আয়াতগুলো)/.test(text);
 }
 async function storedFatihaReaderResponse(message,mode,origin,env){
  // Explicit whole-surah research must use the versioned AI research records,
