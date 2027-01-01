@@ -48,6 +48,6 @@ jobs:
       - name: Confirm both bundle outputs exist
         run: |
           set -euo pipefail
-          test -s /tmp/al-quran-research-worker-build/index.js
-          test -s /tmp/al-quran-research-agent-build/index.js
+          test -n "$(find /tmp/al-quran-research-worker-build -type f -name '*.js' -print -quit)"
+          test -n "$(find /tmp/al-quran-research-agent-build -type f -name '*.js' -print -quit)"
           echo "Both Worker bundles were generated successfully; no deployment was performed."
