@@ -1,0 +1,33 @@
+name: Existing Chat Research Center Integration
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'backend/worker-entry.js'
+      - 'backend/research-center-lexicon.js'
+      - 'backend/research-intelligence-router.js'
+      - 'ui/home-v1/home-v1-core-clarification.js'
+      - 'scripts/test-chat-research-center-integration.mjs'
+      - '.github/workflows/research-center-chat-integration.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  integration-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          node --check backend/worker-entry.js
+          node --check backend/research-center-lexicon.js
+          node --check backend/research-intelligence-router.js
+      - name: Verify existing chat integration contract
+        run: node scripts/test-chat-research-center-integration.mjs
