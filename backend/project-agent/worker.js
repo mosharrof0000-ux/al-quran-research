@@ -122,6 +122,34 @@ async function commandRequest(request,env,origin){
     const id=String(body.command_id||'');
     const command=registry.commands.find(x=>x.command_id===id);
     if(!command)return json({ok:false,error:'Command not found'},404,origin);
+    if(action==='run'){
+      if(command.status!=='ACTIVE')return json({ok:false,error:'Only ACTIVE commands can be run.',status:command.status},409,origin);
+      const idem=String(body.idempotency_key||'').trim();
+      if(!idem||idem.length>160)return json({ok:false,error:'A 1-160 character idempotency_key is required.'},400,origin);
+      const previous=(registry.runs||[]).find(x=>x.command_id===id&&x.idempotency_key===idem);
+      if(previous)return json({ok:true,duplicate:true,run:previous,message:'এই idempotency key দিয়ে কাজটি আগেই নথিভুক্ত হয়েছে।'},200,origin);
+      if(!env.GEMINI_API_KEY)return json({ok:false,error:'GEMINI_API_KEY is not configured.'},503,origin);
+      const runId='RUN-'+(await fingerprint(id+'|'+idem))+'-'+Date.now().toString(36);
+      const model=env.GEMINI_MODEL||'gemini-2.5-flash';
+      const prompt='তুমি আল-কুরআন গবেষণা কেন্দ্রের Research Planning Agent। এটি একটি সীমিত MANUAL planning run; তোমার কাছে এই অনুরোধে বাইরের ওয়েব/গ্রন্থ অনুসন্ধান টুল নেই। তাই কোনো অভিধান, বই, অনুবাদ, পৃষ্ঠা, URL, অনুবাদক-পরিচয় বা তথ্য যাচাই হয়েছে বলে দাবি করবে না। ব্যবহারকারীর স্থায়ী নির্দেশ থেকে পরবর্তী গবেষণার একটি ছোট, যাচাইযোগ্য কাজের পরিকল্পনা তৈরি করো। কুরআনিক ভাষাগত বিশ্লেষণে ধাতু, শব্দরূপ, নাহু/সরফ, কুরআনের অভ্যন্তরীণ ব্যবহার এবং প্রসঙ্গকে অগ্রাধিকার দাও। exact synonym, near-synonym ও context-specific equivalent আলাদা রাখো। অনুবাদকের আকিদা অনুমান করবে না; কেবল প্রকাশ্য, প্রাসঙ্গিক ও সূত্রযুক্ত আত্মবর্ণনা থাকলে পরে metadata হিসেবে নথিভুক্ত করার পরামর্শ দাও। কোনো সিদ্ধান্তকে প্রমাণিত বলবে না যদি এই run-এ প্রমাণ না থাকে। শুধুমাত্র JSON দাও: {"summary_bn":"...","research_questions":["..."],"next_steps":["..."],"required_sources":["..."],"evidence_gaps":["..."],"risk_notes":["..."],"completion":"PLAN_ONLY"}। প্রতিটি তালিকা সর্বোচ্চ 5টি আইটেম; সংক্ষিপ্ত ও বাস্তবসম্মত হও।';
+      try{
+        const response=await fetchGeminiWithRetry('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':env.GEMINI_API_KEY},body:JSON.stringify({systemInstruction:{parts:[{text:prompt}]},contents:[{role:'user',parts:[{text:JSON.stringify({instruction:command.instruction_original,normalized:command.instruction_normalized,previous_checkpoint:command.progress?.checkpoint_ref||null,previous_run:command.last_run_id||null})}]}],generationConfig:{temperature:0.1,maxOutputTokens:1800,responseMimeType:'application/json'}})});
+        const data=await response.json();
+        if(!response.ok)throw new Error('Gemini HTTP '+response.status+': '+String(data?.error?.message||'').slice(0,300));
+        const raw=(data?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+        let plan;try{plan=JSON.parse(raw);}catch{throw new Error('Research planner returned invalid JSON.');}
+        if(plan.completion!=='PLAN_ONLY'||!Array.isArray(plan.next_steps)||!Array.isArray(plan.evidence_gaps))throw new Error('Research planner response failed schema checks.');
+        const artifact={schema_version:'1',run_id:runId,command_id:id,command_version:command.version,created_at:nowIso(),trigger:'MANUAL',status:'PLAN_ONLY',model:{provider:'google-gemini',name:model},instruction:command.instruction_original,plan};
+        const artifactPath='docs/agent-work/research-runs/'+runId+'.json';
+        await writeFile(env,{path:artifactPath,branch:COMMAND_STORE_BRANCH,content:JSON.stringify(artifact,null,2)+'\n',message:'Save research planning run '+runId});
+        const run={run_id:runId,command_id:id,idempotency_key:idem,command_version:command.version,started_at:artifact.created_at,finished_at:nowIso(),trigger:'MANUAL',status:'PLAN_ONLY',artifact_path:artifactPath,model:model};
+        registry.runs=(Array.isArray(registry.runs)?registry.runs:[]).concat(run).slice(-200);
+        command.last_run_id=runId;command.updated_at=nowIso();command.progress={...(command.progress||{}),checkpoint_ref:artifactPath,last_run_status:'PLAN_ONLY'};
+        registry.events.push({event_id:'EV-'+runId,type:'MANUAL_PLAN_CREATED',command_id:id,run_id:runId,at:nowIso()});
+        await saveCommandRegistry(env,registry);
+        return json({ok:true,run,plan,message:'পরিকল্পনা তৈরি হয়েছে; এটি বাইরের উৎস যাচাই বা সম্পূর্ণ গবেষণা নয়।'},200,origin);
+      }catch(e){return json({ok:false,error:'RESEARCH_PLAN_FAILED',detail:String(e?.message||e).slice(0,450)},503,origin);}
+    }
     const now=nowIso();
     if(action==='pause'){command.status='PAUSED';command.updated_at=now;}
     else if(action==='resume'){if(command.status==='CANCELLED'||command.status==='COMPLETED')return json({ok:false,error:'Terminal command cannot be resumed; create a new command.'},409,origin);command.status='ACTIVE';command.updated_at=now;}
