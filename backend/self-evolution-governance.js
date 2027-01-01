@@ -155,8 +155,7 @@ export function evaluateEvolutionCandidate({
   invariantChecks = {},
   benchmarkRevision = null,
   baselineRun = null,
-  candidateRun = null,
-  productionApproval = false
+  candidateRun = null
 } = {}) {
   const normalizedMode = normalizeEvolutionMode(mode);
   const scope = inspectEvolutionFileScope(changedPaths);
@@ -197,7 +196,7 @@ export function evaluateEvolutionCandidate({
   return {
     governance_version: SELF_EVOLUTION_GOVERNANCE_VERSION,
     mode: normalizedMode,
-    status: productionApproval ? 'ELIGIBLE_FOR_APPROVED_RELEASE' : 'AWAITING_HUMAN_APPROVAL',
+    status: 'AWAITING_HUMAN_APPROVAL',
     failures: [],
     invariant_failures: [],
     scope,
@@ -205,7 +204,7 @@ export function evaluateEvolutionCandidate({
     benchmark_comparison: benchmarkComparison,
     ai_may_argue_for_criteria_change: true,
     old_benchmark_results_retained: true,
-    production_release: productionApproval ? 'APPROVAL_RECORDED' : 'EXPLICIT_APPROVAL_REQUIRED',
+    production_release: 'EXPLICIT_APPROVAL_REQUIRED',
     automatic_merge: false,
     automatic_production_deploy: false,
     d1_mutation: false
