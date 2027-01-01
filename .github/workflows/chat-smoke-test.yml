@@ -2,16 +2,17 @@ name: AI Chat Smoke Test
 
 on:
   workflow_dispatch:
-  push:
+  workflow_run:
+    workflows:
+      - Deploy AI Research Chat Worker
+    types:
+      - completed
     branches:
       - main
-    paths:
-      - 'backend/**'
-      - 'chat.html'
-      - '.github/workflows/chat-smoke-test.yml'
 
 jobs:
   smoke-test:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
