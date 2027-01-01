@@ -1,0 +1,55 @@
+name: Deploy Quran Research Center Chat Bridge
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/worker-entry.js'
+      - 'backend/research-center-lexicon.js'
+      - 'backend/research-intelligence-router.js'
+      - '.github/workflows/deploy-quran-research-center-chat.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-quran-researcher-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate production D1 binding without changing D1
+        run: node scripts/prepare-d1-wrangler-config.mjs
+
+      - name: Build and deploy existing Quran Researcher Worker
+        working-directory: backend
+        run: npx --yes wrangler@latest deploy --config .wrangler-d1.jsonc
+
+      - name: Verify existing production Worker health
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL='https://al-quran-research.mosharrof0000.workers.dev'
+          for i in {1..12}; do
+            if curl -fsS --connect-timeout 5 --max-time 10 "$URL/diagnostic" -o /tmp/aqr-diagnostic.json; then
+              cat /tmp/aqr-diagnostic.json
+              exit 0
+            fi
+            sleep 5
+          done
+          echo 'Existing Quran Researcher Worker health check failed.'
+          exit 1
