@@ -4,6 +4,14 @@ on:
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/self-learning-engine.js'
+      - 'scripts/test-self-learning-engine.mjs'
+      - 'scripts/test-live-question-intelligence.mjs'
+      - '.github/workflows/self-learning-verification.yml'
 
 concurrency:
   group: quran-ai-self-learning-verification
