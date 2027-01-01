@@ -535,7 +535,7 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
     if(isQuranDomain){
       const earlyIntent=classifyStoredQuestion(projectOnlyMessage);
       if(earlyIntent.surah_name_query&&earlyIntent.intent==='TRANSLATION'&&earlyIntent.ayah_number===null&&
-         /(?:সূরা|সুরা)\\s*(?:আল[-\\s]?)?ফাত(?:ি|ে)হা/i.test(projectOnlyMessage)){
+         /(?:সূরা|সুরা)\s*(?:আল[-\s]?)?ফাত(?:ি|ে)হা/i.test(projectOnlyMessage)){
         return await storedFatihaReaderResponse(projectOnlyMessage,String(projectOnlyBody?.mode||'general'),origin,env);
       }
     }
