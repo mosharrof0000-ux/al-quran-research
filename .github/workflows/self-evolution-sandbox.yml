@@ -6,11 +6,6 @@ on:
       - "experiment/**"
       - "sandbox/**"
       - "self-evolution/**"
-    paths:
-      - "backend/self-evolution-governance.js"
-      - "scripts/test-self-evolution-governance.mjs"
-      - "docs/CONTROLLED_SELF_EVOLUTION_V1.md"
-      - ".github/workflows/self-evolution-sandbox.yml"
   workflow_dispatch:
     inputs:
       mode:
