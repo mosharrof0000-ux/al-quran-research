@@ -86,6 +86,12 @@ assert.equal(pending.old_benchmark_results_retained, true);
 assert.equal(pending.automatic_merge, false);
 assert.equal(pending.automatic_production_deploy, false);
 assert.equal(pending.d1_mutation, false);
+const fakeApproval = evaluateEvolutionCandidate({
+  ...safeCandidate,
+  productionApproval: true
+});
+assert.equal(fakeApproval.status, 'AWAITING_HUMAN_APPROVAL');
+assert.equal(fakeApproval.production_release, 'EXPLICIT_APPROVAL_REQUIRED');
 
 assert.equal(evaluateEvolutionCandidate({
   ...safeCandidate,
