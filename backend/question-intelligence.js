@@ -15,7 +15,7 @@ export function normalizeQuestionText(value) {
 
 export function extractRequestedSurahName(message) {
   const q = normalizeQuestionText(message);
-  const match = q.match(/(?:সূরা|সুরা|surah)\s+(.+?)(?=\s+(?:এর|র|কে|তে|কয়টি|কয়টি|কত|মোট|কোন|কোনো|কোনটি|কোন্|প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|একটি|এক|দুই|তিন|চার|পাঁচ|ছয়|ছয়|সাত|১ম|২য়|২য়|৩য়|৩য়|৪র্থ|৫ম|৬ষ্ঠ|৭ম|বিশ্লেষণ|অনুবাদ|অর্থ|উচ্চারণ|শব্দ|আয়াত|আয়াত|আরবি|টেবিল|সাজাও|দেখাও|দেখান|দিন|দাও|করুন|করো|করে|হলো|আছে|হয়|হয়|সম্পর্কে|বিষয়ে|বিষয়ে|তথ্য|$)|[।?!,]|$)/u);
+  const match = q.match(/(?:সূরা|সুরা|surah)\s+(.+?)(?=\s*(?:এর|র)(?:\s|$)|\s+(?:বাংলা|কয়টি|কয়টি|কত|মোট|কোন|কোনো|কোনটি|কোন্|প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|একটি|এক|দুই|তিন|চার|পাঁচ|ছয়|ছয়|সাত|১ম|২য়|২য়|৩য়|৩য়|৪র্থ|৫ম|৬ষ্ঠ|৭ম|বিশ্লেষণ|অনুবাদ|অর্থ|উচ্চারণ|শব্দ|আয়াত|আয়াত|আরবি|টেবিল|সাজাও|দেখাও|দেখান|দিন|দাও|করুন|করো|করে|হলো|আছে|হয়|হয়|সম্পর্কে|বিষয়ে|বিষয়ে|তথ্য|$)|[।?!,]|$)/u);
   const known = q.match(/(?:^|\s)(ফাত(?:ি|ে)হা|নাস|আন[- ]নাস|বাকারা|বাকারাহ|fatiha|fatihah|fateha|nas|annas|an-nas|baqarah|al-baqarah|الفاتحة|الناس|البقرة)(?=\s|$)/iu);
   const value = match?.[1] || known?.[1];
   if (!value) return null;
@@ -43,7 +43,7 @@ export function classifyStoredQuestion(message) {
   else if (/(?:একই|একইরকম|একই রকম|পুনরাবৃত্ত|বারবার|কোন শব্দ.*(?:মিলে|একই)|concordance|repeated|frequency)/u.test(q)) intent = 'WORD_CONCORDANCE';
   else if (/(?:শব্দভিত্তিক|শব্দ\s*ভিত্তিক|টেবিল|সারণি|table)/u.test(q)) intent = 'WORD_TABLE';
   else if (/(?:বিশ্লেষণ|গবেষণা|ব্যাকরণ|ধাতু|শব্দরূপ|রূপতত্ত্ব|ভাষাগত|ভাষাতাত্ত্বিক|analysis|research|grammar|morphology)/u.test(q)) intent = 'FULL_RESEARCH';
-  else if (/(?:বাংলা\s*)?(?:অনুবাদ|তরজমা|অর্থ)|(?:অর্থ|মানে)(?:\s*(?:দিন|দাও|বলুন))?|translation/u.test(q)) intent = 'TRANSLATION';
+  else if (/(?:বাংলা\s*(?:(?:আয়াত|আয়াত)|অনুবাদ|তরজমা|অর্থ)|(?:অনুবাদ|তরজমা)|(?:অর্থ|মানে)(?:\s*(?:দিন|দাও|বলুন))?|translation)/u.test(q)) intent = 'TRANSLATION';
   else if (/(?:উচ্চারণ|পাঠ|pronunciation|transliteration)/u.test(q)) intent = 'PRONUNCIATION';
   return {
     version: QUESTION_INTELLIGENCE_VERSION,

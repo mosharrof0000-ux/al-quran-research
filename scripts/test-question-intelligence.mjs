@@ -23,12 +23,14 @@ const cases = [
   ['সুরা ফাতেহা শক্ত ভিত্তিকভাবে সিরিয়ালে সাজিয়ে দাও', 'SORTED_WORDS'],
   ['সুরা ফাতেহা কয়টি আয়াত', 'AYAH_COUNT'],
   ['সুরা ফাতেহার বাংলা অনুবাদ', 'TRANSLATION'],
+  ['সুরা ফাতেহার বাংলা আয়াত', 'TRANSLATION'],
   ['সুরা ফাতেহার অর্থ', 'TRANSLATION']
 ];
 for (const [question, intent] of cases) {
   assert.equal(classifyStoredQuestion(question).intent, intent, question);
 }
 assert.equal(extractRequestedSurahName('সুরা ফাতেহার কয়টি শব্দ'), 'ফাতেহা');
+assert.equal(extractRequestedSurahName('সুরা ফাতেহার বাংলা আয়াত'), 'ফাতেহা');
 assert.equal(extractRequestedSurahName('সুরা ফাতেহার ষষ্ঠ আয়াত'), 'ফাতেহা');
 assert.equal(extractRequestedSurahName('সুরা ফাতেহার ছয় নম্বর আয়াত'), 'ফাতেহা');
 assert.equal(extractRequestedSurahName('সূরা আল-ফাতিহা সম্পর্কে তথ্য দিন'), 'আল-ফাতিহা');
