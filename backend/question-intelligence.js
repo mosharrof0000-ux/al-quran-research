@@ -16,7 +16,7 @@ export function normalizeQuestionText(value) {
 export function extractRequestedSurahName(message) {
   const q = normalizeQuestionText(message);
   const match = q.match(/(?:সূরা|সুরা|surah)\s+(.+?)(?=\s*(?:এর|র)(?:\s|$)|\s+(?:বাংলা|কয়টি|কয়টি|কত|মোট|কোন|কোনো|কোনটি|কোন্|প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|একটি|এক|দুই|তিন|চার|পাঁচ|ছয়|ছয়|সাত|১ম|২য়|২য়|৩য়|৩য়|৪র্থ|৫ম|৬ষ্ঠ|৭ম|বিশ্লেষণ|অনুবাদ|অর্থ|উচ্চারণ|শব্দ|আয়াত|আয়াত|আরবি|টেবিল|সাজাও|দেখাও|দেখান|দিন|দাও|করুন|করো|করে|হলো|আছে|হয়|হয়|সম্পর্কে|বিষয়ে|বিষয়ে|তথ্য|$)|[।?!,]|$)/u);
-  const known = q.match(/(?:^|\s)(ফাত(?:ি|ে)হা|নাস|আন[- ]নাস|বাকারা|বাকারাহ|fatiha|fatihah|fateha|nas|annas|an-nas|baqarah|al-baqarah|الفاتحة|الناس|البقرة)(?=\s|$)/iu);
+  const known = q.match(/(?:^|\s)(ফাত(?:ি|ে)হা|নাস|আন[- ]নাস|বাকারা|বাকারাহ|fatiha|fatihah|fateha|nas|annas|an-nas|baqarah|al-baqarah|الفاتحة|الناس|البقرة)(?=(?:এর|র|কে|তে|য়|য়)?(?:\s|$|[।?!,]))/iu);
   const value = match?.[1] || known?.[1];
   if (!value) return null;
   return value.replace(/(?:এর|র|কে|তে)$/u, '').trim() || null;
