@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 const contract = await readFile('docs/research-center/LEXICON_DATA_CONTRACT_V1.md','utf8');
 const schema = JSON.parse(await readFile('schemas/research-lexicon-entry-v1.schema.json','utf8'));
 const index = JSON.parse(await readFile('data/research-lexicon/index.json','utf8'));
+const benchmark = JSON.parse(await readFile('data/research-lexicon/benchmarks/lexicon-quality-v1.json','utf8'));
+const reviewProtocol = await readFile('docs/research-center/LEXICON_REVIEW_PROTOCOL_V1.md','utf8');
 assert.equal(schema.$schema,'https://json-schema.org/draft/2020-12/schema');
 assert.equal(index.schema_version,'1');
 assert.equal(index.status,'PILOT_PROPOSALS');
@@ -27,6 +29,12 @@ for (const meta of index.entries) {
   assert.ok(entry.provenance.contract_version==='LEXICON_DATA_CONTRACT_V1');
 }
 assert.equal(index.coverage.senses_evidence_supported,0);
+assert.equal(benchmark.cases.length,5);
+assert.equal(benchmark.status,'DESIGN_ONLY');
+assert.ok(benchmark.cases.some(item=>item.topic==='root-vs-sense'));
+assert.ok(benchmark.cases.some(item=>item.topic==='synonym-classification'));
+assert.ok(reviewProtocol.includes('The producer cannot mark its own proposal independently corroborated.'));
+assert.ok(reviewProtocol.includes('ABSTAIN'));
 assert.equal(index.policy.auto_accept,false);
 for (const phrase of ['root is a morphological relation','counterexamples','Arabic text normalization','append-only/versioned','EXACT_SYNONYM']) assert.ok(contract.includes(phrase), 'lexicon contract missing: '+phrase);
 console.log('PASS: lexicon schema, empty-index safety, evidence states, and synonym distinctions.');
