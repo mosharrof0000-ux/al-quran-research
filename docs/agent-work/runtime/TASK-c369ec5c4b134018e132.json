@@ -7,18 +7,18 @@
   "branch": "agent/general-general-c369ec5c4b13",
   "fingerprint": "c369ec5c4b134018e132",
   "parent_task_id": null,
-  "state": "BLOCKED",
-  "resume_count": 2,
+  "state": "RESUMING",
+  "resume_count": 3,
   "last_commit": null,
   "last_verified_step": null,
   "recovery_point": null,
-  "previous_state": "RESUMING",
-  "started_at": "2027-01-01T16:40:30.032Z",
-  "deadline_at": "2027-01-01T18:40:30.032Z",
+  "previous_state": "BLOCKED",
+  "started_at": "2027-01-01T16:43:40.397Z",
+  "deadline_at": "2027-01-01T18:43:40.397Z",
   "max_active_ms": 7200000,
   "max_same_failures": 3,
   "timeout_policy": "TIME_LIMIT_REACHED -> CHECKPOINTED -> WAITING_FOR_RECOVERY",
-  "updated_at": "2027-01-01T16:41:22.893Z",
+  "updated_at": "2027-01-01T16:43:40.530Z",
   "history": [
     {
       "state": "RECEIVED",
@@ -51,6 +51,14 @@
       "commit_sha": null,
       "recovery_point": null,
       "error": "Gemini HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "state": "RESUMING",
+      "at": "2027-01-01T16:43:40.530Z",
+      "resume_count": 3,
+      "commit_sha": null,
+      "recovery_point": null,
+      "error": null
     }
   ],
   "lineage": {
@@ -59,11 +67,11 @@
     "agent_id": "AG-general-general-c369ec5c4b",
     "session_id": "SESSION-c369ec5c4b134018e132",
     "branch": "agent/general-general-c369ec5c4b13",
-    "resume_count": 2,
+    "resume_count": 3,
     "last_commit": null,
     "recovery_point": null,
-    "previous_state": "RESUMING",
-    "updated_at": "2027-01-01T16:41:22.893Z"
+    "previous_state": "BLOCKED",
+    "updated_at": "2027-01-01T16:43:40.530Z"
   },
   "error": "Gemini HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
 }
