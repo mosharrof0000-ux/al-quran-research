@@ -60,7 +60,10 @@ Define versioned JSON schemas and adapters for:
 Store model/provider/version, prompt or policy version, tool versions, and run parameters for reproducibility. No provider-specific response format should leak into canonical records.
 
 ## Specialist chat presentation
-The Quran Research Center chat uses a versioned structured answer envelope and selects research-specific sections/tables for verse, word, root, morphology, grammar, synonym, translation comparison, theme, and source review questions. It presents a plain-language answer first, then relevant tables, source provenance, qualitative certainty, limitations, and next research questions. Mobile tables scroll horizontally within balanced page gutters. See \`ANSWER_PRESENTATION_SCHEMA_V1.md\`. Presentation structure does not itself verify claims or sources.
+The Quran Research Center chat uses a versioned structured answer envelope and selects research-specific sections/tables for verse, word, root, morphology, grammar, synonym, translation, theme, and source review questions. It presents a plain-language answer first, then relevant tables, source provenance, qualitative certainty, limitations, and next research questions. Mobile tables scroll horizontally within balanced page gutters. See `ANSWER_PRESENTATION_SCHEMA_V1.md`. Presentation structure does not itself verify claims or sources.
+
+## Quranic Arabic–Bengali research lexicon
+The centre will maintain a versioned, project-owned lexicon whose entries are linked to Quran tokens, lemma/root analysis, contextual senses, Bengali equivalents, source evidence, counter-evidence, and revision history. It is not a flat translation list and must distinguish exact synonyms, near-synonyms, contextual equivalents, explanatory glosses, and non-equivalents. See `LEXICON_DATA_CONTRACT_V1.md` for the record contract, Arabic normalization rules, research workflow, interface views, pilot scope, and acceptance tests. The dictionary must be populated from evidence-backed proposals and must never claim full coverage until coverage metrics prove it.
 
 ## Quality measurement
 Do not use a single vague "intelligence score". Maintain separate measurable metrics:
