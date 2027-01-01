@@ -529,6 +529,16 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
     let projectOnlyBody=null;try{projectOnlyBody=await request.clone().json();}catch{}
     const projectOnlyMessage=String(projectOnlyBody?.message||'').trim();
     const isQuranDomain=/(?:কুরআন|কোরআন|qur['’]?an|সূরা|সুরা|আয়াত|আয়াত|ayat|verse|আরবি পাঠ|arabic text|তিলাওয়াত|ফাত(?:ি|ে)হা|নাস|বাকারা|fatiha|fatihah|fateha|baqarah|an-nas|\u0627\u0644\u0641\u0627\u062a\u062d\u0629|\u0627\u0644\u0646\u0627\u0633|[\u0600-\u06FF])/i.test(projectOnlyMessage);
+    // Route whole-Surah Fatiha translation requests before the generic project-only
+    // research renderer. This keeps short wording such as "ফাতেহার বাংলা"
+    // on the exact stored translation path even when no explicit "অনুবাদ" token appears.
+    if(isQuranDomain){
+      const earlyIntent=classifyStoredQuestion(projectOnlyMessage);
+      if(earlyIntent.surah_name_query&&earlyIntent.intent==='TRANSLATION'&&earlyIntent.ayah_number===null&&
+         /(?:সূরা|সুরা)\s*(?:আল[-\s]?)?ফাত(?:ি|ে)হা/i.test(projectOnlyMessage)){
+        return await storedFatihaReaderResponse(projectOnlyMessage,String(projectOnlyBody?.mode||'general'),origin,env);
+      }
+    }
     if(isQuranDomain&&!isFullFatihaReadingRequest(projectOnlyMessage)){
       const questionIntent=classifyStoredQuestion(projectOnlyMessage);
       if(questionIntent.surah_name_query&&questionIntent.intent!=='AYAH_LOOKUP'){
