@@ -1,0 +1,123 @@
+{
+  "schema_version": "1",
+  "entry_id": "LEX-AR-RHM-001",
+  "arabic": {
+    "surface_forms": [
+      "الرَّحْمَٰنِ"
+    ],
+    "normalized_forms": [
+      "الرَّحْمَٰنِ"
+    ],
+    "lemma": "رَّحْمَٰنِ",
+    "root_letters": [
+      "ر",
+      "ح",
+      "م"
+    ],
+    "root_type": "TRILITERAL"
+  },
+  "morphology": [
+    {
+      "token_ref": "S001-A001-T003",
+      "pattern": "فَعْلَان",
+      "form": "اسم مشتق/صفة — বিস্তারিত صرفি বিশ্লেষণ প্রস্তাবিত",
+      "part_of_speech": "صفة/اسم مشتق",
+      "features": {
+        "case": "مجرور",
+        "definiteness": "معرفة"
+      },
+      "parse_status": "PROPOSED"
+    }
+  ],
+  "senses": [
+    {
+      "sense_id": "LEX-AR-RHM-001-S1",
+      "definition": "প্রকল্পের বিদ্যমান master dataset-এ নথিভুক্ত বাংলা gloss; পূর্ণ অর্থস্তর ও ব্যবহার-সীমা এখনো গবেষণাধীন।",
+      "sense_class": "CONTEXTUAL",
+      "semantic_domain": "রহমত/দয়া",
+      "usage_notes": [
+        "পরম দয়াময় / অত্যন্ত দয়াশীল"
+      ],
+      "scope_limits": [
+        "একটি আয়াতের একটি token-এর বিদ্যমান বিশ্লেষণ থেকে পূর্ণ কুরআনিক অর্থ নির্ধারণ করা যাবে না।"
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "occurrences": [
+    {
+      "surah": 1,
+      "ayah": 1,
+      "token": "الرَّحْمَٰنِ",
+      "phrase": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+      "token_ref": "S001-A001-T003",
+      "sense_id": "LEX-AR-RHM-001-S1",
+      "analysis_status": "PROPOSED"
+    }
+  ],
+  "bengali_equivalents": [
+    {
+      "candidate": "পরম দয়াময় / অত্যন্ত দয়াশীল",
+      "relation_class": "EXPLANATORY_GLOSS",
+      "register": "সাধারণ বাংলা",
+      "semantic_overlap": "প্রকল্পের master dataset-এ এই gloss-টি সংশ্লিষ্ট শব্দের প্রাথমিক বাংলা উপস্থাপন হিসেবে আছে।",
+      "semantic_difference": "فَعْلَان pattern-টি নথিভুক্ত; صرفি pattern একা থেকে অর্থগত বিশেষত্ব চূড়ান্ত করা হয়নি।",
+      "suitable_contexts": [
+        "প্রাথমিক শব্দার্থ বোঝাতে — provisional"
+      ],
+      "unsuitable_contexts": [
+        "প্রমাণ ছাড়া একে সর্বক্ষেত্রের একমাত্র বা পূর্ণ সমার্থক বলা যাবে না।"
+      ],
+      "evidence_ids": [
+        "E-MASTER-FATIHA-001"
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "sense_relations": [],
+  "evidence": [
+    {
+      "evidence_id": "E-MASTER-FATIHA-001",
+      "source_id": "DATASET:2026-09-04-fatiha-master-v1",
+      "locator": "data/fatiha-master-v1.json → S001-A001 → S001-A001-T003",
+      "excerpt_or_paraphrase": "প্রকল্পের বিদ্যমান master dataset-এ সংরক্ষিত Arabic token, root, morphology এবং Bengali gloss.",
+      "language": "ar/bn",
+      "role": "SUPPORTS",
+      "verification_status": "CONTENT_CHECKED",
+      "rights_note": "নিজস্ব প্রকল্প-ডেটার সীমিত তথ্য; বাহ্যিক অভিধান-উদ্ধৃতি নয়।"
+    },
+    {
+      "evidence_id": "E-QAC-001",
+      "source_id": "Quranic Arabic Corpus",
+      "locator": "https://corpus.quran.com/ — metadata reference only",
+      "excerpt_or_paraphrase": null,
+      "language": "en/ar",
+      "role": "QUALIFIES",
+      "verification_status": "UNVERIFIED",
+      "rights_note": "এখানে কেবল প্রকল্পে থাকা উৎস-পরিচিতি; সাইটের নির্দিষ্ট পৃষ্ঠা/বিষয়বস্তু পরীক্ষা করা হয়নি।"
+    }
+  ],
+  "alternatives": [],
+  "review": {
+    "status": "PROPOSED",
+    "certainty_rationale": "প্রকল্পের master dataset-এ token-level তথ্য পাওয়া গেছে; স্বাধীন lexical source ও পূর্ণ কুরআনিক occurrence analysis এখনো সম্পন্ন হয়নি।",
+    "evaluator_notes": [
+      "এটি seed proposal, চূড়ান্ত অভিধান-অর্থ নয়।"
+    ],
+    "unresolved_questions": [
+      "কুরআনের সব occurrence-এ শব্দটির sense distribution কী?",
+      "প্রাচীন আরবি lexicon ও corpus evidence-এ কোন সূক্ষ্ম semantic distinction সমর্থিত?"
+    ]
+  },
+  "provenance": {
+    "created_at": "2027-01-02T00:00:00.000Z",
+    "updated_at": null,
+    "authoring_agent": "Al-Quran Research Center — initial lexicon seed",
+    "model": null,
+    "contract_version": "LEXICON_DATA_CONTRACT_V1",
+    "source_dataset_version": "2026-09-04-fatiha-master-v1",
+    "revision": 1,
+    "supersedes": null,
+    "rollback_ref": null
+  }
+}
