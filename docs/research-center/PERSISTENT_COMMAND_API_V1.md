@@ -28,6 +28,16 @@ The API stores the original instruction and a normalized interpretation, stable 
 ```
 This calls the configured model to produce a bounded research plan and stores it at `docs/agent-work/research-runs/<run-id>.json`. The run status is `PLAN_ONLY`: it is not external source retrieval, completed research, or verified findings. Repeating the same idempotency key after the first run returns the prior result. Concurrent locking/leases are not yet implemented; do not run the same command concurrently.
 
+## Manual source discovery
+\`\`\`json
+{
+  "action": "discover_sources",
+  "command_id": "RC-...",
+  "query": "Arabic lexicography Quranic root semantics"
+}
+\`\`\`
+Queries Crossref, OpenAlex, and Google Books for bibliographic metadata and saves up to 15 candidates under \`docs/agent-work/source-candidates/\`. Results are always \`UNVERIFIED\` and do not establish source contents, exact page locators, or linguistic claims. Provider failures are reported separately. No copyrighted book text is copied.
+
 ## Lifecycle
 - `{"action":"pause","command_id":"..."}`
 - `{"action":"resume","command_id":"..."}`
