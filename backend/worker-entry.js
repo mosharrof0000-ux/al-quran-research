@@ -536,15 +536,28 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
       const earlyIntent=classifyStoredQuestion(projectOnlyMessage);
       if(earlyIntent.intent==='TRANSLATION'&&earlyIntent.ayah_number===null&&
          /(?:সূরা|সুরা)\s*(?:আল[-\s]?)?ফাত(?:ি|ে)হা/i.test(projectOnlyMessage)){
-        const translationResearch=await getResearchContext(projectOnlyMessage,env);
-        if(!translationResearch?.used||!translationResearch.reference_detected||translationResearch.ref?.[0]!==1||translationResearch.ref?.[1]!==0||
-           translationResearch.provenance?.text_status!=='VERIFIED'||
-           translationResearch.provenance?.ai_research_status!=='AI_RESEARCH_PROVISIONAL'){
-          return json({answer:'সূরা ফাতিহার সম্পূর্ণ সংরক্ষিত বাংলা অনুবাদের জন্য সাতটি আয়াত ও সংশ্লিষ্ট AI গবেষণা-রেকর্ড একসঙ্গে মেলানো যায়নি। তাই অসম্পূর্ণ বা বাইরের তথ্য দিয়ে অনুবাদ তৈরি করা হয়নি।',mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-database-only',model_answer_blocked:true,answer_format:'AI_RESEARCH_PROVISIONAL_TRANSLATION_ONLY',knowledge_gate:{allowed:false,reason:'INCOMPLETE_STORED_TRANSLATION_RECORDS',external_fallback:false}},200,origin);
+        let translationSurah=null;
+        try{
+          const surahResponse=await handleResearchApi(new Request('https://research.local/api/v1/surah/1',{method:'GET'}),env);
+          if(surahResponse?.ok)translationSurah=await surahResponse.json();
+        }catch{}
+        const verifiedTranslationAyahs=verifiedSurahAyahs(translationSurah);
+        const storedTranslationAyahs=verifiedTranslationAyahs?await loadStoredAiAyahs(translationSurah,env):null;
+        if(!verifiedTranslationAyahs||verifiedTranslationAyahs.length!==7||!storedTranslationAyahs||storedTranslationAyahs.length!==7||
+           storedTranslationAyahs.some((item,index)=>Number(item.ayah_number)!==index+1||
+             item.status!=='AI_RESEARCH_PROVISIONAL'||item.arabic_text!==verifiedTranslationAyahs[index].arabic_text||
+             item.translation_status!=='AI_RESEARCH_PROVISIONAL'||!String(item.proposed_translation_bn||'').trim())){
+          return json({answer:'সূরা ফাতিহার সম্পূর্ণ সংরক্ষিত বাংলা অনুবাদের জন্য সাতটি VERIFIED আয়াত ও সাতটি মিলযুক্ত AI অনুবাদ-রেকর্ড পাওয়া যায়নি। তাই অসম্পূর্ণ বা বাইরের তথ্য দিয়ে অনুবাদ তৈরি করা হয়নি।',mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-database-only',model_answer_blocked:true,answer_format:'AI_RESEARCH_PROVISIONAL_TRANSLATION_ONLY',knowledge_gate:{allowed:false,reason:'INCOMPLETE_STORED_TRANSLATION_RECORDS',external_fallback:false}},200,origin);
         }
-        const storedTranslation=buildStoredAiWholeSurahFieldAnswer(translationResearch,'translation');
-        if(!storedTranslation)return json({answer:'সূরা ফাতিহার সাতটি আয়াতের সম্পূর্ণ সংরক্ষিত বাংলা অনুবাদ পাওয়া যায়নি। তাই অনুমান করে অনুবাদ দেওয়া হয়নি।',mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-database-only',model_answer_blocked:true,answer_format:'AI_RESEARCH_PROVISIONAL_TRANSLATION_ONLY',knowledge_gate:{allowed:false,reason:'STORED_TRANSLATION_NOT_FOUND',external_fallback:false}},200,origin);
-        return json({answer:storedTranslation,mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-ai-research-record',answer_format:'AI_RESEARCH_PROVISIONAL_TRANSLATION_ONLY',model_answer_blocked:true,knowledge_gate:{allowed:true,reason:'EXACT_STORED_SURAH_TRANSLATIONS_ONLY',external_fallback:false,evidence_refs:[translationResearch.provenance?.source_file||'project-database',translationResearch.provenance?.ai_research_record_id].filter(Boolean)},research_context_used:true,research_context_ref:'1:0',research_provenance:translationResearch.provenance},200,origin);
+        const translationLines=['সূরা আল-ফাতিহা — প্রকল্পে সংরক্ষিত বাংলা অনুবাদ','অবস্থা: AI_RESEARCH_PROVISIONAL — প্রাথমিক AI গবেষণা; মানব-যাচাইকৃত নয়।'];
+        for(const item of storedTranslationAyahs){
+          translationLines.push('আয়াত '+item.ayah_number);
+          translationLines.push(item.arabic_text);
+          translationLines.push('বাংলা অনুবাদ: '+item.proposed_translation_bn);
+        }
+        translationLines.push('উৎস: প্রকল্পের ডেটাবেজ ('+(translationSurah.dataset_version||'সংস্করণ উল্লেখ নেই')+'); AI গবেষণা রেকর্ড: '+(storedTranslationAyahs[0].record_id||'AI_RESEARCH_PROVISIONAL')+'।');
+        const storedTranslation=translationLines.join('\n\n');
+        return json({answer:storedTranslation,mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-ai-research-record',answer_format:'AI_RESEARCH_PROVISIONAL_TRANSLATION_ONLY',model_answer_blocked:true,knowledge_gate:{allowed:true,reason:'EXACT_STORED_SURAH_TRANSLATIONS_ONLY',external_fallback:false,evidence_refs:[translationSurah.source_file||'project-database',storedTranslationAyahs[0].record_id||'AI_RESEARCH_PROVISIONAL'].filter(Boolean)},research_context_used:true,research_context_ref:'1:0',research_provenance:{text_status:'VERIFIED',ai_research_status:'AI_RESEARCH_PROVISIONAL',dataset_version:translationSurah.dataset_version||null}},200,origin);
       }
     }
     if(isQuranDomain&&!isFullFatihaReadingRequest(projectOnlyMessage)){
