@@ -125,7 +125,7 @@ assert.equal(wholeSurah.used, true, 'all seven verified ayah texts and matching 
 const bengaliAyahRequest = await getResearchContext('সুরা ফাতেহার বাংলা আয়াত', env, async request => {
   const url = new URL(request.url);
   if (url.pathname === '/api/v1/surah/1') return new Response(JSON.stringify(wholeSurahFixture), { status: 200 });
-  const match = url.pathname.match(/\\/api\\/v1\\/ai-research\\/1\\/(\\d+)$/);
+  const match = url.pathname.match(/\/api\/v1\/ai-research\/1\/(\d+)$/);
   assert.ok(match, `unexpected Bengali-ayah research route: ${url.pathname}`);
   const ayahNumber = Number(match[1]);
   return new Response(JSON.stringify({
