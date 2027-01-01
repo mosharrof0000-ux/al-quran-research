@@ -423,7 +423,8 @@ async function storedDatabaseQuestionResponse(message,mode,origin,env){
  const selfEvaluation=evaluateStoredResearchOutcome({answer,answerFormat:recordStatus,provider,knowledgeGate,researchContextUsed:true,recordStatus,sourceFile:surah.source_file||null,datasetVersion:surah.dataset_version||null,modelAnswerBlocked:true});
  const learningRegistry=await recordLearningObservation(env,{intent:query.intent,scope:'SURAH',datasetVersion:surah.dataset_version||null,questions:selfQuestions,evaluation:selfEvaluation});
  if(!selfEvaluation.passed)return projectOnlyRefusal(message,'SELF_EVALUATION_POLICY_CHECK_FAILED',origin,mode);
- if(selfQuestions.length)answer+='\n\n#### AI-এর পরবর্তী গবেষণার প্রশ্ন\n'+selfQuestions.map((question,index)=>(index+1)+'. '+question).join('\n');
+ // Self-generated follow-up questions remain in structured learning metadata only.
+ // Never append them to the user's answer: a bare Surah overview must stay a plain reading.
  return json({answer,mode,language:'bn',provider,answer_format:recordStatus,model_answer_blocked:true,knowledge_gate:knowledgeGate,research_context_used:true,research_context_ref:String(surah.surah_number)+':0',analysis,self_learning:{engine_version:selfEvaluation.engine_version,evaluation:selfEvaluation,generated_questions:selfQuestions,registry:learningRegistry,learning_boundary:'শুধু প্রশ্নের intent-এর সামষ্টিক গণনা ও প্রশ্ন-টেমপ্লেট শেখা হয়; raw user question, Quran text বা research claim সংরক্ষণ/পরিবর্তন করা হয় না।'}},200,origin);
 }
 
