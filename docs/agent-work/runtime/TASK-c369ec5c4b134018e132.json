@@ -8,17 +8,17 @@
   "fingerprint": "c369ec5c4b134018e132",
   "parent_task_id": null,
   "state": "RESUMING",
-  "resume_count": 1,
+  "resume_count": 2,
   "last_commit": null,
   "last_verified_step": null,
   "recovery_point": null,
-  "previous_state": "RECEIVED",
-  "started_at": "2027-01-01T16:38:27.099Z",
-  "deadline_at": "2027-01-01T18:38:27.099Z",
+  "previous_state": "RESUMING",
+  "started_at": "2027-01-01T16:40:30.032Z",
+  "deadline_at": "2027-01-01T18:40:30.032Z",
   "max_active_ms": 7200000,
   "max_same_failures": 3,
   "timeout_policy": "TIME_LIMIT_REACHED -> CHECKPOINTED -> WAITING_FOR_RECOVERY",
-  "updated_at": "2027-01-01T16:38:27.228Z",
+  "updated_at": "2027-01-01T16:40:30.196Z",
   "history": [
     {
       "state": "RECEIVED",
@@ -35,6 +35,14 @@
       "commit_sha": null,
       "recovery_point": null,
       "error": null
+    },
+    {
+      "state": "RESUMING",
+      "at": "2027-01-01T16:40:30.196Z",
+      "resume_count": 2,
+      "commit_sha": null,
+      "recovery_point": null,
+      "error": null
     }
   ],
   "lineage": {
@@ -43,10 +51,10 @@
     "agent_id": "AG-general-general-c369ec5c4b",
     "session_id": "SESSION-c369ec5c4b134018e132",
     "branch": "agent/general-general-c369ec5c4b13",
-    "resume_count": 1,
+    "resume_count": 2,
     "last_commit": null,
     "recovery_point": null,
-    "previous_state": "RECEIVED",
-    "updated_at": "2027-01-01T16:38:27.228Z"
+    "previous_state": "RESUMING",
+    "updated_at": "2027-01-01T16:40:30.196Z"
   }
 }
