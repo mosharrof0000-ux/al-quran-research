@@ -6,8 +6,9 @@ const wrangler = await readFile('backend/project-agent/wrangler.jsonc', 'utf8');
 const architecture = await readFile('docs/research-center/ARCHITECTURE.md', 'utf8');
 const commandContract = await readFile('docs/research-center/PERSISTENT_COMMAND_CONTRACT_V1.md', 'utf8');
 const evidenceContract = await readFile('docs/research-center/RESEARCH_RUN_AND_EVIDENCE_CONTRACT_V1.md', 'utf8');
+const teamContract = await readFile('docs/research-center/AGENT_TEAM_V1.md', 'utf8');
 
-for (const route of ["'/commands-api'"]) assert.ok(worker.includes(route), 'commands API route missing');
+for (const route of ["'/commands-api'", "'/agents-api'"]) assert.ok(worker.includes(route), 'commands API route missing');
 for (const action of ['create','pause','resume','cancel','update','run','discover_sources']) {
   assert.ok(worker.includes("action==='" + action + "'"), 'command action missing: ' + action);
 }
@@ -20,6 +21,11 @@ for (const provider of ['crossref','openalex','google_books']) assert.ok(worker.
 assert.ok(worker.includes("const COMMAND_STORE_BRANCH='agent/research-center-foundation'"), 'registry must remain isolated');
 assert.ok(wrangler.includes('"*/15 * * * *"'), 'existing cron schedule unexpectedly changed');
 assert.ok(architecture.includes('Model-neutral interfaces'), 'model-neutral architecture contract missing');
+assert.ok(teamContract.includes('Independent AI Evaluator') && teamContract.includes('Execution truthfulness'), 'specialist team contract missing');
+assert.ok(worker.includes('async function loadAgentTeam(env)'), 'agent team registry loader missing');
+assert.ok(worker.includes('async function agentTeamRequest(request,env,origin)'), 'agent team membership API missing');
+assert.ok(worker.includes("if(action==='get')"), 'agent team member detail lookup missing');
+assert.ok(worker.includes("path:AGENT_TEAM_PATH,branch:AGENT_TEAM_BRANCH"), 'agent team registry must load from isolated research branch');
 assert.ok(commandContract.includes('PAUSED') && commandContract.includes('CANCELLED'), 'command lifecycle contract incomplete');
 assert.ok(evidenceContract.includes('metadata discovery') && evidenceContract.includes('UNVERIFIED'), 'evidence provenance contract incomplete');
 assert.ok(worker.includes("display_schema:'quran-research-v1'"), 'versioned chat display schema missing');
