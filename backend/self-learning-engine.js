@@ -93,7 +93,8 @@ export async function recordLearningObservation(env, {
        source_dataset_version,engine_version,first_seen_at,last_seen_at,status)
       VALUES(?,?,?,?,?,?,?,?,?,?,'OBSERVED')
       ON CONFLICT(pattern_key) DO UPDATE SET
-        success_count=ai_learning_pattern.success_count+excluded.success_count,\n        failure_count=ai_learning_pattern.failure_count+excluded.failure_count,
+        success_count=ai_learning_pattern.success_count+excluded.success_count,
+        failure_count=ai_learning_pattern.failure_count+excluded.failure_count,
         suggested_questions_json=excluded.suggested_questions_json,
         source_dataset_version=excluded.source_dataset_version,
         engine_version=excluded.engine_version,last_seen_at=excluded.last_seen_at`)
