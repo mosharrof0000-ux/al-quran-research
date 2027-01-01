@@ -556,7 +556,7 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
           translationLines.push('বাংলা অনুবাদ: '+item.proposed_translation_bn);
         }
         translationLines.push('উৎস: প্রকল্পের ডেটাবেজ ('+(translationSurah.dataset_version||'সংস্করণ উল্লেখ নেই')+'); AI গবেষণা রেকর্ড: '+(storedTranslationAyahs[0].record_id||'AI_RESEARCH_PROVISIONAL')+'।');
-        const storedTranslation=translationLines.join('\\n\\n');
+        const storedTranslation=translationLines.join('\n\n');
         return json({answer:storedTranslation,mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-ai-research-record',answer_format:'AI_RESEARCH_PROVISIONAL_TRANSLATION_ONLY',model_answer_blocked:true,knowledge_gate:{allowed:true,reason:'EXACT_STORED_SURAH_TRANSLATIONS_ONLY',external_fallback:false,evidence_refs:[translationSurah.source_file||'project-database',storedTranslationAyahs[0].record_id||'AI_RESEARCH_PROVISIONAL'].filter(Boolean)},research_context_used:true,research_context_ref:'1:0',research_provenance:{text_status:'VERIFIED',ai_research_status:'AI_RESEARCH_PROVISIONAL',dataset_version:translationSurah.dataset_version||null}},200,origin);
       }
     }
