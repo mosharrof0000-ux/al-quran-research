@@ -1,6 +1,15 @@
 name: Research Center Contract Checks
 
 on:
+  push:
+    branches:
+      - agent/research-center-foundation
+    paths:
+      - 'backend/project-agent/worker.js'
+      - 'backend/project-agent/wrangler.jsonc'
+      - 'docs/research-center/**'
+      - 'scripts/test-research-center-contract.mjs'
+      - '.github/workflows/research-center-contract.yml'
   pull_request:
     branches:
       - agent/project-engine-v1-isolated
