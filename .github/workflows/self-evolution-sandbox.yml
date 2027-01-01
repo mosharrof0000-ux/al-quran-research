@@ -1,0 +1,72 @@
+name: Controlled Self-Evolution Sandbox
+
+on:
+  push:
+    branches:
+      - "experiment/**"
+      - "sandbox/**"
+      - "self-evolution/**"
+    paths:
+      - "backend/self-evolution-governance.js"
+      - "scripts/test-self-evolution-governance.mjs"
+      - "docs/CONTROLLED_SELF_EVOLUTION_V1.md"
+      - ".github/workflows/self-evolution-sandbox.yml"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Manual review or automatic sandbox validation"
+        required: true
+        default: "manual"
+        type: choice
+        options:
+          - manual
+          - automatic
+
+permissions:
+  contents: read
+
+concurrency:
+  group: controlled-self-evolution-sandbox
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate isolated self-evolution proposal
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout experimental revision
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run governance regression tests
+        run: node scripts/test-self-evolution-governance.mjs
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check backend/self-evolution-governance.js
+          node --check scripts/test-self-evolution-governance.mjs
+
+      - name: Report mode and release boundary
+        env:
+          REQUESTED_MODE: ${{ inputs.mode || 'automatic' }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          case "$REQUESTED_MODE" in
+            manual|automatic) ;;
+            *) echo "Unsupported mode"; exit 1 ;;
+          esac
+          echo "Event: $EVENT_NAME"
+          echo "Mode: $REQUESTED_MODE"
+          echo "Validation is sandbox-only."
+          echo "Production approval: required."
+          echo "Automatic merge: disabled."
+          echo "Worker deployment: disabled."
+          echo "D1 writes: disabled."
