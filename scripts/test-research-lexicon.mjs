@@ -29,6 +29,7 @@ for (const meta of index.entries) {
   assert.ok(entry.provenance.contract_version==='LEXICON_DATA_CONTRACT_V1');
 }
 assert.equal(index.coverage.senses_evidence_supported,0);
+assert.ok(index.entries.every(item=>Array.isArray(item.search_keys)&&item.search_keys.length>=5));
 assert.equal(benchmark.cases.length,5);
 assert.equal(benchmark.status,'DESIGN_ONLY');
 assert.ok(benchmark.cases.some(item=>item.topic==='root-vs-sense'));
