@@ -79,7 +79,9 @@ async function loadCommandRegistry(env){
     if(data?.schema_version!==COMMAND_SCHEMA_VERSION||!Array.isArray(data.commands))throw new Error('Command registry schema mismatch.');
     return data;
   }catch(e){
-    if(String(e?.message||e).includes('schema mismatch'))throw e;
+    const message=String(e?.message||e);
+    if(message.includes('schema mismatch'))throw e;
+    if(!message.includes('GitHub HTTP 404'))throw e;
     return {schema_version:COMMAND_SCHEMA_VERSION,updated_at:nowIso(),commands:[],events:[]};
   }
 }
