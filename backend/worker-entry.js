@@ -231,7 +231,7 @@ function isFullFatihaReadingRequest(message){
  const asksWholeResearch=/(?:বিশ্লেষণ|গবেষণা|বাংলা\s*(?:আয়াত|আয়াত)|অনুবাদ|তরজমা|অর্থ|উচ্চারণ|ধাতু|ব্যাকরণ|research|analysis|translation|grammar|morphology|linguistic)/i.test(text);
  // A bare Surah name (with or without a courtesy verb) is an overview request.
  // Enter the full reader only when the user explicitly asks for the text/whole Surah.
- return asksWholeResearch||/(?:পাঠ|সম্পূর্ণ|পুরো|সাতটি|৭|7|সব\s*আয়াত|আয়াতগুলো|দিন|দাও|দেখাও|দেখান)/.test(text);
+ return asksWholeResearch||/(?:পাঠ|সম্পূর্ণ|পুরো|সাতটি|৭|7|সব\s*আয়াত|আয়াতগুলো)/.test(text)||/(?:সূরা|সুরা)\s*(?:আল[-\s]?)?ফাত(?:ি|ে)হা(?:র|কে|তে)?\s*(?:দিন|দাও|দেখাও|দেখান)\s*$/.test(text);
 }
 async function storedFatihaReaderResponse(message,mode,origin,env){
  // Explicit whole-surah research must use the versioned AI research records,
