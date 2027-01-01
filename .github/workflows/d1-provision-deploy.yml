@@ -7,6 +7,9 @@ on:
       - "sandbox/**"
       - "self-evolution/**"
       - "fix/d1-workflow-safe-push-validation"
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 concurrency:
@@ -23,6 +26,7 @@ jobs:
   # Pushes to isolated development branches run local checks only.
   # They never receive Cloudflare credentials or access the production environment.
   preflight:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
