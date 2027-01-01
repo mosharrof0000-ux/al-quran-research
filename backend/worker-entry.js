@@ -168,7 +168,7 @@ export function buildStoredAiPronunciationAnswer(research){
 }
 export function isTranslationOnlyRequest(message){
  const q=String(message||'').normalize('NFKC').toLowerCase();
- const asksTranslation=/(?:বাংলা\s*(?:অনুবাদ|তরজমা|অর্থ)|অনুবাদ\s*(?:দিন|দাও|চাই|করুন)?|তরজমা|অর্থ\s*(?:দিন|দাও|চাই|বলুন)?|মানে|translate\s+into\s+bengali|bengali\s+translation)/i.test(q);
+ const asksTranslation=/(?:বাংলা\s*(?:আয়াত|আয়াত|অনুবাদ|তরজমা|অর্থ)|অনুবাদ\s*(?:দিন|দাও|চাই|করুন)?|তরজমা|অর্থ\s*(?:দিন|দাও|চাই|বলুন)?|মানে|translate\s+into\s+bengali|bengali\s+translation)/i.test(q);
  const asksDeepResearch=/(?:ধাতু|ব্যাকরণ|শব্দরূপ|রূপতত্ত্ব|প্রতিটি\s*শব্দ|শব্দে\s*শব্দে|ভাষাতাত্ত্বিক|ভাষাগত\s*বিশ্লেষণ|গবেষণা|বিশ্লেষণ|morphology|grammar|root\s+analysis)/i.test(q);
  return asksTranslation&&!asksDeepResearch;
 }
@@ -228,7 +228,7 @@ function isFullFatihaReadingRequest(message){
  if(!/(?:সূরা|সুরা)\s*(?:আল[-\s]?)?ফাত(?:ি|ে)হা(?:র|কে|তে)?/.test(text))return false;
  // A named single ayah must continue through the ordinary ayah route.
  if(/(?:১|1)\s*[:：/]\s*[১-৭1-7]|(?:প্রথম|একটি|এক|দ্বিতীয়|দ্বিতীয়|দুই|তৃতীয়|তৃতীয়|তিন|চতুর্থ|চার|পঞ্চম|পাঁচ|ষষ্ঠী?|ছয়|ছয়|সপ্তম|সাত|১ম|২য়|২য়|৩য়|৩য়|৪র্থ|৫ম|৬ষ্ঠ|৭ম)\s*(?:নং|নম্বর|নাম্বার)?\s*(?:আয়াত|আয়াত)|(?:আয়াত|আয়াত)\s*[০-৯0-9]|[০-৯0-9]+\s*(?:নম্বর|নং|নাম্বার)\s*(?:আয়াত|আয়াত)|[০-৯0-9]+\s*(?:তম|ষ্ঠ)?\s*আয়াত/.test(text))return false;
- const asksWholeResearch=/(?:বিশ্লেষণ|গবেষণা|অনুবাদ|তরজমা|অর্থ|উচ্চারণ|ধাতু|ব্যাকরণ|research|analysis|translation|grammar|morphology|linguistic)/i.test(text);
+ const asksWholeResearch=/(?:বিশ্লেষণ|গবেষণা|বাংলা\s*(?:আয়াত|আয়াত)|অনুবাদ|তরজমা|অর্থ|উচ্চারণ|ধাতু|ব্যাকরণ|research|analysis|translation|grammar|morphology|linguistic)/i.test(text);
  // A bare Surah name (with or without a courtesy verb) is an overview request.
  // Enter the full reader only when the user explicitly asks for the text/whole Surah.
  return asksWholeResearch||/(?:পাঠ|সম্পূর্ণ|পুরো|সাতটি|৭|7|সব\s*আয়াত|আয়াতগুলো)/.test(text);
@@ -236,7 +236,7 @@ function isFullFatihaReadingRequest(message){
 async function storedFatihaReaderResponse(message,mode,origin,env){
  // Explicit whole-surah research must use the versioned AI research records,
  // including per-word analysis and the Bengali Arabic-grammar glossary.
- const asksForResearch=/(?:গবেষণা|বিশ্লেষণ|শব্দভিত্তিক|শব্দের\s*(?:গঠন|বিশ্লেষণ)|ধাতু|ব্যাকরণ|রূপতত্ত্ব|ভাষাতাত্ত্বিক|ভাষাগত|অনুবাদ|তরজমা|অর্থ|উচ্চারণ|pronunciation|research|analysis|translation|grammar|morphology|linguistic)/i.test(String(message||''));
+ const asksForResearch=/(?:গবেষণা|বিশ্লেষণ|শব্দভিত্তিক|শব্দের\s*(?:গঠন|বিশ্লেষণ)|ধাতু|ব্যাকরণ|রূপতত্ত্ব|ভাষাতাত্ত্বিক|ভাষাগত|বাংলা\s*(?:আয়াত|আয়াত|অনুবাদ|তরজমা|অর্থ)|অনুবাদ|তরজমা|অর্থ|উচ্চারণ|pronunciation|research|analysis|translation|grammar|morphology|linguistic)/i.test(String(message||''));
  if(asksForResearch){
   const research=await getResearchContext(message,env);
   if(!research?.used||!research.reference_detected||research.ref?.[0]!==1||research.ref?.[1]!==0||
