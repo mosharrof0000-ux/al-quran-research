@@ -6,7 +6,7 @@ const schema = JSON.parse(await readFile('schemas/research-lexicon-entry-v1.sche
 const index = JSON.parse(await readFile('data/research-lexicon/index.json','utf8'));
 assert.equal(schema.$schema,'https://json-schema.org/draft/2020-12/schema');
 assert.equal(index.schema_version,'1');
-assert.equal(index.status,'FOUNDATION_EMPTY');
+assert.equal(index.status,'PILOT_PROPOSALS');
 assert.equal(index.entries.length,2);
 assert.equal(index.status,'PILOT_PROPOSALS');
 assert.equal(index.policy.auto_accept,false);
