@@ -19,6 +19,10 @@ assert.equal(words.answer_format, 'STORED_DATASET_ANALYTICS');
 assert.equal(words.analysis?.count, 29);
 assert.deepEqual(words.analysis?.per_ayah?.map(x => x.count), [4, 4, 2, 3, 4, 3, 9]);
 assert.equal(words.knowledge_gate?.external_fallback, false);
+assert.equal(words.self_learning?.evaluation?.passed, true);
+assert.ok(Array.isArray(words.self_learning?.generated_questions));
+assert.ok(words.self_learning.generated_questions.length > 0);
+assert.equal(words.self_learning?.learning_boundary?.includes('raw user question'), true);
 
 const ayahs = await ask('সুরা ফাতেহা কয়টি আয়াত');
 assert.equal(ayahs.provider, 'project-database-analysis');

@@ -130,17 +130,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          RESULT="$(npx --yes wrangler@latest d1 execute "$DB_NAME" --remote --config .wrangler-d1.jsonc --json --command "SELECT (SELECT COUNT(*) FROM surah) AS surahs, (SELECT COUNT(*) FROM ayah) AS ayahs, (SELECT COUNT(*) FROM token) AS tokens, (SELECT COUNT(*) FROM ai_research_dataset WHERE status='AI_RESEARCH_PROVISIONAL') AS ai_research_records, (SELECT COUNT(*) FROM master_dataset) AS master_dataset_records, (SELECT COUNT(*) FROM master_dataset WHERE json_valid(dataset_json)=0) AS invalid_master_records, (SELECT COUNT(*) FROM ai_research_dataset WHERE json_valid(dataset_json)=0) AS invalid_ai_records, (SELECT COUNT(*) FROM pragma_foreign_key_check) AS fk_violations, (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('project_meta','schema_migrations','surah','ayah','token','root','lemma','morphology','grammar_annotation','syntax_relation','meaning','translation_edition','translation','evidence_source','evidence_link','research_claim','analysis_variant','data_release','change_log','metric_definition','metric_run','extension_registry','external_resource','sync_state','concept','concept_relation','ai_research_dataset','master_dataset')) AS master_tables, (SELECT value FROM project_meta WHERE key='schema_version') AS schema_version, (SELECT COUNT(*) FROM source)+(SELECT COUNT(*) FROM evidence_source) AS imported_external_sources;")"
+          RESULT="$(npx --yes wrangler@latest d1 execute "$DB_NAME" --remote --config .wrangler-d1.jsonc --json --command "SELECT (SELECT COUNT(*) FROM surah) AS surahs, (SELECT COUNT(*) FROM ayah) AS ayahs, (SELECT COUNT(*) FROM token) AS tokens, (SELECT COUNT(*) FROM ai_research_dataset WHERE status='AI_RESEARCH_PROVISIONAL') AS ai_research_records, (SELECT COUNT(*) FROM master_dataset) AS master_dataset_records, (SELECT COUNT(*) FROM master_dataset WHERE json_valid(dataset_json)=0) AS invalid_master_records, (SELECT COUNT(*) FROM ai_research_dataset WHERE json_valid(dataset_json)=0) AS invalid_ai_records, (SELECT COUNT(*) FROM pragma_foreign_key_check) AS fk_violations, (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('project_meta','schema_migrations','surah','ayah','token','root','lemma','morphology','grammar_annotation','syntax_relation','meaning','translation_edition','translation','evidence_source','evidence_link','research_claim','analysis_variant','data_release','change_log','metric_definition','metric_run','extension_registry','external_resource','sync_state','concept','concept_relation','ai_research_dataset','master_dataset','ai_learning_pattern')) AS master_tables, (SELECT value FROM project_meta WHERE key='schema_version') AS schema_version, (SELECT COUNT(*) FROM source)+(SELECT COUNT(*) FROM evidence_source) AS imported_external_sources;")"
           printf '%s\n' "$RESULT"
           printf '%s' "$RESULT" | node -e '
             let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
               const x=JSON.parse(s); const rows=x[0]?.results||x.result?.[0]?.results||[];
               const r=rows[0]||{};
-              const expected={surahs:1,ayahs:7,tokens:4,ai_research_records:1,master_dataset_records:1,invalid_master_records:0,invalid_ai_records:0,fk_violations:0,master_tables:28,imported_external_sources:0};
+              const expected={surahs:1,ayahs:7,tokens:4,ai_research_records:1,master_dataset_records:1,invalid_master_records:0,invalid_ai_records:0,fk_violations:0,master_tables:29,imported_external_sources:0};
               for(const [k,v] of Object.entries(expected)) if(Number(r[k])!==v) {
                 console.error("D1 verification failed:",k,"expected",v,"got",r[k]); process.exit(1);
               }
-              if(r.schema_version!=="1.4") { console.error("D1 schema version mismatch",r.schema_version); process.exit(1); }
+              if(r.schema_version!=="1.5") { console.error("D1 schema version mismatch",r.schema_version); process.exit(1); }
               console.log("D1 verification PASS",JSON.stringify(r));
             });
           '
@@ -214,7 +214,7 @@ jobs:
           echo
           echo "Checking Research API status and D1 storage..."
           curl -fsS --connect-timeout 8 --max-time 20 -H "Origin: $ORIGIN" "$URL/api/v1/status" -o /tmp/aqr-status.json
-          node -e 'const x=require("/tmp/aqr-status.json"); if(x.storage!=="D1" || x.schema_version!=="1.4" || Number(x.ai_research_records)<1 || Number(x.master_dataset_records)<1) throw new Error("D1 status/AI research storage check failed"); console.log("D1 API status PASS",x)'
+          node -e 'const x=require("/tmp/aqr-status.json"); if(x.storage!=="D1" || x.schema_version!=="1.5" || Number(x.ai_research_records)<1 || Number(x.master_dataset_records)<1) throw new Error("D1 status/AI research storage check failed"); console.log("D1 API status PASS",x)'
           echo "Checking all seven Fatiha ayah records..."
           for n in 1 2 3 4 5 6 7; do
             curl -fsS --connect-timeout 8 --max-time 20 -H "Origin: $ORIGIN" "$URL/api/v1/ayah/1/$n" -o "/tmp/ayah-$n.json"

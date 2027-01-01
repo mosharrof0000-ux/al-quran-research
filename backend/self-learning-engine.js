@@ -1,0 +1,108 @@
+/* Safe self-learning engine.
+   Learns only aggregate intent patterns and testable workflow metadata.
+   It never stores raw user questions or changes Quran/research records.
+*/
+export const SELF_LEARNING_ENGINE_VERSION = '1.0.0';
+
+const QUESTION_TEMPLATES = {
+  SURAH_OVERVIEW: [
+    'এই সূরার প্রতিটি আয়াতে কতটি লিখিত শব্দ আছে?',
+    'সংরক্ষিত আরবি পাঠে মোট কতটি অক্ষর আছে?',
+    'কোন শব্দগুলো একাধিক আয়াতে পুনরাবৃত্ত হয়েছে?'
+  ],
+  AYAH_COUNT: [
+    'প্রতিটি আয়াতে শব্দসংখ্যা কত?',
+    'সংরক্ষিত আরবি পাঠে মোট কতটি অক্ষর আছে?'
+  ],
+  WORD_COUNT: [
+    'প্রতি আয়াতে শব্দসংখ্যার তালিকা কী?',
+    'লিখিত শব্দ-একক ও ভাষাগত টোকেনের সংখ্যার পার্থক্য কী?',
+    'শব্দগুলো কোন কোন আয়াতে পুনরাবৃত্ত হয়েছে?'
+  ],
+  ARABIC_LETTER_COUNT: [
+    'প্রতি আয়াতে আরবি অক্ষরের সংখ্যা কত?',
+    'শব্দভিত্তিক টেবিলে প্রতিটি শব্দের অবস্থান কী?'
+  ],
+  WORD_TABLE: [
+    'কোন লিখিত শব্দ একাধিকবার এসেছে?',
+    'একই lemma-তে চিহ্নিত ভিন্ন শব্দরূপগুলো কী?',
+    'কোন শব্দের ধাতু বা ব্যাকরণগত ভূমিকা অনিশ্চিত?'
+  ],
+  WORD_CONCORDANCE: [
+    'একই lemma-তে থাকা শব্দরূপগুলোর তালিকা কী?',
+    'কোন আয়াতে একই লিখিত শব্দ পুনরাবৃত্ত হয়েছে?',
+    'পুনরাবৃত্ত শব্দের অবস্থানগুলো কী?'
+  ],
+  SORTED_WORDS: [
+    'শব্দগুলো ধাতু অনুযায়ী সাজালে কেমন হয়?',
+    'একই lemma-র শব্দরূপগুলো একত্র করলে কী পাওয়া যায়?'
+  ],
+  FULL_RESEARCH: [
+    'কোন শব্দগুলোর ধাতু অনিশ্চিত বা বিকল্পযুক্ত?',
+    'কোন শব্দের ব্যাকরণগত ভূমিকার ব্যাখ্যায় অনিশ্চয়তা আছে?',
+    'প্রতিটি সিদ্ধান্তের পক্ষে কোন সংরক্ষিত রেকর্ড আছে?'
+  ],
+  TRANSLATION: [
+    'অনুবাদে কোন শব্দের একাধিক সংরক্ষিত অর্থ-সম্ভাবনা আছে?'
+  ],
+  PRONUNCIATION: [
+    'কোন শব্দের উচ্চারণ-রেকর্ড অনুপস্থিত বা অসম্পূর্ণ?'
+  ]
+};
+
+export function generateSelfQuestions({ intent, surahName = 'এই সূরা', scope = 'SURAH' } = {}) {
+  const templates = QUESTION_TEMPLATES[intent] || [];
+  return templates.slice(0, 3).map(question => question.replaceAll('এই সূরা', surahName))
+    .map(question => scope === 'AYAH' ? question.replaceAll('এই সূরা', 'এই আয়াত') : question);
+}
+
+export function evaluateStoredResearchOutcome({
+  answer, answerFormat, provider, knowledgeGate, researchContextUsed,
+  recordStatus, sourceFile, datasetVersion, modelAnswerBlocked
+} = {}) {
+  const checks = [
+    { id: 'ANSWER_PRESENT', ok: typeof answer === 'string' && answer.trim().length > 0 },
+    { id: 'PROJECT_CONTEXT_USED', ok: researchContextUsed === true },
+    { id: 'EXTERNAL_FALLBACK_DISABLED', ok: knowledgeGate?.external_fallback === false },
+    { id: 'PROJECT_MODEL_BLOCKED', ok: knowledgeGate?.allowed === true && provider !== 'gemini' && modelAnswerBlocked === true },
+    { id: 'SOURCE_PROVENANCE_PRESENT', ok: typeof sourceFile === 'string' && sourceFile.length > 0 && typeof datasetVersion === 'string' && datasetVersion.length > 0 },
+    { id: 'RESEARCH_STATUS_VALID', ok: ['VERIFIED_STORED_TEXT', 'STORED_DATASET_ANALYTICS', 'AI_RESEARCH_PROVISIONAL'].includes(recordStatus) }
+  ];
+  const failed = checks.filter(check => !check.ok).map(check => check.id);
+  return {
+    engine_version: SELF_LEARNING_ENGINE_VERSION,
+    status: failed.length ? 'FAILED' : 'PASSED',
+    passed: failed.length === 0,
+    checks,
+    failed_checks: failed,
+    limitation: 'এই পরীক্ষা provenance ও policy compliance যাচাই করে; ভাষাগত সিদ্ধান্তের সত্যতা প্রমাণ করে না।'
+  };
+}
+
+export async function recordLearningObservation(env, {
+  intent, scope = 'SURAH', datasetVersion = null, questions = [], evaluation
+} = {}) {
+  if (!env?.DB || !evaluation || !/^[A-Z_]{2,40}$/.test(String(intent || ''))) {
+    return { persisted: false, reason: 'D1_OR_VALIDATED_OBSERVATION_UNAVAILABLE' };
+  }
+  const now = new Date().toISOString();
+  const patternKey = String(intent) + ':' + String(scope);
+  try {
+    await env.DB.prepare(`INSERT INTO ai_learning_pattern
+      (pattern_key,intent,scope,success_count,failure_count,suggested_questions_json,
+       source_dataset_version,engine_version,first_seen_at,last_seen_at,status)
+      VALUES(?,?,?,?,?,?,?,?,?,?,'OBSERVED')
+      ON CONFLICT(pattern_key) DO UPDATE SET
+        success_count=ai_learning_pattern.success_count+excluded.success_count,
+        failure_count=ai_learning_pattern.failure_count+excluded.failure_count,
+        suggested_questions_json=excluded.suggested_questions_json,
+        source_dataset_version=excluded.source_dataset_version,
+        engine_version=excluded.engine_version,last_seen_at=excluded.last_seen_at`)
+      .bind(patternKey, String(intent), String(scope), evaluation.passed ? 1 : 0, evaluation.passed ? 0 : 1,
+        JSON.stringify(questions.slice(0, 3)), datasetVersion, SELF_LEARNING_ENGINE_VERSION, now, now).run();
+    return { persisted: true, pattern_key: patternKey, stored_raw_question: false };
+  } catch {
+    // Learning telemetry is best-effort and must never change the answer path.
+    return { persisted: false, reason: 'LEARNING_REGISTRY_UNAVAILABLE' };
+  }
+}
