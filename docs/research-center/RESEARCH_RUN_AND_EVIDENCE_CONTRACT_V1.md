@@ -80,3 +80,15 @@ Measure citation precision, locator completeness, linguistic classification accu
 
 ## Promotion gate
 A research artifact stays a proposal until required provenance fields are complete, source rights are respected, contradictory evidence is represented, and an independent evaluation passes. No automated promotion to canonical Quran text or Production D1 is permitted in this pilot.
+
+
+## Current manual bibliographic discovery
+Authenticated \`POST /commands-api\`:
+\`\`\`json
+{
+  "action": "discover_sources",
+  "command_id": "RC-...",
+  "query": "Arabic lexicography Quranic root semantics"
+}
+\`\`\`
+The isolated Worker queries Crossref, OpenAlex, and Google Books metadata endpoints. It stores up to 15 candidate records in \`docs/agent-work/source-candidates/\`. Provider failures are reported independently so partial results can still be preserved. Every candidate is \`UNVERIFIED\`: metadata discovery is not proof that a book contains a particular claim, nor that its edition/page/quotation has been checked. The system must inspect source content and exact locators before using it as evidence. Search results are limited to bibliographic metadata and do not copy book contents.
