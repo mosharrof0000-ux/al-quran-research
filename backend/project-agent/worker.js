@@ -244,7 +244,7 @@ async function commandRequest(request,env,origin){
 
 async function loadLexiconContext(env,message){
  const q=String(message||'');
- const relevant=/অভিধান|শব্দ|অর্থ|প্রতিশব্দ|সমার্থ|নিকটার্থ|মূলধাতু|ধাতু|শব্দমূল|root|lemma|lexicon|dictionary|رَحْمَٰن|رَحِيم/i.test(q);
+ const relevant=/অভিধান|শব্দ|অর্থ|প্রতিশব্দ|সমার্থ|নিকটার্থ|মূলধাতু|ধাতু|শব্দমূল|root|lemma|lexicon|dictionary|رَحْمَٰن|رَحِيم|الرحمن|الرحيم|رحمن|رحيم|রহমান|রহিম/i.test(q);
  if(!relevant)return {used:false,entries:[],context:''};
  try{
   const branch='agent/research-center-foundation';
