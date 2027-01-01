@@ -12,6 +12,8 @@ on:
       - 'scripts/test-research-lexicon.mjs'
       - 'schemas/research-lexicon-entry-v1.schema.json'
       - 'data/research-lexicon/**'
+      - 'data/research-center/agent-team-v1.json'
+      - 'scripts/test-research-agent-team.mjs'
       - '.github/workflows/research-center-contract.yml'
   pull_request:
     branches:
@@ -21,6 +23,8 @@ on:
       - 'backend/project-agent/wrangler.jsonc'
       - 'docs/research-center/**'
       - 'scripts/test-research-center-contract.mjs'
+      - 'scripts/test-research-agent-team.mjs'
+      - 'data/research-center/agent-team-v1.json'
       - '.github/workflows/research-center-contract.yml'
 
 permissions:
@@ -43,3 +47,5 @@ jobs:
         run: node scripts/test-research-center-contract.mjs
       - name: Run Quranic lexicon contract checks
         run: node scripts/test-research-lexicon.mjs
+      - name: Run specialist AI team contract checks
+        run: node scripts/test-research-agent-team.mjs
