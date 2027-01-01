@@ -7,7 +7,7 @@
   "branch": "agent/general-reader_data-5f1f012a96ac",
   "fingerprint": "5f1f012a96acad323561",
   "parent_task_id": null,
-  "state": "RECEIVED",
+  "state": "WAITING_FOR_RECOVERY",
   "resume_count": 0,
   "last_commit": null,
   "last_verified_step": null,
@@ -18,7 +18,7 @@
   "max_active_ms": 7200000,
   "max_same_failures": 3,
   "timeout_policy": "TIME_LIMIT_REACHED -> CHECKPOINTED -> WAITING_FOR_RECOVERY",
-  "updated_at": "2027-01-01T19:15:22.009Z",
+  "updated_at": "2027-01-01T19:16:11.487Z",
   "history": [
     {
       "state": "RECEIVED",
@@ -27,6 +27,14 @@
       "commit_sha": null,
       "recovery_point": null,
       "error": null
+    },
+    {
+      "state": "WAITING_FOR_RECOVERY",
+      "at": "2027-01-01T19:16:11.487Z",
+      "resume_count": 0,
+      "commit_sha": null,
+      "recovery_point": null,
+      "error": "Gemini temporarily unavailable after 3 attempts: Gemini HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
     }
   ],
   "lineage": {
@@ -38,7 +46,10 @@
     "resume_count": 0,
     "last_commit": null,
     "recovery_point": null,
-    "previous_state": null,
-    "updated_at": "2027-01-01T19:15:22.009Z"
-  }
+    "previous_state": "RECEIVED",
+    "updated_at": "2027-01-01T19:16:11.487Z"
+  },
+  "timeout_state": "GEMINI_TEMPORARILY_UNAVAILABLE",
+  "error": "Gemini temporarily unavailable after 3 attempts: Gemini HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+  "resumable": true
 }
