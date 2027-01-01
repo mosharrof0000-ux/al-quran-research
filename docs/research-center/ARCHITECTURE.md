@@ -59,6 +59,9 @@ Define versioned JSON schemas and adapters for:
 - retrieval and citation rendering.
 Store model/provider/version, prompt or policy version, tool versions, and run parameters for reproducibility. No provider-specific response format should leak into canonical records.
 
+## Specialist chat presentation
+The Quran Research Center chat uses a versioned structured answer envelope and selects research-specific sections/tables for verse, word, root, morphology, grammar, synonym, translation comparison, theme, and source review questions. It presents a plain-language answer first, then relevant tables, source provenance, qualitative certainty, limitations, and next research questions. Mobile tables scroll horizontally within balanced page gutters. See \`ANSWER_PRESENTATION_SCHEMA_V1.md\`. Presentation structure does not itself verify claims or sources.
+
 ## Quality measurement
 Do not use a single vague "intelligence score". Maintain separate measurable metrics:
 - source citation precision and locator completeness;
