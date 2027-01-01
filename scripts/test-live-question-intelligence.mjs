@@ -49,9 +49,16 @@ const sorted = await ask('সুরা ফাতেহা শব্দভিত�
 assert.equal(sorted.answer_format, 'AI_RESEARCH_PROVISIONAL');
 assert.equal(sorted.analysis?.token_count, 31);
 
-const bare = await ask('সুরা ফাতেহা');
-assert.equal(bare.answer_format, 'STORED_QURAN_BOOK_LAYOUT');
-assert.equal(bare.knowledge_gate?.external_fallback, false);
+// A bare Surah name is an overview/reading request, never an implicit grammar or root analysis.
+for (const question of ['সুরা ফাতেহা', 'সূরা আল-ফাতিহা', 'সুরা ফাতেহা দেখাও']) {
+  const bare = await ask(question);
+  assert.equal(bare.answer_format, 'VERIFIED_STORED_TEXT', question);
+  assert.equal(bare.knowledge_gate?.external_fallback, false, question);
+  for (const unwanted of ['ব্যাকরণ', 'ধাতু', 'Root', 'শব্দরূপ', 'রূপতত্ত্ব', 'শব্দ ও অর্থের তালিকা', 'বাংলা উচ্চারণ:', 'বাংলা অনুবাদ:']) {
+    assert.equal(String(bare.answer || '').includes(unwanted), false,
+      'Bare Surah request must not include detailed research field "' + unwanted + '": ' + question);
+  }
+}
 
 const translation = await ask('সুরা ফাতেহার বাংলা অনুবাদ');
 assert.equal(translation.answer_format, 'AI_RESEARCH_PROVISIONAL_TRANSLATION_ONLY');
