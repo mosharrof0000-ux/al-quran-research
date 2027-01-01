@@ -11,6 +11,8 @@ const patterns=[
   {type:'morphology',keys:['morphology','রূপতত্ত্ব','সরফ']},
   {type:'concordance',keys:['একই শব্দ','concordance','কোথায় কোথায়','frequency']},
   {type:'translation_comparison',keys:['অনুবাদ তুলনা','তুলনা','translation comparison']},
+  {type:'synonym',keys:['প্রতিশব্দ','সমার্থক','নিকটার্থ','সমার্থ','synonym','synonyms']},
+  {type:'lexicon',keys:['অভিধান','শব্দভান্ডার','শব্দভাণ্ডার','lexicon','dictionary']},
   {type:'math',keys:['গাণিতিক','গণনা','সংখ্যা','পরিসংখ্যান','statistics','math']},
   {type:'topic',keys:['বিষয়','থিম','topic','theme']},
   {type:'research',keys:['গবেষণা','research','evidence','প্রমাণ']}
