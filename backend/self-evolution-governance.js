@@ -12,10 +12,12 @@ const PROTECTED_PATHS = [
   /^database\//,
   /^migrations\//,
   /^backend\/migrations\//,
-  /^\.github\/workflows\/(?:d1-provision-deploy|deploy-worker|deploy-worker-main)\.yml$/,
-  /(?:^|\/)wrangler\.jsonc$/,
+  /^\.github\/workflows\//,
+  /(?:^|\/)wrangler\.(?:jsonc|toml)$/,
   /^AI_INSTRUCTIONS\.md$/,
-  /^AI_ENTRY_PROTOCOL\.md$/
+  /^AI_ENTRY_PROTOCOL\.md$/,
+  /^backend\/self-evolution-governance\.js$/,
+  /^scripts\/test-self-evolution-governance\.mjs$/
 ];
 
 function nonEmpty(value) {
