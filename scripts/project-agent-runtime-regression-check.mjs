@@ -17,7 +17,7 @@ const checks={
   activeWindowUse:source.includes('activeWindowMs(env)'),
   failureLimitUse:source.includes('sameFailureLimit(env)'),
   timeoutRecovery:source.includes('WAITING_FOR_RECOVERY')&&source.includes('ACTIVE_TIME_LIMIT_REACHED'),
-    scheduledHandler:/scheduled\s*\(\s*event\s*,\s*env\s*,\s*ctx\s*\)/.test(source)&&source.includes('ctx.waitUntil')&&source.includes('handleRequest(request, env)'),
+  scheduledHandler:/scheduled\s*\(\s*event\s*,\s*env\s*,\s*ctx\s*\)/.test(source)&&source.includes('ctx.waitUntil')&&source.includes('handleRequest(request, env)'),
   independentVerification:source.includes('independentVerify(env,identity,result.answer)'),
   isolatedWriteGate:source.includes('isAgentBranch(branch)')&&source.includes('main-এ লেখা নিষিদ্ধ'),
   protectedPaths:source.includes("'.github/'")&&source.includes("'database/'")&&source.includes("'migrations/'")&&source.includes("'validation/'")
