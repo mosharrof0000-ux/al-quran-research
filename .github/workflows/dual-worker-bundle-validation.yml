@@ -1,0 +1,53 @@
+name: Dual Cloudflare Worker Bundle Validation
+
+on:
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/dual-worker-bundle-validation.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+      - '.github/workflows/dual-worker-bundle-validation.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dual-worker-bundle-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-both-workers:
+    name: Build both Worker bundles without deployment
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build Al-Quran Research Worker bundle
+        run: >-
+          npx --yes wrangler@4 deploy --dry-run
+          --outdir /tmp/al-quran-research-worker-build
+          --config backend/wrangler.jsonc
+
+      - name: Build isolated Project Agent Worker bundle
+        run: >-
+          npx --yes wrangler@4 deploy --dry-run
+          --outdir /tmp/al-quran-research-agent-build
+          --config backend/project-agent/wrangler.jsonc
+
+      - name: Confirm both bundle outputs exist
+        run: |
+          set -euo pipefail
+          test -n "$(find /tmp/al-quran-research-worker-build -type f -name '*.js' -print -quit)"
+          test -n "$(find /tmp/al-quran-research-agent-build -type f -name '*.js' -print -quit)"
+          echo "Both Worker bundles were generated successfully; no deployment was performed."
