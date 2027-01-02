@@ -47,7 +47,14 @@ export function planResearchTeam(message, routing = {}) {
       agent_id: role.id,
       role: role.key,
       stage,
-      depends_on: index === 0 ? [] : ordered.slice(0, index).map(previous => `QRC-TASK-${String(ordered.indexOf(previous) + 1).padStart(3, '0')}`),
+      depends_on: role.key === 'coordinator' ? []
+        : role.key === 'source_provenance'
+          ? ordered.filter(previous => previous.key === 'coordinator' || !['source_provenance', 'independent_evaluator', 'knowledge_curator'].includes(previous.key)).map(previous => `QRC-TASK-${String(ordered.indexOf(previous) + 1).padStart(3, '0')}`)
+          : role.key === 'independent_evaluator'
+            ? ordered.filter(previous => previous.key !== 'independent_evaluator' && previous.key !== 'knowledge_curator').map(previous => `QRC-TASK-${String(ordered.indexOf(previous) + 1).padStart(3, '0')}`)
+            : role.key === 'knowledge_curator'
+              ? [`QRC-TASK-${String(ordered.findIndex(previous => previous.key === 'independent_evaluator') + 1).padStart(3, '0')}`]
+              : [`QRC-TASK-${String(ordered.findIndex(previous => previous.key === 'coordinator') + 1).padStart(3, '0')}`],
       objective: role.key === 'coordinator'
         ? 'Classify the request, define scope, and coordinate specialist outputs.'
         : role.key === 'source_provenance'
@@ -83,7 +90,7 @@ export function planResearchTeam(message, routing = {}) {
       canonical_d1_write: false,
       production_deploy: false,
       automatic_schedule: false,
-      paid_model_calls: false
+      paid_model_calls: 'existing_GEMINI_API_KEY_quota_and_billing_depend_on_provider_plan'
     }
   };
 }
