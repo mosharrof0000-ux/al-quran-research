@@ -30,7 +30,13 @@ const cases = [
   ['সুরা ফাতেহার বাংলা গবেষণা', 'FULL_RESEARCH'],
   ['সুরা ফাতেহার বাংলা অনুবাদ', 'TRANSLATION'],
   ['সুরা ফাতেহার বাংলা আয়াত', 'TRANSLATION'],
-  ['সুরা ফাতেহার অর্থ', 'TRANSLATION']
+  ['সুরা ফাতেহার অর্থ', 'TRANSLATION'],
+  ['ফাতেহার বাংলা', 'TRANSLATION'],
+  ['ফাতিহার বাংলা', 'TRANSLATION'],
+  ['ফাতেহার ষষ্ঠ আয়াত', 'AYAH_LOOKUP'],
+  ['ফাতিহার ছয় নম্বর আয়াত', 'AYAH_LOOKUP'],
+  ['ফাতেহার কয়টি আয়াত', 'AYAH_COUNT'],
+  ['ফাতেহার শব্দভিত্তিক টেবিল', 'WORD_TABLE']
 ];
 for (const [question, intent] of cases) {
   assert.equal(classifyStoredQuestion(question).intent, intent, question);
@@ -42,6 +48,9 @@ assert.equal(extractRequestedSurahName('সুরা ফাতেহার ছ�
 assert.equal(extractRequestedSurahName('সূরা আল-ফাতিহা সম্পর্কে তথ্য দিন'), 'আল-ফাতিহা');
 assert.equal(extractRequestedSurahName('সুরা নাস'), 'নাস');
 assert.equal(extractRequestedSurahName('Fatiha'), 'fatiha');
+assert.equal(extractRequestedSurahName('ফাতেহার বাংলা'), 'ফাতেহা');
+assert.equal(extractRequestedSurahName('ফাতিহার ষষ্ঠ আয়াত'), 'ফাতিহা');
+assert.equal(extractRequestedSurahName('ফাতেহার কয়টি আয়াত'), 'ফাতেহা');
 
 const surah = {
   surah_number: 1, ayah_count: 2, dataset_version: 'test-v1',
