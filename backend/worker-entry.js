@@ -139,12 +139,13 @@ async function directGemini(request,env,origin){
        message,
        routing,
        context:[projectContext,research.context,memory.context].filter(Boolean).join('\n\n').slice(0,18000),
-       runModel:async(rolePrompt)=>{
+       runModel:async(rolePrompt,_task,signal)=>{
          const model=env.GEMINI_MODEL||'gemini-2.5-flash';
          const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{
            method:'POST',
            headers:{'Content-Type':'application/json','x-goog-api-key':env.GEMINI_API_KEY},
-           body:JSON.stringify({systemInstruction:{parts:[{text:systemInstruction}]},contents:[{role:'user',parts:[{text:rolePrompt}]}],generationConfig:{maxOutputTokens:2048,temperature:0.1}})
+           body:JSON.stringify({systemInstruction:{parts:[{text:systemInstruction}]},contents:[{role:'user',parts:[{text:rolePrompt}]}],generationConfig:{maxOutputTokens:2048,temperature:0.1}}),
+           signal
          });
          if(!response.ok)throw new Error(`GEMINI_HTTP_${response.status}`);
          const data=await response.json();
