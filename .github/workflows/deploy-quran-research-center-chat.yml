@@ -8,6 +8,7 @@ on:
       - 'backend/worker-entry.js'
       - 'backend/research-center-lexicon.js'
       - 'backend/research-intelligence-router.js'
+      - 'backend/question-intelligence.js'
       - '.github/workflows/deploy-quran-research-center-chat.yml'
 
 permissions:
