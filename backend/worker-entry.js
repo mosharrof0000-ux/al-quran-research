@@ -18,6 +18,7 @@ import { formatResearchContextReference, getResearchContext } from './research-c
 import { isSurahAggregateQuestion, analyzeStoredSurahWordCount, renderStoredSurahWordCount } from './surah-analytics.js';
 import { generateSelfQuestions, evaluateStoredResearchOutcome, recordLearningObservation } from './self-learning-engine.js';
 import { classifyStoredQuestion, extractRequestedSurahName, analyzeStoredSurahAyahCount, analyzeStoredSurahArabicLetters, analyzeStoredSurahWordTokens, buildStoredWordConcordance, renderStoredSurahOverview } from './question-intelligence.js';
+import { executeResearchTeam } from './research-center-runtime.js';
 import { evaluateProjectKnowledgeGate, projectKnowledgeRefusal, extractApprovedEvidenceStrings, validateGroundedAnswer, approvedMemoryRecordsForMessage, projectGovernanceAnswer } from './project-knowledge-gate.js';
 
 const ALLOWED_ORIGINS=['https://mosharrof0000-ux.github.io'];
@@ -53,7 +54,7 @@ async function diagnostic(request,env){
      return json({ok:Boolean(response?.ok),research_api_status:response?.status||null,requested:{surah,ayah},record_found:Boolean(response?.ok&&data&&!data.error),dataset_version:data?.dataset_version||'embedded-in-record',surah_number:data?.surah_number||null,ayah_number:data?.ayah_number||null,arabic_text:data?.arabic_text||null,analysis_status:data?.analysis_status||null,token_count:Array.isArray(data?.tokens)?data.tokens.length:null},200,origin);
    }catch(e){return json({ok:false,error:'RESEARCH_DIAGNOSTIC_FAILED',detail:String(e?.message||e).slice(0,300)},200,origin);}
  }
- const out={ok:true,service:'al-quran-research-diagnostic',worker_runtime:'reachable',brain_version:BRAIN_VERSION,research_output_style_version:RESEARCH_OUTPUT_STYLE_VERSION,research_api:'available',gemini_key_present:Boolean(env.GEMINI_API_KEY),workers_ai_binding_present:Boolean(env.AI),gemini_test:'not-run'};
+ const out={ok:true,service:'al-quran-research-diagnostic',worker_runtime:'reachable',brain_version:BRAIN_VERSION,research_output_style_version:RESEARCH_OUTPUT_STYLE_VERSION,research_api:'available',gemini_key_present:Boolean(env.GEMINI_API_KEY),workers_ai_binding_present:Boolean(env.AI),gemini_test:'not-run',research_center_runtime:env.QRC_TEAM_RUNTIME_ENABLED==='true'?'enabled':'disabled'};
  if(!env.GEMINI_API_KEY){out.ok=false;out.gemini_test='skipped-key-missing';return json(out,200,origin);}
  try{const model=env.GEMINI_MODEL||'gemini-2.5-flash';const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':env.GEMINI_API_KEY},body:JSON.stringify({contents:[{role:'user',parts:[{text:'Reply with exactly: OK'}]}],generationConfig:{maxOutputTokens:8,temperature:0}})});out.gemini_model=model;out.gemini_http_status=r.status;out.gemini_test=r.ok?'success':'failed';if(!r.ok){out.ok=false;out.gemini_error=(await r.text().catch(()=>'' )).slice(0,300);}}catch(e){out.ok=false;out.gemini_test='network-error';out.gemini_error=String(e?.message||e).slice(0,300);}return json(out,200,origin);
 }
@@ -466,6 +467,28 @@ async function directGemini(request,env,origin){
  const outputInstruction=aiResearchAllowed?aiResearchInstruction:quoteOnlyInstruction;
  const prompt=brain.prompt+'\n\nফ্রন্টএন্ডের মোড: '+mode+'\n\nপ্রকল্পের file-based context (নীতি/স্থাপত্য; এটি নিজে উত্তর-প্রমাণ নয়):\n'+projectContext+'\n\nপ্রকল্পের read-only research record ও provenance:\n'+research.context+'\n\nপূর্ববর্তী versioned research memory (read-only):\n'+memory.context+'\n\nResearch Center lexicon context (read-only; provisional only):\n'+lexicon.context+provenanceInstruction+'\n\nLEXICON SAFETY: প্রতিটি অভিধান রেকর্ডের status হুবহু বজায় রাখবে। PROPOSED/PILOT_PROPOSALS-কে VERIFIED বা চূড়ান্ত বলবে না। একই root থাকা মানেই সমার্থক শব্দ নয়; Bengali gloss-এর relation_class/ধরন না দেখে exact synonym দাবি করবে না.\n\n'+outputInstruction;
  const systemInstruction=BRAIN_SYSTEM+'\n\n'+RESEARCH_OUTPUT_STYLE+'\n\n'+outputInstruction;
+ if(aiResearchAllowed&&env.QRC_TEAM_RUNTIME_ENABLED==='true'){
+   const team=await executeResearchTeam({
+     message,routing,context:prompt,
+     runModel:async(rolePrompt,task,signal)=>{
+       const model=env.GEMINI_MODEL||'gemini-3.6-flash';
+       const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
+         method:'POST',signal,
+         headers:{'Content-Type':'application/json','x-goog-api-key':env.GEMINI_API_KEY},
+         body:JSON.stringify({systemInstruction:{parts:[{text:systemInstruction}]},contents:[{role:'user',parts:[{text:rolePrompt}]}],generationConfig:{maxOutputTokens:4096,temperature:0}})
+       });
+       if(!response.ok)throw new Error('GEMINI_HTTP_'+response.status);
+       const data=await response.json();
+       const output=data?.candidates?.[0]?.content?.parts?.map(part=>part?.text||'').join('').trim();
+       if(!output)throw new Error('GEMINI_EMPTY_ROLE_OUTPUT');
+       return output;
+     }
+   });
+   if(team.runtime_status!=='EVALUATED_PROVISIONAL'||!team.final_answer){
+     return json({answer:'Research Center-এর স্বাধীন মূল্যায়ন সম্পন্ন হয়নি; তাই অসম্পূর্ণ ফল প্রকাশ করা হয়নি। পরে আবার চেষ্টা করুন।',mode,language:'bn',provider:'al-quran-research-center',answer_format:'AI_RESEARCH_PROVISIONAL',model_answer_blocked:true,knowledge_gate:{allowed:false,reason:'RESEARCH_CENTER_EVALUATION_INCOMPLETE',external_fallback:false},research_center:{status:team.runtime_status,execution_report:team.execution_report,plan:team.plan,role_results:team.role_results}},503,origin);
+   }
+   return json({answer:team.final_answer,mode,language:'bn',provider:'al-quran-research-center-eight-role-runtime',answer_format:'AI_RESEARCH_PROVISIONAL',model_answer_blocked:true,knowledge_gate:{allowed:true,reason:'VERIFIED_PROJECT_TEXT_WITH_AI_LINGUISTIC_RESEARCH',external_fallback:false,evidence_refs:[research.provenance?.source_file||'project-database',research.provenance?.ai_research_record_id].filter(Boolean)},research_context_used:true,research_reference_detected:true,research_context_ref:formatResearchContextReference(research.ref),research_provenance:research.provenance,research_center:{status:team.runtime_status,team_id:team.plan.team_id,orchestrator_version:team.plan.orchestrator_version,execution_report:team.execution_report,plan:team.plan,role_results:team.role_results,curator_proposal:{persisted:false,status:'AI_RESEARCH_PROVISIONAL',proposal:team.curator_proposal}},research_record_proposal:{record_type:'AI_RESEARCH',status:'AI_RESEARCH_PROVISIONAL',persisted:false,scope:{ayah_id:research.provenance?.ayah_id||null},source_file:research.provenance?.source_file||null,dataset_version:research.provenance?.dataset_version||null,question:message,findings:[{text:team.final_answer,status:'AI_RESEARCH_PROVISIONAL'}],uncertainties:team.role_results.flatMap(role=>role.uncertainties||[]),save_policy:'AI_RESEARCH_MUST_REMAIN_SEPARATE_FROM_VERIFIED_MASTER'}},200,origin);
+ }
  const models=[env.GEMINI_MODEL||'gemini-2.5-flash','gemini-2.5-flash-lite'].filter((v,i,a)=>a.indexOf(v)===i);
  let outputRejected=false;
  for(const model of models){try{
@@ -601,11 +624,16 @@ export default {async fetch(request,env,ctx){const origin=request.headers.get('O
         return json({answer:translationAnswer,mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-ai-research-record',answer_format:'AI_RESEARCH_PROVISIONAL_TRANSLATION_ONLY',knowledge_gate:{allowed:true,reason:'EXACT_STORED_TRANSLATION_ONLY',external_fallback:false,evidence_refs:[projectResearch.provenance?.source_file||'project-database',projectResearch.provenance?.ai_research_record_id].filter(Boolean)},research_context_used:true,research_context_ref:projectResearch.ref?String(projectResearch.ref[0])+':'+String(projectResearch.ref[1]):null,research_provenance:projectResearch.provenance,research_record:{record_id:projectResearch.provenance?.ai_research_record_id,status:'AI_RESEARCH_PROVISIONAL'}},200,origin);
       }
       const storedAnswer=buildStoredAiResearchAnswer(projectResearch);
-      if(!storedAnswer){
-        return json({answer:'এই প্রশ্নের জন্য প্রয়োজনীয় সম্পূর্ণ AI গবেষণা-রেকর্ড প্রকল্পের ডেটাবেজে পাওয়া যায়নি। তাই অনুমান, সাধারণ AI জ্ঞান বা বাইরের উৎস থেকে কোনো তথ্য যোগ করে উত্তর দেওয়া হচ্ছে না।',mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-database-only',model_answer_blocked:true,answer_format:'AI_RESEARCH_PROVISIONAL',knowledge_gate:{allowed:false,reason:'STORED_RESEARCH_RECORD_INCOMPLETE',external_fallback:false},research_provenance:projectResearch.provenance||null},200,origin);
+      const canStartResearchCenter=env.QRC_TEAM_RUNTIME_ENABLED==='true' &&
+        Boolean(projectResearch?.reference_detected&&projectResearch?.used&&projectResearch.provenance?.text_status==='VERIFIED'&&
+          /(?:অনুবাদ|তরজমা|অর্থ|মানে|ব্যাখ্যা|বিশ্লেষণ|শব্দ|root|রুট|ধাতু|ব্যাকরণ|morphology|সর্ফ|গবেষণা|প্রমাণ|উৎস)/i.test(projectOnlyMessage));
+      if(!storedAnswer&&!canStartResearchCenter){
+        return json({answer:'এই প্রশ্নের জন্য প্রয়োজনীয় সম্পূর্ণ AI গবেষণা-রেকর্ড প্রকল্পের ডেটাবেজে পাওয়া যায়নি। নতুন AI গবেষণা বর্তমানে নিরাপত্তা/ব্যয়-নিয়ন্ত্রণের কারণে বন্ধ; অনুমোদিত গবেষণা-রেকর্ড ছাড়া অনুমান বা বাইরের তথ্য যোগ করা হবে না।',mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-database-only',model_answer_blocked:true,answer_format:'AI_RESEARCH_PROVISIONAL',knowledge_gate:{allowed:false,reason:'STORED_RESEARCH_RECORD_INCOMPLETE_OR_RUNTIME_DISABLED',external_fallback:false},research_provenance:projectResearch.provenance||null},200,origin);
       }
-      let storedEnvelope={};try{storedEnvelope=JSON.parse(projectResearch.context||'{}')}catch{}
-      return json({answer:storedAnswer,mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-ai-research-record',answer_format:'AI_RESEARCH_PROVISIONAL',knowledge_gate:{allowed:true,reason:'EXACT_STORED_PROJECT_RECORD',external_fallback:false,evidence_refs:[projectResearch.provenance?.source_file||'project-database',projectResearch.provenance?.ai_research_record_id].filter(Boolean)},research_context_used:true,research_reference_detected:true,research_context_ref:projectResearch.ref?String(projectResearch.ref[0])+':'+String(projectResearch.ref[1]):null,research_provenance:projectResearch.provenance,research_record:{record_id:storedEnvelope.ai_research?.record_id||projectResearch.provenance?.ai_research_record_id,version:storedEnvelope.ai_research?.version||projectResearch.provenance?.ai_research_version,status:'AI_RESEARCH_PROVISIONAL',glossary_version:storedEnvelope.ai_research?.glossary_version||null},model_answer_blocked:true},200,origin);
+      if(storedAnswer){
+        let storedEnvelope={};try{storedEnvelope=JSON.parse(projectResearch.context||'{}')}catch{}
+        return json({answer:storedAnswer,mode:String(projectOnlyBody?.mode||'general'),language:'bn',provider:'project-ai-research-record',answer_format:'AI_RESEARCH_PROVISIONAL',knowledge_gate:{allowed:true,reason:'EXACT_STORED_PROJECT_RECORD',external_fallback:false,evidence_refs:[projectResearch.provenance?.source_file||'project-database',projectResearch.provenance?.ai_research_record_id].filter(Boolean)},research_context_used:true,research_reference_detected:true,research_context_ref:projectResearch.ref?String(projectResearch.ref[0])+':'+String(projectResearch.ref[1]):null,research_provenance:projectResearch.provenance,research_record:{record_id:storedEnvelope.ai_research?.record_id||projectResearch.provenance?.ai_research_record_id,version:storedEnvelope.ai_research?.version||projectResearch.provenance?.ai_research_version,status:'AI_RESEARCH_PROVISIONAL',glossary_version:storedEnvelope.ai_research?.glossary_version||null},model_answer_blocked:true},200,origin);
+      }
     }
   }
   // A bare Qur'an keyword is an incomplete research request, not a project-evidence failure.
