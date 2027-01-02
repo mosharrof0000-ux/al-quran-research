@@ -9,7 +9,7 @@ test('runs coordinator, relevant specialist, provenance, evaluator and curator p
     routing: { intent: 'root', intents: ['root', 'morphology', 'word'] },
     runModel: async (_prompt, task) => { calls.push(task.role); return 'AI-generated provisional linguistic finding'; }
   });
-  assert.equal(result.runtime_status, 'EVALUATED_PROVISIONAL');
+  assert.equal(result.runtime_status, 'EVALUATED_PROVISIONAL', JSON.stringify({ report: result.execution_report, roles: result.role_results.map(role => ({ role: role.role, findings: role.findings })) }));
   assert.ok(calls.includes('coordinator'));
   assert.ok(calls.includes('arabic_linguistics'));
   assert.ok(calls.includes('independent_evaluator'));
