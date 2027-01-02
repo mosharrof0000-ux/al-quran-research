@@ -65,22 +65,25 @@ export async function executeResearchTeam({ message, routing, context = '', runM
     return record;
   };
 
+  const completed = agentId => records.some(record => record.agent_id === agentId && record.status === 'COMPLETED');
+  const skipTask = task => records.push({ agent_id: task.agent_id, role: task.role, status: 'NOT_STARTED', reason: 'DEPENDENCY_FAILED' });
+  const canRun = task => (task.depends_on || []).every(taskId => {
+    const dependency = plan.tasks.find(item => item.task_id === taskId);
+    return dependency && completed(dependency.agent_id);
+  });
+
   const coordinator = plan.tasks.find(task => task.stage === 'PLAN');
   if (coordinator) await runTask(coordinator);
 
   const specialists = plan.tasks.filter(task => task.stage === 'SPECIALIST_RESEARCH').slice(0, MAX_SPECIALISTS);
-  await Promise.all(specialists.map(runTask));
+  await Promise.all(specialists.map(task => canRun(task) ? runTask(task) : skipTask(task)));
+  for (const task of plan.tasks.filter(item => item.stage === 'SPECIALIST_RESEARCH').slice(MAX_SPECIALISTS)) skipTask(task);
 
   for (const stage of ['PROVENANCE', 'EVALUATE', 'CURATE_PROPOSAL']) {
     const task = plan.tasks.find(item => item.stage === stage);
     if (task) {
-      const priorRequired = stage === 'EVALUATE' ? ['PLAN', 'SPECIALIST_RESEARCH', 'PROVENANCE'] :
-        stage === 'CURATE_PROPOSAL' ? ['EVALUATE'] : ['SPECIALIST_RESEARCH'];
-      const failedDependency = plan.tasks.some(item => priorRequired.includes(item.stage) &&
-        !records.some(record => record.agent_id === item.agent_id && record.status === 'COMPLETED'));
-      if (failedDependency) {
-        records.push({ agent_id: task.agent_id, role: task.role, status: 'NOT_STARTED', reason: 'DEPENDENCY_FAILED' });
-      } else await runTask(task);
+      if (canRun(task)) await runTask(task);
+      else skipTask(task);
     }
   }
 
