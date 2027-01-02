@@ -1,0 +1,39 @@
+name: Research Center Runtime Tests
+
+on:
+  push:
+    branches:
+      - agent/eight-role-runtime-v1
+    paths:
+      - 'backend/research-center-*.js'
+      - 'backend/worker-entry.js'
+      - 'tests/research-center-*.test.js'
+      - '.github/workflows/research-center-runtime-tests.yml'
+  pull_request:
+    branches:
+      - agent/research-center-foundation
+    paths:
+      - 'backend/research-center-*.js'
+      - 'backend/worker-entry.js'
+      - 'tests/research-center-*.test.js'
+      - '.github/workflows/research-center-runtime-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  runtime-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check runtime syntax
+        run: |
+          node --check backend/research-center-orchestrator.js
+          node --check backend/research-center-runtime.js
+          node --check backend/worker-entry.js
+      - name: Run orchestration and runtime tests
+        run: node --test tests/research-center-orchestrator.test.js tests/research-center-runtime.test.js
