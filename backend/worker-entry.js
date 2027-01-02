@@ -12,6 +12,7 @@ import { loadResearchMemory } from './research-memory.js';
 import { buildResearchRecordProposal } from './research-record-gate.js';
 import { handlePrivateResearch } from './private-research.js';
 import { classifyResearchQuery } from './research-intelligence-router.js';
+import { executeResearchTeam } from './research-center-runtime.js';
 
 const ALLOWED_ORIGINS=['https://mosharrof0000-ux.github.io'];
 function corsHeaders(origin){return {'Access-Control-Allow-Origin':ALLOWED_ORIGINS.includes(origin)?origin:ALLOWED_ORIGINS[0],'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Content-Type':'application/json; charset=utf-8','Vary':'Origin'};}
@@ -130,6 +131,44 @@ async function directGemini(request,env,origin){
  const provenanceInstruction=`\n\nগবেষণা-উৎস ও গবেষণা-মেমরি ব্যবহারের বাধ্যতামূলক নিয়ম:\n- যদি PROJECT_MASTER_DATASET context দেওয়া থাকে, প্রতিটি গবেষণা-দাবির পাশে প্রকল্পের সুনির্দিষ্ট উৎস দাও।\n- উৎসের ন্যূনতম পরিচয়: source_file, dataset_version, ayah_id; শব্দ-স্তরে token_id থাকলে সেটিও দাও।\n- কোন তথ্য VERIFIED/ESTABLISHED/DISPUTED/PENDING তা রেকর্ডের status অনুযায়ী বলো।\n- প্রকল্পের রেকর্ডে কোনো তথ্য না থাকলে ঠিক এই অর্থে বলো: “প্রকল্পের ডেটায় নেই”। নিজের সাধারণ জ্ঞান দিয়ে অনুপস্থিত তথ্য পূরণ করবে না।\n- evidence_records থাকলে সেগুলোকে বাহ্যিক reference হিসেবে আলাদা দেখাও; বাহ্যিক উৎসকে নিজস্ব verified data বানিও না।\n- source_file বা record না থাকলে কোনো কাল্পনিক ফাইল/রেকর্ড/লাইন নম্বর তৈরি করবে না।\n- READ_ONLY_VERSIONED_RESEARCH_MEMORY context থাকলে সেটিকে পূর্ববর্তী গবেষণার context হিসেবে ব্যবহার করো; record_id, version, status, scope ও source_refs স্পষ্ট রাখো।\n- পুরোনো record-কে নতুন ফল বলে উপস্থাপন করবে না। SUPERSEDED/PENDING_REVIEW/DISPUTED record-এর status গোপন করবে না।\n- AI নিজে থেকে GitHub research record লিখেছে বা VERIFIED করেছে—এমন দাবি করবে না। নতুন গবেষণা-ফল সংরক্ষণের প্রয়োজন হলে সংরক্ষণযোগ্য record প্রস্তাব করবে।`;
  const prompt=`${brain.prompt}\n\nফ্রন্টএন্ডের মোড: ${mode}\n\nপ্রকল্পের file-based read-only context:\n${projectContext}\n\nপ্রকল্পের read-only research record ও provenance:\n${research.context}\n\nপূর্ববর্তী versioned research memory (read-only):\n${memory.context}${provenanceInstruction}`;
  const systemInstruction=`${BRAIN_SYSTEM}\n\n${RESEARCH_OUTPUT_STYLE}`;
+ // Per-request Research Center execution. No scheduler, queue, canonical write, or background task.
+ // Enabled by default on this isolated preview branch; an explicit false flag disables it.
+ if(env.QRC_TEAM_RUNTIME_ENABLED!=='false'){
+   try{
+     const team=await executeResearchTeam({
+       message,
+       routing,
+       context:[projectContext,research.context,memory.context].filter(Boolean).join('\n\n').slice(0,18000),
+       runModel:async(rolePrompt)=>{
+         const model=env.GEMINI_MODEL||'gemini-2.5-flash';
+         const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{
+           method:'POST',
+           headers:{'Content-Type':'application/json','x-goog-api-key':env.GEMINI_API_KEY},
+           body:JSON.stringify({systemInstruction:{parts:[{text:systemInstruction}]},contents:[{role:'user',parts:[{text:rolePrompt}]}],generationConfig:{maxOutputTokens:2048,temperature:0.1}})
+         });
+         if(!response.ok)throw new Error(`GEMINI_HTTP_${response.status}`);
+         const data=await response.json();
+         const answer=data?.candidates?.[0]?.content?.parts?.map(part=>part?.text||'').join('').trim();
+         if(!answer)throw new Error('EMPTY_MODEL_RESPONSE');
+         return answer;
+       }
+     });
+     if(team.final_answer){
+       const recordProposal=buildResearchRecordProposal({message,answer:team.final_answer,researchProvenance:research.provenance,memoryRecords:memory.records});
+       return json({
+         answer:team.final_answer,mode,language:'bn',provider:'gemini-research-center',
+         brain_version:BRAIN_VERSION,research_output_style_version:RESEARCH_OUTPUT_STYLE_VERSION,
+         intent:brain.type,research_routing:routing,research_context_used:research.used,
+         research_context_ref:research.ref?`${research.ref[0]}:${research.ref[1]}`:null,
+         research_memory_used:memory.used,project_context_loaded:Boolean(projectContext),
+         research_provenance:research.provenance,research_record_proposal:recordProposal,
+         research_center:{version:team.plan.orchestrator_version,status:team.runtime_status,execution_report:team.execution_report,role_results:team.role_results,curator_proposal:team.curator_proposal}
+       },200,origin);
+     }
+   }catch(error){
+     // A failed team run is not represented as successful; preserve the existing single-model fallback.
+   }
+ }
  const models=[env.GEMINI_MODEL||'gemini-2.5-flash','gemini-2.5-flash-lite'].filter((v,i,a)=>a.indexOf(v)===i);
  for(const model of models){try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':env.GEMINI_API_KEY},body:JSON.stringify({systemInstruction:{parts:[{text:systemInstruction}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:4096,temperature:0.1}})});if(!r.ok)continue;const data=await r.json();const answer=data?.candidates?.[0]?.content?.parts?.map(p=>p?.text||'').join('').trim();if(answer){const recordProposal=buildResearchRecordProposal({message,answer,researchProvenance:research.provenance,memoryRecords:memory.records});return json({answer,mode,language:'bn',provider:model,brain_version:BRAIN_VERSION,research_output_style_version:RESEARCH_OUTPUT_STYLE_VERSION,intent:brain.type,research_routing:routing,research_context_used:research.used,research_context_ref:research.ref?`${research.ref[0]}:${research.ref[1]}`:null,research_memory_used:memory.used,research_memory_records:memory.records.map(r=>({record_id:r.record_id,version:r.version,status:r.status,ayah_id:r.scope?.ayah_id||null})),project_context_loaded:Boolean(projectContext),research_provenance:research.provenance,research_record_proposal:recordProposal},200,origin);}}catch{}}
  return null;
