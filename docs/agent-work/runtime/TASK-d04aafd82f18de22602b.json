@@ -7,7 +7,7 @@
   "branch": "agent/general-reader_data-d04aafd82f18",
   "fingerprint": "d04aafd82f18de22602b",
   "parent_task_id": null,
-  "state": "RECEIVED",
+  "state": "WAITING_FOR_RECOVERY",
   "resume_count": 0,
   "last_commit": null,
   "last_verified_step": null,
@@ -18,7 +18,7 @@
   "max_active_ms": 7200000,
   "max_same_failures": 3,
   "timeout_policy": "TIME_LIMIT_REACHED -> CHECKPOINTED -> WAITING_FOR_RECOVERY",
-  "updated_at": "2027-01-02T06:00:22.160Z",
+  "updated_at": "2027-01-02T06:00:26.803Z",
   "history": [
     {
       "state": "RECEIVED",
@@ -27,6 +27,14 @@
       "commit_sha": null,
       "recovery_point": null,
       "error": null
+    },
+    {
+      "state": "WAITING_FOR_RECOVERY",
+      "at": "2027-01-02T06:00:26.803Z",
+      "resume_count": 0,
+      "commit_sha": null,
+      "recovery_point": null,
+      "error": "Gemini temporarily unavailable after 3 attempts: Gemini HTTP 429: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, l"
     }
   ],
   "lineage": {
@@ -38,7 +46,10 @@
     "resume_count": 0,
     "last_commit": null,
     "recovery_point": null,
-    "previous_state": null,
-    "updated_at": "2027-01-02T06:00:22.160Z"
-  }
+    "previous_state": "RECEIVED",
+    "updated_at": "2027-01-02T06:00:26.803Z"
+  },
+  "timeout_state": "GEMINI_TEMPORARILY_UNAVAILABLE",
+  "error": "Gemini temporarily unavailable after 3 attempts: Gemini HTTP 429: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, l",
+  "resumable": true
 }
