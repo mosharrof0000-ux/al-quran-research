@@ -7,7 +7,7 @@
   "branch": "agent/general-reader_data-b7318f60075a",
   "fingerprint": "b7318f60075af51ed0a2",
   "parent_task_id": null,
-  "state": "RECEIVED",
+  "state": "WAITING_FOR_RECOVERY",
   "resume_count": 0,
   "last_commit": null,
   "last_verified_step": null,
@@ -18,7 +18,7 @@
   "max_active_ms": 7200000,
   "max_same_failures": 3,
   "timeout_policy": "TIME_LIMIT_REACHED -> CHECKPOINTED -> WAITING_FOR_RECOVERY",
-  "updated_at": "2027-01-02T08:45:22.204Z",
+  "updated_at": "2027-01-02T08:45:56.492Z",
   "history": [
     {
       "state": "RECEIVED",
@@ -27,6 +27,14 @@
       "commit_sha": null,
       "recovery_point": null,
       "error": null
+    },
+    {
+      "state": "WAITING_FOR_RECOVERY",
+      "at": "2027-01-02T08:45:56.492Z",
+      "resume_count": 0,
+      "commit_sha": null,
+      "recovery_point": null,
+      "error": "Gemini temporarily unavailable after 3 attempts: request timed out after 25000ms"
     }
   ],
   "lineage": {
@@ -38,7 +46,10 @@
     "resume_count": 0,
     "last_commit": null,
     "recovery_point": null,
-    "previous_state": null,
-    "updated_at": "2027-01-02T08:45:22.204Z"
-  }
+    "previous_state": "RECEIVED",
+    "updated_at": "2027-01-02T08:45:56.492Z"
+  },
+  "timeout_state": "GEMINI_TEMPORARILY_UNAVAILABLE",
+  "error": "Gemini temporarily unavailable after 3 attempts: request timed out after 25000ms",
+  "resumable": true
 }
