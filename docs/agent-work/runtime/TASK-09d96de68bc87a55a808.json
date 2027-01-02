@@ -1,0 +1,44 @@
+{
+  "task_id": "TASK-09d96de68bc87a55a808",
+  "agent_name_bn": "সুমন",
+  "agent_id": "AG-general-reader_data-09d96de68b",
+  "work_type": "reader_data",
+  "session_id": "SESSION-09d96de68bc87a55a808",
+  "branch": "agent/general-reader_data-09d96de68bc8",
+  "fingerprint": "09d96de68bc87a55a808",
+  "parent_task_id": null,
+  "state": "RECEIVED",
+  "resume_count": 0,
+  "last_commit": null,
+  "last_verified_step": null,
+  "recovery_point": null,
+  "previous_state": null,
+  "started_at": "2027-01-02T02:15:22.022Z",
+  "deadline_at": "2027-01-02T04:15:22.022Z",
+  "max_active_ms": 7200000,
+  "max_same_failures": 3,
+  "timeout_policy": "TIME_LIMIT_REACHED -> CHECKPOINTED -> WAITING_FOR_RECOVERY",
+  "updated_at": "2027-01-02T02:15:22.149Z",
+  "history": [
+    {
+      "state": "RECEIVED",
+      "at": "2027-01-02T02:15:22.149Z",
+      "resume_count": 0,
+      "commit_sha": null,
+      "recovery_point": null,
+      "error": null
+    }
+  ],
+  "lineage": {
+    "task_id": "TASK-09d96de68bc87a55a808",
+    "parent_task_id": null,
+    "agent_id": "AG-general-reader_data-09d96de68b",
+    "session_id": "SESSION-09d96de68bc87a55a808",
+    "branch": "agent/general-reader_data-09d96de68bc8",
+    "resume_count": 0,
+    "last_commit": null,
+    "recovery_point": null,
+    "previous_state": null,
+    "updated_at": "2027-01-02T02:15:22.149Z"
+  }
+}
