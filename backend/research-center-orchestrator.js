@@ -83,7 +83,7 @@ export function planResearchTeam(message, routing = {}) {
       canonical_d1_write: false,
       production_deploy: false,
       automatic_schedule: false,
-      paid_model_calls: false
+      paid_model_calls: 'existing_GEMINI_API_KEY_quota_and_billing_depend_on_provider_plan'
     }
   };
 }
