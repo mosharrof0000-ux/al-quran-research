@@ -26,12 +26,18 @@ function rolePrompt(task, message, context, priorResults) {
   ].join('\n\n');
 }
 
-async function withTimeout(promise, ms) {
+async function withTimeout(run, ms) {
+  const controller = new AbortController();
   let timer;
   try {
     return await Promise.race([
-      promise,
-      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('ROLE_TIMEOUT')), ms); })
+      run(controller.signal),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          controller.abort();
+          reject(new Error('ROLE_TIMEOUT'));
+        }, ms);
+      })
     ]);
   } finally { clearTimeout(timer); }
 }
@@ -43,7 +49,7 @@ export async function executeResearchTeam({ message, routing, context = '', runM
   const runTask = async task => {
     const record = { agent_id: task.agent_id, role: task.role, status: 'FAILED', started_at: new Date().toISOString() };
     try {
-      const findings = await withTimeout(runModel(rolePrompt(task, message, context, results), task), TIMEOUT_MS);
+      const findings = await withTimeout(signal => runModel(rolePrompt(task, message, context, results), task, signal), TIMEOUT_MS);
       const result = {
         agent_id: task.agent_id, findings: String(findings || '').trim(),
         evidence: [], uncertainties: ['স্বতন্ত্র যাচাইযোগ্য source object এই runtime call-এ সরবরাহ করা হয়নি; দাবিগুলো provisional।'],
