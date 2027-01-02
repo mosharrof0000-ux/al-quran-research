@@ -1,12 +1,10 @@
 name: Deploy AI Research Chat Worker
 
+# This workflow can create/migrate/seed production D1. Keep it manual-only.
+# Routine Worker code deployments use deploy-quran-research-center-chat.yml,
+# which validates the existing D1 schema read-only and never writes to D1.
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'backend/**'
-      - '.github/workflows/deploy-worker-main.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
