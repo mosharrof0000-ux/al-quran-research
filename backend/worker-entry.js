@@ -467,15 +467,17 @@ async function directGemini(request,env,origin){
  const outputInstruction=aiResearchAllowed?aiResearchInstruction:quoteOnlyInstruction;
  const prompt=brain.prompt+'\n\nফ্রন্টএন্ডের মোড: '+mode+'\n\nপ্রকল্পের file-based context (নীতি/স্থাপত্য; এটি নিজে উত্তর-প্রমাণ নয়):\n'+projectContext+'\n\nপ্রকল্পের read-only research record ও provenance:\n'+research.context+'\n\nপূর্ববর্তী versioned research memory (read-only):\n'+memory.context+'\n\nResearch Center lexicon context (read-only; provisional only):\n'+lexicon.context+provenanceInstruction+'\n\nLEXICON SAFETY: প্রতিটি অভিধান রেকর্ডের status হুবহু বজায় রাখবে। PROPOSED/PILOT_PROPOSALS-কে VERIFIED বা চূড়ান্ত বলবে না। একই root থাকা মানেই সমার্থক শব্দ নয়; Bengali gloss-এর relation_class/ধরন না দেখে exact synonym দাবি করবে না.\n\n'+outputInstruction;
  const systemInstruction=BRAIN_SYSTEM+'\n\n'+RESEARCH_OUTPUT_STYLE+'\n\n'+outputInstruction;
+ const teamContext=[brain.prompt,'PROJECT FILE CONTEXT:\\n'+projectContext,'VERIFIED RESEARCH RECORD AND SOURCE CONTEXT:\\n'+research.context,'READ-ONLY APPROVED MEMORY:\\n'+memory.context,'PROVISIONAL LEXICON CONTEXT:\\n'+lexicon.context,provenanceInstruction].join('\\n\\n');
  if(aiResearchAllowed&&env.QRC_TEAM_RUNTIME_ENABLED==='true'){
    const team=await executeResearchTeam({
-     message,routing,context:prompt,
+     message,routing,context:teamContext,
      runModel:async(rolePrompt,task,signal)=>{
        const model=env.GEMINI_MODEL||'gemini-3.6-flash';
+       const roleSystem='You are an isolated specialist in the Al-Quran Research Center. Return plain Bengali text, not JSON. Use only the supplied project context. Conduct linguistic analysis only; do not privilege any creed, sect, school, or ideology. Never invent Quran text, citations, source identifiers, corpus counts, or verification. Separate observations from hypotheses and state uncertainty. Every result is AI-generated and provisional; never claim human verification.';
        const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
          method:'POST',signal,
          headers:{'Content-Type':'application/json','x-goog-api-key':env.GEMINI_API_KEY},
-         body:JSON.stringify({systemInstruction:{parts:[{text:systemInstruction}]},contents:[{role:'user',parts:[{text:rolePrompt}]}],generationConfig:{maxOutputTokens:4096,temperature:0}})
+         body:JSON.stringify({systemInstruction:{parts:[{text:roleSystem}]},contents:[{role:'user',parts:[{text:rolePrompt}]}],generationConfig:{maxOutputTokens:4096,temperature:0}})
        });
        if(!response.ok)throw new Error('GEMINI_HTTP_'+response.status);
        const data=await response.json();
